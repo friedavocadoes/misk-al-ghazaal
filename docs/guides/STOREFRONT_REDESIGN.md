@@ -93,3 +93,21 @@ Main PDP detail sections use compact spacing and rounded current-theme compositi
 The initial loader is rendered by the locale document before async storefront bootstrap, with a tiny head bootstrap and critical inline CSS. It dismisses as soon as the main shell/skeleton exists and never opens again on client navigation. Route loading boundaries then own pending page data. It retains the supplied animated calligraphy loader, its120px artwork,1.2-second intro/click skip and0.5-second brand fade. It does not wait for all page images. A fail-open timeout and no-JavaScript fallback preserve access if hydration stalls. Originales retains its isolated loading presentation. Verification: `tests/loading-flow.browser.cjs`.
 
 Language switching uses next-intl links with explicit locales so the saved locale cookie changes alongside the URL. The generic button reset is scoped to the storefront body; admin uses its existing button utilities. Regression: `tests/locale-admin.browser.cjs`.
+
+## Scrolling performance
+
+The navbar uses section-boundary observation instead of a layout/paint hit-test on each scroll frame. The reference Lenis settings, reveal animations, sticky layouts and inverse header colours are retained. Hero video, slideshow progress and zoom pause out of view or in hidden tabs; reduced-motion visitors get posters without video. Product hover images load on intent, with the primary image retained until the alternate loads. Repeated product links no longer prefetch every destination as the grid scrolls into view. Next image optimization is enabled for responsive cached image delivery.
+
+A controlled production-build comparison (1440×900, Chromium/Edge,4x CPU throttling, matching down/up gestures) measured:
+
+| Surface | Scroll JavaScript before | After | Header hit-tests before → after |
+| --- | --- | --- | --- |
+| Home |1.387s |0.790s |131 →6 |
+| Shop |1.881s |0.844s |271 →1 |
+| Tested standard product |1.250s |0.669s |213 →1 |
+
+Normal-speed runs recorded no JavaScript long tasks over50ms on those routes. A few home rendering frames were still slower; hardware, media decoding, browser state and cold image optimization affect frame timings. These figures describe the test, not a universal frame-rate guarantee. Changes require the normal production deployment before affecting the live site.
+
+Use `scripts/profile-storefront-scroll.cjs` with `REDESIGN_PLAYWRIGHT_MODULE`, `SCROLL_PROFILE_BASE`, `SCROLL_PROFILE_CPU` and `SCROLL_PROFILE_OUTPUT` to reproduce. Run `tests/scroll-performance.browser.cjs` against the preview for functional performance regressions. No production data is modified.
+
+A follow-up normal-speed home trace located the remaining large gaps in GPU/Dawn worker tasks (about124–131ms in the headless graphics environment). In that trace, the largest JavaScript FunctionCall was4.4ms, Paint1.4ms and Layout0.84ms. This separates the removed main-thread bottlenecks from graphics-driver/shader costs without attributing the original user report to their device.

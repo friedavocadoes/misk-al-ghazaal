@@ -82,70 +82,71 @@ export function Header() {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // 7hink: detect-scrolling-direction + check-section-theme-on-scroll + scroll-driven-header-styling
-  // Only reacts to deliberate scrolls (a few px in one direction), and only updates state when it
-  // actually changes, so the header never flickers between shown/hidden or between colours.
+  // Scroll work is arithmetic only. Theme hit-testing runs at section boundaries,
+  // not after every Lenis/style update (which forces layout/paint on every frame).
   const lockRef = useRef(false);
   lockRef.current = menu || search || !!mega;
   useEffect(() => {
-    setHidden(false);
-    setCompact(window.scrollY > 80);
-    setOnDark(startsDark);
-    let last = window.scrollY;
-    let anchor = last; // scroll position where the current direction started
-    let dir: 1 | -1 | 0 = 0;
-    let ticking = false;
-    const state = { hidden: false, compact: false, dark: startsDark };
-    const THRESHOLD = 12;
-    const update = () => {
-      ticking = false;
-      const y = Math.max(0, window.scrollY);
-      const d = y - last;
-      last = y;
-      if (d !== 0) {
-        const nd = d > 0 ? 1 : -1;
-        if (nd !== dir) {
-          dir = nd;
-          anchor = y;
-        }
-      }
-      let hide = state.hidden;
-      if (lockRef.current || y < 160) hide = false;
-      else if (dir === 1 && y - anchor > THRESHOLD) hide = true;
-      else if (dir === -1 && anchor - y > THRESHOLD) hide = false;
-      if (hide !== state.hidden) setHidden((state.hidden = hide));
-
-      const compactNow = y > 80;
-      if (compactNow !== state.compact)
-        setCompact((state.compact = compactNow));
-
-      // Probe just below where the header sits when shown (ignores its hide animation).
-      const hdr = headerRef.current;
+    const state = { hidden: false, compact: window.scrollY > 80, dark: startsDark };
+    setHidden(false); setCompact(state.compact); setOnDark(startsDark);
+    let last = window.scrollY, anchor = last, dir = 0;
+    let scrollFrame = 0, themeFrame = 0;
+    const header = headerRef.current;
+    const probeTheme = () => {
+      themeFrame = 0;
+      if (state.hidden) return;
       const ann = document.querySelector(".announce");
       const top = ann ? Math.max(ann.getBoundingClientRect().bottom, 0) : 0;
-      const probeY = top + (hdr?.offsetHeight ?? 64) + 2;
-      const el = document
-        .elementsFromPoint(window.innerWidth / 2, probeY)
-        .find(
-          (n) =>
-            !hdr?.contains(n) && (n as HTMLElement).closest?.("[data-theme]"),
-        );
-      const darkNow =
-        (el as HTMLElement | undefined)
-          ?.closest("[data-theme]")
-          ?.getAttribute("data-theme") === "dark";
-      if (darkNow !== state.dark) setOnDark((state.dark = darkNow));
+      const probeY = top + (header?.offsetHeight ?? 64) + 2;
+      const element = document.elementsFromPoint(window.innerWidth / 2, probeY)
+        .find(n => !header?.contains(n) && n.closest("[data-theme]"));
+      const dark = element?.closest("[data-theme]")?.getAttribute("data-theme") === "dark";
+      if (dark !== state.dark) setOnDark((state.dark = dark));
     };
-    const onScroll = () => {
-      if (!ticking) requestAnimationFrame(update);
-      ticking = true;
+    const checkTheme = () => { if (!themeFrame) themeFrame = requestAnimationFrame(probeTheme); };
+    const update = () => {
+      scrollFrame = 0;
+      const y = Math.max(0, window.scrollY), delta = y - last;
+      last = y;
+      if (delta) { const next = delta > 0 ? 1 : -1; if (next !== dir) { dir = next; anchor = y; } }
+      let hide = state.hidden;
+      if (lockRef.current || y < 160) hide = false;
+      else if (dir === 1 && y - anchor > 12) hide = true;
+      else if (dir === -1 && anchor - y > 12) hide = false;
+      if (hide !== state.hidden) { setHidden((state.hidden = hide)); if (!hide) checkTheme(); }
+      const compact = y > 80;
+      if (compact !== state.compact) setCompact((state.compact = compact));
     };
+    const onScroll = () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(update); };
+    const targets = new Set<Element>();
+    let intersection: IntersectionObserver;
+    const observeThemes = () => {
+      intersection?.disconnect();
+      const top = Math.min(innerHeight - 1, (header?.offsetHeight ?? 64) + 2);
+      intersection = new IntersectionObserver(checkTheme, { rootMargin: `-${top}px 0px -${Math.max(0, innerHeight - top - 1)}px 0px` });
+      targets.forEach(target => intersection.observe(target));
+      checkTheme();
+    };
+    document.querySelectorAll("[data-theme]").forEach(target => targets.add(target));
+    observeThemes();
+    const content = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        const added = [...(node.matches("[data-theme]") ? [node] : []), ...node.querySelectorAll("[data-theme]")];
+        for (const target of added) if (!targets.has(target)) { targets.add(target); intersection.observe(target); }
+      }
+      // Removed streamed/replaced sections must not remain in the observer set.
+      targets.forEach(target => { if (!target.isConnected) { intersection.unobserve(target); targets.delete(target); } });
+    });
+    content.observe(document.body, { childList: true, subtree: true });
+    const onResize = () => { observeThemes(); onScroll(); };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     update();
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(scrollFrame); cancelAnimationFrame(themeFrame);
+      intersection.disconnect(); content.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, announce]);

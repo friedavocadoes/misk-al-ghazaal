@@ -25,9 +25,13 @@ export function HeroSlides({
   const root = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
+  const [mediaReady, setMediaReady] = useState(false);
   const progress = useRef<gsap.core.Tween | null>(null);
+  const mediaZoom = useRef<gsap.core.Tween | null>(null);
   const prev = useRef(0);
   const touchX = useRef<number | null>(null);
   const n = heroSlides.length;
@@ -43,11 +47,10 @@ export function HeroSlides({
 
   const go = useCallback((i: number) => setIndex(((i % n) + n) % n), [n]);
 
-  useEffect(
-    () =>
-      setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches),
-    [],
-  );
+  useEffect(() => {
+    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setMediaReady(true);
+  }, []);
 
   // Slide transition: crossfade + slow push-in on media, words rise on the new slide's text.
   useGSAP(
@@ -71,7 +74,8 @@ export function HeroSlides({
         { autoAlpha: first ? 1 : 0 },
         { autoAlpha: 1, duration: first ? 0 : MOTION.heading, ease: "brand" },
       );
-      gsap.fromTo(
+      mediaZoom.current?.kill();
+      mediaZoom.current = gsap.fromTo(
         media[index].querySelector(".hs-zoom"),
         { scale: 1.08 },
         { scale: 1, duration: HERO_SLIDE_SECONDS + 1.2, ease: "none" },
@@ -136,24 +140,27 @@ export function HeroSlides({
 
   useEffect(() => {
     if (!progress.current) return;
-    if (paused || userPaused) progress.current.pause();
+    if (paused || userPaused || !onScreen || !tabVisible) progress.current.pause();
     else progress.current.resume();
-  }, [paused, userPaused, index]);
+    if (!onScreen || !tabVisible) mediaZoom.current?.pause();
+    else mediaZoom.current?.resume();
+  }, [paused, userPaused, onScreen, tabVisible, index]);
 
   // Play only the visible slide's video.
   useEffect(() => {
     root.current?.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
-      if (Number(v.dataset.i) === index && !userPaused && !reduce)
+      if (Number(v.dataset.i) === index && onScreen && tabVisible && !userPaused && !reduce)
         v.play().catch(() => {});
       else v.pause();
     });
-  }, [index, userPaused, reduce]);
+  }, [index, userPaused, reduce, onScreen, tabVisible]);
 
   // Pause when the tab is hidden or the hero scrolls out of view.
   useEffect(() => {
-    const onVis = () => setPaused(document.hidden);
+    const onVis = () => setTabVisible(!document.hidden);
+    onVis();
     document.addEventListener("visibilitychange", onVis);
-    const io = new IntersectionObserver(([e]) => setPaused(!e.isIntersecting), {
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), {
       threshold: 0.2,
     });
     if (root.current) io.observe(root.current);
@@ -205,7 +212,7 @@ export function HeroSlides({
               sizes="100vw"
               style={{ objectFit: "cover", objectPosition: s.focus }}
             />
-            {(mobile ? s.mobileVideo || s.video : s.video) && (
+            {mediaReady && !reduce && (mobile ? s.mobileVideo || s.video : s.video) && (
               <video
                 data-i={i}
                 className="hs-video"
@@ -214,7 +221,7 @@ export function HeroSlides({
                 muted
                 loop
                 playsInline
-                preload={i === 0 ? "auto" : "metadata"}
+                preload={i === index && onScreen && tabVisible && !reduce ? "auto" : "none"}
                 style={{ objectPosition: s.focus }}
               />
             )}

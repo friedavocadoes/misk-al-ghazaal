@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { Product } from "@/features/design/lib/commerce/types";
 import { productHref } from "@/features/design/lib/commerce/href";
 import { useCart, useWishlist } from "@/features/design/lib/cart";
@@ -26,6 +26,8 @@ export function ProductCard({
   const media = useRef<HTMLDivElement>(null);
   const saved = slugs.includes(p.slug);
   const [main, alt] = p.images;
+  const [altRequested, setAltRequested] = useState(false);
+  const [altLoaded, setAltLoaded] = useState(false);
 
   return (
     <article
@@ -34,7 +36,9 @@ export function ProductCard({
       data-flip-id={p.slug}
     >
       <div className="card-media-wrap">
-        <Link href={href(productHref(p))} aria-label={p.name}>
+        <Link href={href(productHref(p))} prefetch={false} aria-label={p.name}
+          onPointerEnter={e => { if (e.pointerType === "mouse") setAltRequested(true); }}
+          onFocus={() => setAltRequested(true)}>
           <div className="card-media" ref={media}>
             {!main && <ImageFallback label={t.ux.noImage} />}
             {main && (
@@ -43,17 +47,18 @@ export function ProductCard({
                 alt={p.name}
                 fill
                 sizes="(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw"
-                className={`main${alt ? " has-alt" : ""}`}
+                className={`main${altLoaded ? " has-alt" : ""}`}
                 priority={priority}
               />
             )}
-            {alt && (
+            {alt && altRequested && (
               <Image
                 src={alt}
                 alt=""
                 fill
                 sizes="(min-width:1200px) 25vw, 50vw"
                 className="alt"
+                onLoad={() => setAltLoaded(true)}
               />
             )}
           </div>
@@ -74,7 +79,7 @@ export function ProductCard({
           {t.concentrations[p.concentration] ?? p.concentration}
           {p.size ? ` · ${p.size}` : ""}
         </span>
-        <Link href={href(productHref(p))} className="card-name">
+        <Link href={href(productHref(p))} prefetch={false} className="card-name">
           {p.name}
         </Link>
         <Rating value={p.rating} count={p.reviewCount} />
