@@ -25,7 +25,7 @@ import { useAccount } from "@/features/design/lib/account";
 import { SearchOverlay } from "./search-overlay";
 import { productHref } from "@/features/design/lib/commerce/href";
 
-const NAV = ["perfumes", "oud", "bakhoor"] as const;
+const NAV = ["perfumes", "bakhoor"] as const;
 
 /** Swap /ar prefix to switch language while staying on the same page. */
 function useAltLangHref(locale: "en" | "ar") {
@@ -56,6 +56,7 @@ export function Header() {
   const [search, setSearch] = useState(false);
   const [mega, setMega] = useState<(typeof NAV)[number] | null>(null);
   const [hidden, setHidden] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const pathname = usePathname() ?? "/";
   // Pages that open on a dark section (the Home hero) start with the matching header, so there's no flash.
   const startsDark = /^\/(en|ar)?\/?$/.test(pathname);
@@ -179,7 +180,8 @@ export function Header() {
   useScrollLock(menu || search);
 
   const headerDark = !onDark; // opposite of the section underneath
-  const tone = headerDark || (startsDark && !compact) ? "champagne" : "teal";
+  const transparent = startsDark && !compact && !hovered && !menu && !search && !mega;
+  const tone = headerDark || transparent ? "champagne" : "teal";
 
   return (
     <>
@@ -224,8 +226,9 @@ export function Header() {
       )}
       <header
         ref={headerRef}
-        className={`header${startsDark && !compact && !menu && !search && !mega ? " is-transparent" : ""}${hidden ? " is-hidden" : ""}${headerDark ? " on-dark" : ""}${ready ? " is-ready" : ""}`}
-        onMouseLeave={() => setMega(null)}
+        className={`header${transparent ? " is-transparent" : ""}${hidden ? " is-hidden" : ""}${headerDark ? " on-dark" : ""}${ready ? " is-ready" : ""}`}
+        onMouseEnter={() => {if(window.matchMedia("(hover: hover)").matches)setHovered(true);}}
+        onMouseLeave={() => {setHovered(false);setMega(null);}}
       >
         <div className="header-bar">
           <div className="header-start">
@@ -402,6 +405,7 @@ export function Header() {
               )}
               <div className="mega-group">
                 <p className="mega-group-title">{t.nav.megaDiscover}</p>
+                {mega === "perfumes" && <Link href={href("/shop/oud")} onClick={()=>setMega(null)}>{t.nav.oud}</Link>}
                 <Link
                   href={href(`/shop/${mega}?sort=best-selling`)}
                   onClick={() => setMega(null)}
@@ -565,6 +569,7 @@ export function Header() {
                 style={{ "--i": 6 } as React.CSSProperties}
               >
                 {[
+                  ["/shop/oud", t.nav.oud],
                   ["/our-house", t.nav.house],
                   ["/contact", t.nav.contact],
                   ["/stores", t.nav.stores],

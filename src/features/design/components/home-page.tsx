@@ -4,6 +4,7 @@ import { DesignImage as Image } from "./media";
 import { Link } from "@/i18n/navigation";
 import { useLocale } from "./providers";
 import { useCatalog } from "./runtime";
+import {DEFAULT_RITUAL_SLUGS} from "../lib/config";
 import { money } from "../lib/format";
 import type { HeroSlide } from "../data/hero";
 import type { Banner } from "@/lib/types";
@@ -50,18 +51,10 @@ export function DesignHome({
           .flatMap((slug) => getProduct(slug) ?? [])
           .slice(0, carousel.config.limit ?? 8)
       : getBestSellers(carousel?.config.limit ?? 8);
-  const ritual = (
-    settings.content["home.ritualSlugs"]
-      ?.split(",")
-      .map((s) => s.trim())
-      .filter(Boolean) ??
-    getProducts()
-      .filter((p) => p.source.ritualId)
-      .slice(0, 3)
-      .map((p) => p.slug)
-  )
-    .map((s) => getProduct(s))
-    .filter((p): p is NonNullable<typeof p> => !!p);
+  const configuredRitual = settings.content["home.ritualSlugs"]?.split(",").map(s=>s.trim()).filter(Boolean) ?? [];
+  const ritual = Array.from(new Set(configuredRitual.length ? configuredRitual : DEFAULT_RITUAL_SLUGS))
+    .slice(0,3).map(slug=>getProduct(slug))
+    .filter((p):p is NonNullable<typeof p>=>!!p);
   const catPick: Record<string, string> = {
     perfumes: "the-legend-eau-de-parfum-100ml-unisex",
     musk: "golden-musk-100ml-unisex",
@@ -366,7 +359,7 @@ export function DesignHome({
         </section>
       )}
 
-      {visible("ritual") && ritual.length > 0 && (
+      {visible("ritual") && ritual.length === 3 && (
         <Ritual key="ritual" products={ritual} />
       )}
 

@@ -12,6 +12,7 @@ export function AddToBag({
   className = "btn btn-primary btn-block",
   imageSelector,
   extraSlugs = [],
+  disabled = false,
 }: {
   slug: string;
   variantId?: string;
@@ -20,6 +21,7 @@ export function AddToBag({
   className?: string;
   imageSelector?: string;
   extraSlugs?: string[];
+  disabled?: boolean;
 }) {
   const { t } = useLocale();
   const add = useCart((s) => s.add);
@@ -27,6 +29,7 @@ export function AddToBag({
   return (
     <button
       type="button"
+      disabled={disabled}
       className={className}
       data-added={done || undefined}
       onClick={() => {

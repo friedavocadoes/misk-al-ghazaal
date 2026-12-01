@@ -1,3 +1,4 @@
+import {DEFAULT_RITUAL_SLUGS} from "@/features/design/lib/config";
 import { DesignCopyEditor } from "@/components/admin/design-copy-editor";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -290,7 +291,7 @@ export default async function Settings() {
               <input
                 className={input}
                 name="content_home.ritualSlugs"
-                defaultValue={s.content["home.ritualSlugs"] || ""}
+                defaultValue={s.content["home.ritualSlugs"] || DEFAULT_RITUAL_SLUGS.join(",")}
               />
             </label>
             {[

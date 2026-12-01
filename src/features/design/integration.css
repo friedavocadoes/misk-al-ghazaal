@@ -458,3 +458,6 @@ html.storefront-design[lang="ar"] .font-display {
 .storefront-design .hs-slide:is([data-align="center"],[data-align="bottom-center"]) .hs-ctas {justify-content:center;}
 
 .storefront-design .studio-channel-featured .magnetic-contact:hover .magnetic-contact-surface {background:var(--color-primary-hover);}
+
+/* The nav overlays the hero; only the actual announcement occupies viewport space. */
+.storefront-design .design-main.is-home .hs {height:calc(100svh - var(--announce-h));height:calc(100dvh - var(--announce-h));min-height:0;max-height:none;}

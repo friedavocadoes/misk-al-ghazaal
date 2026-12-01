@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/lib/types";
 import { Carousel } from "@/features/design/components/home/carousel";
@@ -62,42 +61,6 @@ export function ProductCarousel({
           <ProductCard key={p.id} product={p} />
         ))}
       </Carousel>
-    </section>
-  );
-}
-export function ProductTabs({
-  eyebrow,
-  title,
-  tabs,
-}: {
-  eyebrow?: string;
-  title: string;
-  tabs: { label: string; value: string; products: Product[]; href?: string }[];
-}) {
-  const [value, setValue] = useState(tabs[0]?.value);
-  const selected = tabs.find((t) => t.value === value);
-  return (
-    <section className="container section-sm">
-      <SectionHeading eyebrow={eyebrow} title={title} />
-      <div className="chips" role="tablist">
-        {tabs.map((tab) => (
-          <button
-            className="chip"
-            role="tab"
-            type="button"
-            key={tab.value}
-            aria-selected={value === tab.value}
-            onClick={() => setValue(tab.value)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <div className="grid-products" role="tabpanel">
-        {selected?.products.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
     </section>
   );
 }

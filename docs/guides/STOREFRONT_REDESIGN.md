@@ -18,7 +18,7 @@ The migration adds the singleton `storefront_settings` table with public read an
 | New homepage sections: visibility, order, series photography and ritual product picks | Same storefront settings page |
 | English/Arabic UI and new design copy | Searchable bilingual copy editor on the storefront settings page |
 | Hero, brand and menu banners; desktop/mobile media, copy, order and visibility | Existing Banners workspace |
-| Existing homepage copy, manual/collection carousels, extra sections and visibility | Existing Homepage editor |
+| Supported homepage copy, primary manual/collection carousel and visibility | Existing Homepage editor |
 | Product options, prices, gallery, brief notes, detailed notes artwork, rituals, manual out-of-stock | Existing Product and library editors |
 | Optional longevity/projection scores and pairing product slugs | Product → Storefront page content |
 | Product interest/demand ranking, reviews, coupons, referrals, samples | Existing editors and analytics |
@@ -63,3 +63,7 @@ Lenis observes the growing body instead of the fixed-height root; shared overlay
 The full Originales collection/PDP/chrome/motion implementation is restored from `ad1dc03`; the current manual-availability model and shared backend services are retained. Collection aliases enter the capsule. Main-store entry links show a subtle hover/focus notice. Contact starts at the bento grid under a compact heading, with readable WhatsApp styling, full-width channel cards and gentle envelope background transitions. Standard product pages show at most one representative note per tier beside the title, with one detailed notes destination.
 
 `tests/redesign-v2.browser.cjs` verifies wheel scrolling to the footer, streamed/late content, auth sizing, contact contrast and card widths, Originales isolation and aliases, notes, checkout and mobile overflow. It uses a guest cart and submits no real order or message.
+
+## Reference homepage follow-up
+
+The homepage renders only the supplied layout, ending with gifting, marquee and footer. Additional legacy CMS sections are no longer appended. Their database records are preserved. Arabian Ritual uses the reference's three real backend products by default; Setup → Storefront → Ritual product slugs changes the room/clothes/skin selection. Blank selects the defaults. The mosaic, step focus, rail, real AED prices and shared-cart bundle action remain connected; unavailable products disable the bundle. The hero fills the dynamic viewport below the announcement band, including after announcement dismissal. Hovering the transparent header reveals its normal background; Oud is in Perfumes → Discover.

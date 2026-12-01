@@ -54,8 +54,10 @@ export function Ritual({
       });
     };
     measure();
+    const observer=new ResizeObserver(measure);
+    if(stepsRef.current)observer.observe(stepsRef.current);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => {observer.disconnect();window.removeEventListener("resize", measure);};
   }, [active]);
 
   useGSAP(
@@ -98,7 +100,7 @@ export function Ritual({
   );
 
   return (
-    <section className="ritual-v2 dark" ref={root} data-theme="dark">
+    <section data-home-section="ritual" className="ritual-v2 dark" ref={root} data-theme="dark">
       <div className="container rt-grid">
         <div className="rt-copy">
           <p className="eyebrow">{t.home.ritualEyebrow}</p>
@@ -142,10 +144,11 @@ export function Ritual({
               <strong>{money(total, locale)}</strong>
             </div>
             <AddToBag
+              disabled={products.some(p=>!p.inStock)}
               slug={products[0].slug}
               extraSlugs={products.slice(1).map((p) => p.slug)}
               className="btn btn-primary"
-              label={fmt(t.home.addRitual, { amount: money(total, locale) })}
+              label={products.some(p=>!p.inStock) ? t.ux.soldOut : fmt(t.home.addRitual, { amount: money(total, locale) })}
             />
           </div>
         </div>

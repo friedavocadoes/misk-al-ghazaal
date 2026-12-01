@@ -542,3 +542,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Remove broad descendant `font-size: max(...,1em)` bridges: they flatten display text and inflate forms. Preserve the reference display scale; authentication/checkout use compact local type scales and muted placeholders. Home header overlays the hero transparently at the top and returns to normal theme styling on scroll.
 - Standard PDP has up to three representative notes below the title, a detailed-notes anchor, and one detailed artwork/library presentation. No repeated named-notes accordion/pyramid beside the buy box. Contact starts with a compact heading and retained bento/envelope flow; featured WhatsApp contrast and full-width cards are explicit.
 - Browser checks: `tests/redesign-v2.browser.cjs` (same optional Playwright environment as v1). No real submissions.
+
+## 58. Reference homepage layout (2026-12-01)
+
+- Home ends at gifting → trust marquee → footer, matching `new_design`. The appended legacy `HomeExtras` renderer and unused `ProductTabs` were removed; existing backend records are retained. Supported section controls and product/banner sources still feed the reference layout.
+- Hero height is the dynamic viewport minus the actual announcement band; the transparent header overlays it. Do not subtract the header a second time. Hovering any desktop header area restores its background and matching logo tone.
+- Main navigation has Perfumes and Bakhoor; Oud lives under Perfumes → Discover (and secondary mobile navigation).
+- Arabian Ritual defaults to the reference room/clothes/skin product slugs from `DEFAULT_RITUAL_SLUGS`, resolved from the live backend. The storefront settings field overrides this set; blank uses defaults. Do not depend on PDP ritual-library assignments for this curated homepage sequence. Show three real products; disable the bundle action if any is unavailable.
