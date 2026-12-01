@@ -4,7 +4,7 @@ import { requireShopper } from "@/lib/shopper";
 import { createAdminClient } from "@/lib/supabase/service";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/lib/i18n";
-import { storefrontProductPath } from "@/features/originales/config";
+import { storefrontProductPath } from "@/lib/product-path";
 export default async function Ratings({params}:{params:Promise<{locale:string}>}){
  const locale=toLocale((await params).locale);setRequestLocale(locale);const ar=locale==="ar";const session=await requireShopper();
  if(!session)return <div className="p-16 text-center"><Link href="/account/login?next=%2Faccount%2Fratings">{ar?"تسجيل الدخول":"Sign in to see your ratings"}</Link></div>;

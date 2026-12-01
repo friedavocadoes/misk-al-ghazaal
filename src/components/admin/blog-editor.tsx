@@ -109,7 +109,7 @@ export function BlogEditor({
             Author
             <input
               name="author"
-              defaultValue={post.author || "Misk Al Ghazaal"}
+              defaultValue={post.author || "Misk Al Gazaal"}
               className={cls}
             />
           </label>

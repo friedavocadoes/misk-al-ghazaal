@@ -1,3 +1,4 @@
+import {AccountFrame} from "@/features/design/components/account-frame";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -5,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <AccountFrame>{children}</AccountFrame>;
 }

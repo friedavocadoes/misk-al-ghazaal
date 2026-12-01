@@ -4,7 +4,7 @@ import { Check, Clock3, PackageCheck, Truck, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { SafeImage } from "@/components/ui/safe-image";
 import { formatAED } from "@/lib/utils";
-import { storefrontProductPath } from "@/features/originales/config";
+import { storefrontProductPath } from "@/lib/product-path";
 import type { Locale } from "@/i18n/routing";
 export type ReceivedOrder = {orderNo:string;orderUrl?:string;total:number;paid?:boolean;recipient?:string;deliveryAddress?:string;items:{title:string;qty:number;unit:number;slug:string;image:string;lineupSlug?:string}[]};
 export function OrderReceived({order,locale,loggedIn}:{order:ReceivedOrder;locale:Locale;loggedIn:boolean}) {

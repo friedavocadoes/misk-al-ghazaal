@@ -10,7 +10,7 @@ export function LegalContent({ locale, policy }: { locale: Locale; policy: "priv
   const ar = locale === "ar";
   const privacy = policy === "privacy";
   const sections = (privacy ? PRIVACY : TERMS)[locale];
-  const merchant = (ar ? process.env.STORE_LEGAL_NAME_AR : process.env.STORE_LEGAL_NAME) || (ar ? "مسك الغزال" : "Misk Al Ghazaal");
+  const merchant = (ar ? process.env.STORE_LEGAL_NAME_AR : process.env.STORE_LEGAL_NAME) || (ar ? "مسك الغزال" : "Misk Al Gazaal");
   const address = (ar ? process.env.STORE_LEGAL_ADDRESS_AR : process.env.STORE_LEGAL_ADDRESS) || pick(SITE.address, locale);
   const licence = process.env.STORE_TRADE_LICENCE;
   const licenceUrl = process.env.STORE_TRADE_LICENCE_URL;

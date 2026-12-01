@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ORIGINALES_ENABLED } from "@/features/originales/config";
+import { ORIGINALES_ENABLED } from "@/lib/product-path";
 
 /**
  * On-demand revalidation that actually busts the production cache.
@@ -22,7 +22,9 @@ import { ORIGINALES_ENABLED } from "@/features/originales/config";
 /** Any storefront path (unprefixed, e.g. `/blog/x`) as a locale triple. */
 export function revalidatePagePaths(path: string) {
   const clean = path.startsWith("/") ? path : `/${path}`;
-  for (const p of [clean, `/en${clean}`, `/ar${clean}`]) revalidatePath(p, "page");
+  const aliases:Record<string,string[]>={"/find-your-scent":["/scent-finder"],"/locate-us":["/stores"],"/posts":["/journal"],"/pages/about":["/our-house"],"/pages/contact":["/contact"],"/collection/all":["/shop"],"/cart":["/bag"],"/account/login":["/account/sign-in"]};
+  const extra=aliases[clean]??[];
+  for(const target of [clean,...extra])for(const p of [target,`/en${target}`,`/ar${target}`])revalidatePath(p,"page");
 }
 
 export function revalidateHome() {

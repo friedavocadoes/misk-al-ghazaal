@@ -127,6 +127,7 @@ export interface Coupon {
 
 /** Server-computed price breakdown for a bag + code + referral. */
 export interface Quote {
+  minimumOrderValue?: number;
   subtotal: number;
   discount: number;
   shipping: number;

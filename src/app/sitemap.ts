@@ -1,10 +1,11 @@
+import {getStorefrontSettings} from "@/lib/storefront-settings";
 import type { MetadataRoute } from "next";
 import { getBlogs, blogUrl } from "@/lib/blogs";
-import { getProducts, getCollections } from "@/lib/store";
+import { getProducts, getCollections, getLineups } from "@/lib/store";
 import { getSitemapOrigin } from "@/lib/site-url";
 import { createPublicClient } from "@/lib/supabase/public";
 import { PAGES } from "@/lib/info-pages";
-import { ORIGINALES_ENABLED, isOriginales, originalesPath } from "@/features/originales/config";
+import { ORIGINALES_ENABLED, isOriginales, originalesPath } from "@/lib/product-path";
 
 export const revalidate = 3600;
 
@@ -24,9 +25,9 @@ interface SeoRule {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, products, collections, seoResult] = await Promise.all([
+  const [posts, products, collections, seoResult, lineups, settings] = await Promise.all([
     getBlogs(), getProducts(), getCollections(),
-    createPublicClient().from("page_seo").select("page_type,slug,robots,canonical"),
+    createPublicClient().from("page_seo").select("page_type,slug,robots,canonical"),getLineups(),getStorefrontSettings(),
   ]);
   // The SEO table is optional only while its migration is pending.
   if (seoResult.error && !["PGRST205", "42P01"].includes(seoResult.error.code)) throw seoResult.error;
@@ -34,17 +35,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = getSitemapOrigin();
   const pages: SitemapPage[] = [
     { path: "/", seoType: "home" },
-    { path: "/collections", seoType: "collections" },
-    { path: "/collection/all", seoType: "collection", slug: "all" },
-    { path: "/find-your-scent", seoType: "find-your-scent" },
-    { path: "/gifts", seoType: "gifts" },
+    { path: "/shop", seoType: "collection", slug:"all" },
+
+    { path: "/scent-finder", seoType: "find-your-scent" },
+    ...(settings.features.gifts?[{path:"/gifts",seoType:"gifts"}]:[]),
     { path: "/private-label", seoType: "private-label" },
-    { path: "/locate-us", seoType: "locate-us" },
-    { path: "/posts", seoType: "blog", fixedCanonical: true },
-    ...Object.keys(PAGES).filter(slug => !["wishlist", "sitemap"].includes(slug)).map(slug => ({
+    { path: "/stores", seoType: "locate-us" },
+    { path: "/journal", seoType: "blog" },
+    ...Object.keys(PAGES).filter(slug => !["wishlist", "sitemap","about"].includes(slug)).map(slug => ({
       path: "/pages/" + slug, seoType: "info", slug,
     })),
-    ...(ORIGINALES_ENABLED ? [{ path: "/originales" }] : []),
+    {path:"/our-house",seoType:"info",slug:"about"},
+    ...lineups.map(line=>({path:`/collections/${line.slug}`,seoType:"collection",slug:line.slug})),
+    ...Object.entries({compare:"compare",glossary:"glossary",authenticity:"authenticity",press:"press","gift-wrap":"giftWrap","corporate-gifting":"corporateGifting","discovery-set":"discoverySet"}).filter(([,feature])=>settings.features[feature as keyof typeof settings.features]).map(([path])=>({path:`/${path}`,seoType:"info",slug:path})),
     ...products.map(product => ({
       path: isOriginales(product) ? originalesPath(product) : "/product/" + encodeURIComponent(product.slug),
       seoType: isOriginales(product) ? undefined : "product",
@@ -52,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...collections.filter(collection => !(
       (ORIGINALES_ENABLED && collection.slug === "originales") ||
-      ["holy-odh", "misk-al-ghazaal-from-manufacturer"].includes(collection.slug)
+      ["all","holy-odh", "misk-al-ghazaal-from-manufacturer"].includes(collection.slug)
     )).map(collection => ({
       path: "/collection/" + encodeURIComponent(collection.slug),
       seoType: "collection", slug: collection.slug,

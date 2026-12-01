@@ -170,7 +170,7 @@ function toProduct(
         id: v.id,
         title: v.title,
         price: Number(v.price),
-        stock: v.stock,
+        stock: null,
         concentration: v.concentration ?? undefined, capacityMl: v.capacity_ml == null ? undefined : Number(v.capacity_ml),
         nameOverride: v.name_override ?? undefined, images: v.images ?? [], useProductImages: v.use_product_images ?? true,
         ...(v.sku ? { sku: v.sku } : {}),
@@ -705,6 +705,7 @@ export interface HomepageSectionConfig {
 }
 
 export interface HomepageSection {
+  active?: boolean;
   id: string;
   kind:
     | "products_carousel"
@@ -726,14 +727,12 @@ export interface HomepageSection {
   config: HomepageSectionConfig;
 }
 
-export async function getHomepageSections(): Promise<HomepageSection[]> {
+export async function getHomepageSections(includeInactive=false): Promise<HomepageSection[]> {
   requireConfigured();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("homepage_sections")
-    .select("*")
-    .eq("active", true)
-    .order("sort");
+  let query = supabase.from("homepage_sections").select("*").order("sort");
+  if(!includeInactive) query=query.eq("active",true);
+  const {data,error}=await query;
   if (error || !data) return [];
   return (
     data as {
@@ -747,6 +746,7 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
     }[]
   ).map((s) => ({
     id: s.id,
+    active: (s as unknown as {active?:boolean}).active ?? true,
     kind: s.kind,
     title: s.title ?? "",
     ...(s.title_ar ? { titleAr: s.title_ar } : {}),

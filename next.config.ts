@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   // Keep root detection inside this standalone app, regardless of parent lockfiles.
   turbopack: { root: __dirname },
   experimental: {
+    cpus: 2,
     serverActions: { bodySizeLimit: "2mb" },
     // Bound simultaneous catalog reads while prerendering the bilingual store.
     staticGenerationMaxConcurrency: 2,

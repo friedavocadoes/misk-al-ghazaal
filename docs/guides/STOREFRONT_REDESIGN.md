@@ -1,0 +1,57 @@
+# Storefront redesign — 1 December 2026
+
+The live Next 16 app retains its Supabase services and customer identity. The supplied `new_design` directory is a reference project, excluded from root compilation. Its fonts, visual assets, GSAP motion, logo transitions, gallery, cards, listing interactions and Lenis tuning have been adapted into `src/features/design`. Prototype accounts, orders, product snapshots and subscription functions are not used.
+
+## Database deployment requirement
+
+Apply `supabase/migration_storefront_redesign.sql` **after the existing migrations and before enabling the redesigned production checkout**. It is appended to `supabase/bootstrap-order.json`. Use the existing SQL Editor deployment process. Do not run schema.sql, seed.sql, or any reset script on the existing shop.
+
+The migration was exercised twice in disposable PostgreSQL. This development session does not apply SQL to the live Supabase project or send real messages, payments or orders.
+
+The migration adds the singleton `storefront_settings` table with public read and super-admin write policies. It makes perfume and sample availability manual, retaining historical columns and foreign keys for compatibility. Variants remain real options with their original IDs, images, prices, names, concentrations, capacities and SKU. `variants.stock` is normalized to NULL and cannot be made numeric by an older writer. No numerical quantities are reserved, decremented or restored. `products.out_of_stock`, product/variant activation and `samples.active` still control orderability. The payment/coupon/referral and exactly-once order workflow is retained. A missing checkout RPC now fails visibly instead of taking the old nontransactional fallback.
+
+## Where to edit
+
+| Surface | Editor |
+| --- | --- |
+| Shipping fee, optional free delivery threshold, minimum order, delivery and returns copy, Dubai dispatch cutoff | Setup → Storefront pricing, features & content |
+| New homepage sections: visibility, order, series photography and ritual product picks | Same storefront settings page |
+| English/Arabic UI and new design copy | Searchable bilingual copy editor on the storefront settings page |
+| Hero, brand and menu banners; desktop/mobile media, copy, order and visibility | Existing Banners workspace |
+| Existing homepage copy, manual/collection carousels, extra sections and visibility | Existing Homepage editor |
+| Product options, prices, gallery, brief notes, detailed notes artwork, rituals, manual out-of-stock | Existing Product and library editors |
+| Optional longevity/projection scores and pairing product slugs | Product → Storefront page content |
+| Product interest/demand ranking, reviews, coupons, referrals, samples | Existing editors and analytics |
+| Physical stores and product/store assignments | Existing Stores editor |
+| Articles | Existing Blogs editor; new `/journal` discovery links to the real records |
+| SEO titles, descriptions, H1 and schemas | Existing SEO editor / staff edit bar |
+
+Shipping is authoritative in `quoteBag`; cart, checkout, product promises and announcements read the same settings. An enabled free-delivery threshold of zero means always free; turning the option off charges the configured delivery fee. Minimum order applies to merchandise before shipping. It does not invent a stock limit. The existing maximum of 20 per bag line remains an input/order-size guard.
+
+Gift wrapping has an editable `/gift-wrap` information page. Its planned price is stored for future development; it is **not** charged. Gift cards, press and discovery-set concepts are optional information pages, disabled by default. They have no simulated redemption, balance, booking or order submission. Corporate enquiries go through the original working multistep contact workflow. Optional profile, pairing, recently-viewed and dispatch displays can be turned off.
+
+No mobile-code authentication or new login method was added. Email/Google login, signup consent, password recovery, account ownership, saved addresses, cart synchronization and wishlist persistence keep their existing backend contracts. Checkout retains the original map-based address selection and payment integrations. Newsletter keeps email → name → actual API submission. Customer communication begins at the same existing staff-controlled order stages.
+
+## Privacy and measurements
+
+`misk-privacy-v1`, its opt-out flow, cookie expiry and cleanup, server consent checks and footer settings dialog are retained. No prototype marketing pixels or `mag-consent` state is installed. Email and WhatsApp preferences remain distinct and private preference/order links retain their existing response headers and tracking exclusion.
+
+The real cart still emits the existing interest/analytics events. Purchases are recorded by the checkout/payment server, not a confirmation page. The new bag/shop/lineup/Originales paths are recognized by the existing contextual survey rules. Ranked products use the existing manual/demand/sales ranking and real note assignments; no generic note pyramids or demo ratings are shown.
+
+## Preserved contact and scent finder
+
+The original contact page, topic branches, reference-number submission, magnetic cards and envelope choreography remain. Only its presentation is adapted to the new palette, font and rounded forms.
+
+The original finder is preserved at `docs/design-archives/scent-finder/HANDOFF.md`, with exact pre-change source, complete CSS, third-party implementation, local assets, checksums, behavior specification and an AI implementation prompt. The adjacent ZIP is portable. It does not contain secrets or a live customer/catalog dump. Remote Supabase artwork/data must be exported separately when needed. Archived code is excluded from compilation; it is not a second active application.
+
+## URLs and cache freshness
+
+English and Arabic still use next-intl and the existing session-refresh proxy. Existing product, collection, account, checkout, invoice, private order, preference and mail links remain supported. The new visual destinations include `/shop`, `/bag`, `/our-house`, `/journal`, `/stores`, `/scent-finder`, and `/collections/[lineup]`. Originales uses the new product presentation at its established URLs. Localized invalidation helpers also invalidate the corresponding new aliases. The sitemap follows public destinations and feature visibility.
+
+## Verification
+
+Use `npm run build` for production/generation checks and `npm test` for the Node regression suite. SQL tests can be enabled with `ANALYTICS_PGLITE_MODULE` pointing to an installed `@electric-sql/pglite` module. The new SQL regression checks migration replay, old pending payment holds, manual availability, option ownership, exact prices, sample availability, settings access and payment idempotency.
+
+The optional `tests/redesign.browser.cjs` uses Playwright against a running local app. It does not submit an order, payment, review, newsletter or contact message. Set `REDESIGN_PLAYWRIGHT_MODULE` to the Playwright package if installed outside this repo, and optionally `REDESIGN_QA_URL` / `REDESIGN_BROWSER_CHANNEL`.
+
+Admin/customer edits and real provider callbacks should receive staging acceptance testing after the migration and before production release. Do not infer that a local build has changed deployed data or enabled a merchant payment method.

@@ -304,7 +304,7 @@ export default function CheckoutPage() {
   const deliveryComplete = Boolean(addrReady && countriesReady && name.trim() && phoneOk &&
     (!email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) &&
     (selectedAddress || (hasMap ? deliveryValid : address.trim() && city.trim() && emirate.trim())));
-  const valid = deliveryComplete && quote && !quoteLoading && stockIssues.length === 0;
+  const valid = deliveryComplete && quote && !quoteLoading && stockIssues.length === 0 && quote.subtotal >= (quote.minimumOrderValue ?? 0);
 
   const describePayment = (choice: TapMethod) => {
     if (methods === null || !quote || quoteLoading) return ar ? "جارٍ التحقق من التوفر…" : "Checking availability…";
@@ -452,7 +452,7 @@ export default function CheckoutPage() {
 
   if (!hydrated) {
     return (
-      <div className="mx-auto max-w-7xl px-5 py-10 md:px-8">
+      <div className="checkout-surface mx-auto max-w-7xl px-5 py-10 md:px-8">
         <h1 className="font-display text-4xl text-ink">{t("title")}</h1>
         <p role="status" className="mt-4 flex items-center gap-2 text-sm text-fog">
           <Loader2 aria-hidden className="size-4 animate-spin" />
@@ -476,7 +476,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 md:px-8">
+    <div className="checkout-surface mx-auto max-w-7xl px-5 py-10 md:px-8">
       <p className="eyebrow text-gold">{t("eyebrow")}</p>
       <h1 className="mt-2.5 font-display text-4xl text-ink md:text-5xl">{t("title")}</h1>
       <ol aria-label={ar ? "خطوات الدفع" : "Checkout steps"} className="mt-6 grid max-w-md grid-cols-2 gap-4">
@@ -834,6 +834,7 @@ export default function CheckoutPage() {
           </dl>
           <div className="mt-auto shrink-0">
             {orderError && <p role="alert" className="mb-2 text-xs font-semibold text-[#9c2b2e]">{orderError}</p>}
+            {quote && quote.subtotal < (quote.minimumOrderValue??0) && <p role="alert" className="mb-3">{ar?"الحد الأدنى للطلب":"Minimum order"}: {formatAED(quote.minimumOrderValue??0)}</p>}
             {quoteFailure && <p role="alert" className="mb-2 text-xs text-[#9c2b2e]">{quoteFailure} <button type="button" className="underline" onClick={() => setQuoteAttempt(n => n + 1)}>{ar ? "إعادة المحاولة" : "Retry pricing"}</button></p>}
             {step === "payment" && sdk && method === "card" && !hosted && !fieldsReady && <p role="status" className="mb-2 text-xs leading-5 text-espresso">
               {hostedFallback

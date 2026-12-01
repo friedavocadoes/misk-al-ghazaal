@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { ContactTopic } from "./ContactExperience";
-const COLORS = { meeting: "#bcc3a8", review: "#d9c697", complaint: "#b7c6cc" };
+const COLORS = { meeting: "#095e66", review: "#f3d7a5", complaint: "#16a0a3" };
 export function ContactLetter({
   topic,
   title,
@@ -26,7 +26,7 @@ export function ContactLetter({
     <aside
       className="correspondence-art"
       style={
-        { "--letter-tint": topic ? COLORS[topic] : "#d8d3c1" } as CSSProperties
+        { "--letter-tint": topic ? COLORS[topic] : "#f3d7a5" } as CSSProperties
       }
     >
       <div className="correspondence-art-caption">

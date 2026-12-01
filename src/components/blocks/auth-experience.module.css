@@ -1,15 +1,18 @@
 .experience {
   display: grid;
-  max-width: 1120px;
+  max-width: 480px;
   margin: 48px auto 80px;
-  grid-template-columns: 1fr 1fr;
-  border-block: 1px solid #1c19171a;
+  grid-template-columns: 1fr;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--color-card);
+  overflow: hidden;
 }
 .intro {
   position: relative;
   overflow: hidden;
-  padding: 56px 64px 64px 32px;
-  background: linear-gradient(140deg, #f2ede2, #faf7f1 78%);
+  padding: 40px 40px 0;
+  background: var(--color-card);
 }
 .crest { display: inline-flex; margin-bottom: 36px; }
 .crest img { object-fit: contain; }
@@ -24,17 +27,17 @@
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
-.description { position: relative; z-index: 1; margin-top: 22px; max-width: 310px; font-size: 14px; line-height: 1.8; color: #57534e; }
+.description { position: relative; z-index: 1; margin-top: 22px; max-width: 310px; font-size: 17px; line-height: 1.8; color: #57534e; }
 .benefits { position: relative; z-index: 1; margin: 36px 0; }
-.benefits p { display: flex; gap: 18px; padding-block: 12px; font-size: 12px; border-bottom: 1px solid #1c191710; }
-.benefits span { color: #8a6d2f; font-size: 10px; font-variant-numeric: tabular-nums; }
+.benefits p { display: flex; gap: 18px; padding-block: 12px; font-size: 16px; border-bottom: 1px solid #1c191710; }
+.benefits span { color: #8a6d2f; font-size: 14px; font-variant-numeric: tabular-nums; }
 .watermark { position: absolute; bottom: -100px; inset-inline-end: -20px; font-family: Georgia, serif; font-size: 360px; line-height: 1; color: #8a6d2f06; pointer-events: none; }
 .form { min-width: 0; padding: 56px; border-inline-start: 1px solid #1c19171a; }
 .form [role="tabpanel"] { margin-top: 0; }
 .form form { gap: 18px; }
 .form input:not([type="checkbox"]) { background: #fffdf9; height: 48px; }
 .form form button[type="submit"] { min-height: 48px; margin-top: 4px; }
-.form label { font-size: 12px; line-height: 1.6; }
+.form label { font-size: 16px; line-height: 1.6; }
 @media (max-width: 767px) {
   .experience { display: block; margin: 20px 20px 48px; }
   .intro { padding: 28px 12px 30px; }
@@ -49,3 +52,9 @@
 @media (prefers-reduced-motion: reduce) {
   .form [role="tab"] { transition: none; }
 }
+
+.benefits,.watermark{display:none;}
+.intro h1{color:var(--color-primary);font-family:var(--font-sans-stack);}
+.form label{font-size:16px;}
+.form input:not([type=checkbox]){border-radius:var(--r-sm);background:var(--color-bg);}
+.form button{border-radius:var(--r-pill);}

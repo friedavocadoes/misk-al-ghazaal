@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { storefrontProductPath } from "@/features/originales/config";
+import { storefrontProductPath } from "@/lib/product-path";
 
 export type ExportProduct = {
   id: string;
@@ -23,7 +23,7 @@ export async function productWorkbook(
   if (!["http:", "https:"].includes(base.protocol))
     throw new Error("Invalid website origin");
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Misk Al Ghazaal";
+  workbook.creator = "Misk Al Gazaal";
   for (const active of [true, false]) {
     const sheet = workbook.addWorksheet(
       active ? "Enabled products" : "Disabled products",

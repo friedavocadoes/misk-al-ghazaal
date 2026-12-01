@@ -117,6 +117,8 @@ export async function POST(req: Request) {
       userId: ownerId ?? undefined,
     });
 
+    if (quote.subtotal < (quote.minimumOrderValue ?? 0)) return NextResponse.json({ error: `Minimum order value is AED ${quote.minimumOrderValue}.` }, {status:400});
+
     const orderData = {
       ...(body.sample_ids?.length ? {sample_ids:body.sample_ids} : {}),
       checkout_terms_version: CHECKOUT_TERMS_VERSION,
@@ -165,25 +167,8 @@ export async function POST(req: Request) {
       p_lines: orderLines,
     });
     let order = committed.data as { id: string; order_no: string } | null;
-    if (committed.error?.code === "PGRST202") {
-      // Existing installations can continue to accept COD before applying the Tap migration.
-      const legacy = await admin.from("orders").insert({ ...orderData, order_no: "", status: "new" }).select("id,order_no").single();
-      if (legacy.error || !legacy.data) throw legacy.error ?? new Error("order insert failed");
-      order = legacy.data;
-      await admin.from("order_items").insert(orderLines.map((line) => ({
-        order_id: legacy.data.id, product_slug: line.slug, variant_id: line.variantId ?? null, title: line.title, qty: line.qty, unit_price: line.unit,
-      })));
-      await admin.from("order_status_history").insert({ order_id: legacy.data.id, to_status: "new" });
-      const soldBySlug = new Map<string, number>();
-      for (const line of priced) {
-        if (line.variantId) await admin.rpc("decrement_stock", { p_variant_id: line.variantId, p_qty: line.qty });
-        soldBySlug.set(line.slug, (soldBySlug.get(line.slug) ?? 0) + line.qty);
-      }
-      for (const [slug, qty] of soldBySlug) {
-        const { data } = await admin.from("products").select("sales_count").eq("slug", slug).single();
-        await admin.from("products").update({ sales_count: Number(data?.sales_count ?? 0) + qty }).eq("slug", slug);
-      }
-    } else if (committed.error) {
+    if (committed.error?.code === "PGRST202") return NextResponse.json({error:"Checkout is temporarily unavailable. Please contact us."},{status:503});
+    if (committed.error) {
       throw new Error(committed.error.message);
     }
     if (!order) throw new Error("order insert failed");

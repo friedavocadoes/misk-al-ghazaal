@@ -72,7 +72,7 @@ export function WhatsAppPreferences({
         />
         {ar
           ? "أوافق على تلقي عروض مسك الغزال عبر واتساب"
-          : "I agree to receive Misk Al Ghazaal offers and new arrivals on WhatsApp."}
+          : "I agree to receive Misk Al Gazaal offers and new arrivals on WhatsApp."}
       </label>
       <p className="text-xs leading-6 text-fog">
         {ar

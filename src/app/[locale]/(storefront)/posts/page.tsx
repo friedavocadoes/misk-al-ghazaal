@@ -19,9 +19,9 @@ export async function generateMetadata({
     ...seoMetadata(
       seo,
       {
-        title: "Blogs — Misk Al Ghazaal",
+        title: "Blogs — Misk Al Gazaal",
         description:
-          "Explore fragrance notes, perfume rituals and stories from Misk Al Ghazaal.",
+          "Explore fragrance notes, perfume rituals and stories from Misk Al Gazaal.",
       },
       toLocale(locale),
     ),
@@ -60,7 +60,7 @@ export default async function Blogs({
   const rows = filtered.slice((page - 1) * 12, page * 12);
   return (
     <div className="blog-index mx-auto max-w-7xl px-5 py-14 md:px-8">
-      <p className="eyebrow text-gold">Misk Al Ghazaal</p>
+      <p className="eyebrow text-gold">Misk Al Gazaal</p>
       <h1 className="mt-4 text-5xl font-light">
         {(locale === "ar" ? seo?.h1Ar : seo?.h1) ||
           seo?.h1 ||

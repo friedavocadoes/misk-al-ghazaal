@@ -178,7 +178,7 @@ export function productJsonLd(
     name: tx(product.title, product.titleAr, locale),
     description: stripHtml(product.descriptionHtml).slice(0, 500),
     ...(product.images.length ? { image: product.images.slice(0, 8) } : {}),
-    brand: { "@type": "Brand", name: "Misk Al Ghazaal" },
+    brand: { "@type": "Brand", name: "Misk Al Gazaal" },
     offers: {
       "@type": "Offer",
       url: `${origin}${seoPathFor("product", product.slug)}`,
@@ -210,7 +210,7 @@ export function articleJsonLd(
     description: article.excerpt,
     ...(article.image ? { image: [article.image] } : {}),
     datePublished: article.date,
-    author: { "@type": "Organization", name: article.author || "Misk Al Ghazaal" },
+    author: { "@type": "Organization", name: article.author || "Misk Al Gazaal" },
   };
   return mergeSchemas([auto], seo?.schemaJson);
 }

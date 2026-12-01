@@ -12,7 +12,7 @@ export function AuthExperience({ mode }: { mode: "login" | "register" }) {
   return (
     <div className={styles.experience}>
       <section className={styles.intro}>
-        <Link href="/" aria-label="Misk Al Ghazaal" className={styles.crest}>
+        <Link href="/" aria-label="Misk Al Gazaal" className={styles.crest}>
           <Image src="/mag.webp" width={88} height={88} alt="" />
         </Link>
         <p className="eyebrow text-gold">{t("clientSpace")}</p>

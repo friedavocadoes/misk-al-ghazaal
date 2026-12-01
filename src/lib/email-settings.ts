@@ -26,7 +26,7 @@ export async function getHelloSettings(): Promise<HelloSettings> {
     } | null;
     if (!row) throw new Error("missing");
     return {
-      subject: row.subject || "Welcome to the Maison — Misk Al Ghazaal",
+      subject: row.subject || "Welcome to the Maison — Misk Al Gazaal",
       heading: row.heading || "Ahlan wa sahlan, {name}.",
       bodyHtml: row.body_html || "<p>Your maison account is ready.</p>",
       productSlugs: Array.isArray(row.product_slugs)
@@ -35,7 +35,7 @@ export async function getHelloSettings(): Promise<HelloSettings> {
     };
   } catch {
     return {
-      subject: "Welcome to the Maison — Misk Al Ghazaal",
+      subject: "Welcome to the Maison — Misk Al Gazaal",
       heading: "Ahlan wa sahlan, {name}.",
       bodyHtml:
         "<p>Your maison account is ready. From here you can track every parcel, keep a wishlist, hold reward coupons — and invite friends: you both earn on their first order.</p><p>Start with the icons below — every order leaves with complimentary samples.</p>",

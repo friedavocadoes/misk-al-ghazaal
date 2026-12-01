@@ -22,7 +22,7 @@ async function saveHello(formData: FormData) {
     .filter(Boolean)
     .slice(0, 3);
   const row = {
-    subject: String(formData.get("subject") ?? "").trim() || "Welcome to the Maison — Misk Al Ghazaal",
+    subject: String(formData.get("subject") ?? "").trim() || "Welcome to the Maison — Misk Al Gazaal",
     heading: String(formData.get("heading") ?? "").trim() || "Ahlan wa sahlan, {name}.",
     body_html: String(formData.get("body_html") ?? ""),
     product_slugs: slugs,
@@ -80,7 +80,7 @@ export default async function HelloMailPage() {
             Subject
             <input
               name="subject"
-              defaultValue={row.subject ?? "Welcome to the Maison — Misk Al Ghazaal"}
+              defaultValue={row.subject ?? "Welcome to the Maison — Misk Al Gazaal"}
               className="mt-1 w-full border border-ink/20 px-3 py-2"
             />
           </label>
@@ -126,7 +126,7 @@ export default async function HelloMailPage() {
 
         <h2 className="mt-10 font-display text-xl">Preview (as the shopper sees it)</h2>
         <div className="mt-4 border border-ink/10 bg-[#faf7f1] p-6" style={{ fontFamily: "Georgia, serif" }}>
-          <p className="text-[11px] uppercase tracking-[3px] text-[#8a6d2f]">Misk Al Ghazaal</p>
+          <p className="text-[11px] uppercase tracking-[3px] text-[#8a6d2f]">Misk Al Gazaal</p>
           <h3 className="mt-2 text-[28px] font-normal">
             {(row.heading ?? "Ahlan wa sahlan, {name}.").replace("{name}", "Friend")}
           </h3>

@@ -8,7 +8,7 @@ import { Toaster } from "@/components/admin/admin-form";
 // app/[locale]/layout.tsx — /admin needs its own because it sits outside
 // the [locale] segment.
 export const metadata = {
-  title: "Admin — Misk Al Ghazaal",
+  title: "Admin — Misk Al Gazaal",
   robots: { index: false, follow: false },
 };
 

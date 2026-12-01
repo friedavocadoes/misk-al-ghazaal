@@ -19,7 +19,7 @@ import {
 import { STORE_CONTACT, waLink } from "@/lib/site";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Your order · Misk Al Ghazaal",
+  title: "Your order · Misk Al Gazaal",
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
 };
@@ -93,7 +93,7 @@ export default async function GuestOrderPage({
     <main className="order-passport">
       <header className="order-passport-heading">
         <p className="eyebrow">
-          {ar ? "مسك الغزال · طلبك" : "Misk Al Ghazaal · Your order"}
+          {ar ? "مسك الغزال · طلبك" : "Misk Al Gazaal · Your order"}
         </p>
         <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
           <div>

@@ -11,7 +11,7 @@ test('percent savings use cents, quantity subtotal, caps and safe limits',()=>{
 });
 test('authoritative quote applies 20% to merchandise, not shipping, without whole-dirham inflation',async()=>{
  const db={from:table=>{const q={select:()=>q,in:()=>q,is:()=>q,eq:()=>q,single:async()=>({data:{id:'coupon',code:'TWENTY',kind:'percent',amount:20,min_subtotal:0,active:true,first_order_only:false,once_per_account:false,usage_limit:null,max_discount:null,used_count:0}}),then:resolve=>Promise.resolve({data:table==='products'?[{id:'p',slug:'oud',title:'Oud',price:189}]:[{id:'v',product_id:'p',title:'50ml',price:189,stock:100}]}).then(resolve)};return q;}};
- const {quoteBag}=load('src/lib/pricing.ts',{'./coupon-savings':savings,'./supabase/service':{createAdminClient:()=>db},'./pricing-client':{FREE_SHIP_THRESHOLD:200,FLAT_SHIPPING:26}});
+ const {quoteBag}=load('src/lib/pricing.ts',{'./coupon-savings':savings,'./supabase/service':{createAdminClient:()=>db},'./storefront-settings':{getStorefrontSettings:async()=>({shippingFee:26,freeShippingEnabled:true,freeShippingMinimum:200})},'./storefront-settings-model':{shippingFor:(subtotal,s)=>subtotal===0||(s.freeShippingEnabled&&subtotal>=s.freeShippingMinimum)?0:s.shippingFee}});
  const first=await quoteBag({lines:[{slug:'oud',variantId:'v',qty:1}],couponCode:'TWENTY'});
  assert.equal(first.quote.subtotal,189);assert.equal(first.quote.discount,37.8);assert.equal(first.quote.shipping,26);assert.equal(first.quote.total,177.2);
  const second=await quoteBag({lines:[{slug:'oud',variantId:'v',qty:2}],couponCode:'TWENTY'});assert.equal(second.quote.discount,75.6);assert.equal(second.quote.total,302.4);
@@ -36,3 +36,5 @@ test('survey eligibility permits a fresh return, but respects session, dismissal
 test('survey routing recognizes localized checkout and product journeys',()=>{
  assert.equal(policy.isShoppingPath('/ar/checkout'),true);assert.equal(policy.productSlug('/ar/product/oud'),'oud');assert.equal(policy.productSlug('/collection/all'),null);
 });
+
+test('surveys follow the redesigned bag, shop, lineup and Originales routes',()=>{const policy=load('src/lib/analytics/survey-policy.ts');assert.equal(policy.isShoppingPath('/ar/bag'),true);assert.equal(policy.surveyRouteAllowed('/shop'),true);assert.equal(policy.surveyRouteAllowed('/ar/collections/originales'),true);assert.equal(policy.productSlug('/ar/originales/oud'),'oud');assert.equal(policy.surveyRouteAllowed('/orders/private'),false);});

@@ -71,7 +71,7 @@ export default async function AdminHome() {
     <>
       <AdminNav email={session.email} role={session.role} />
       <div className="mx-auto max-w-5xl px-6 py-10">
-        <p className="eyebrow">Maison Misk Al Ghazaal</p>
+        <p className="eyebrow">Maison Misk Al Gazaal</p>
         <h1 className="mt-1 font-display text-4xl">At a glance</h1>
 
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-5">

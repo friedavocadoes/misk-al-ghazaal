@@ -1,0 +1,241 @@
+{
+  "source": "new_design",
+  "destination": "src/features/design",
+  "sourceFiles": 32,
+  "assetRecords": [
+    {
+      "path": "fonts/AfacadFlux-Latin.woff2",
+      "status": "copied",
+      "sha256": "d6c2e4404605e6ffbcda1d1605b9102b997359a2a7c6971196c7a22dd5aae1c1",
+      "bytes": 45244
+    },
+    {
+      "path": "logos/badge-champagne.svg",
+      "status": "copied",
+      "sha256": "8610a7b1fd94cddff0fc87ddce091a334541afc129d6ebbe4c0edb889019ea21",
+      "bytes": 21857
+    },
+    {
+      "path": "logos/badge-teal.svg",
+      "status": "copied",
+      "sha256": "b2cbb21eaae28d49d450a5fa9f44355a77c09c264c3cf80ba42c51c8332d300d",
+      "bytes": 21857
+    },
+    {
+      "path": "logos/horizontal-champagne.svg",
+      "status": "copied",
+      "sha256": "f1e3c847712cf0858d05e6f58edcad736358b43a352afaabf76a84c9ed3b5287",
+      "bytes": 25609
+    },
+    {
+      "path": "logos/horizontal-teal.svg",
+      "status": "copied",
+      "sha256": "21b14a8788dfd3e509ba646c83dcbfd6576c639ed659d6317ad5c10ecda30895",
+      "bytes": 25609
+    },
+    {
+      "path": "logos/mark-champagne.svg",
+      "status": "copied",
+      "sha256": "637e6cb4177de8bfbcaef1cf51533ccc2f0e6de227fdb650dfd8dedcf6aa7ced",
+      "bytes": 14785
+    },
+    {
+      "path": "logos/mark-teal.svg",
+      "status": "copied",
+      "sha256": "e1e92cbc012b56c16372fd8ba0bac2fb3f7b7bc8c4f4e20b4dbe2ba0f088d1fb",
+      "bytes": 14787
+    },
+    {
+      "path": "logos/stacked-angled-champagne.svg",
+      "status": "copied",
+      "sha256": "1219914ad156b724c251a8ed30dbb381237ccd2dd271e315a3651d0e648de65e",
+      "bytes": 20971
+    },
+    {
+      "path": "logos/stacked-angled-teal.svg",
+      "status": "copied",
+      "sha256": "c715f633ad0e3166d46ea547e5b88812432122b4edd931c4012194154dea9124",
+      "bytes": 20971
+    },
+    {
+      "path": "logos/stacked-champagne.svg",
+      "status": "copied",
+      "sha256": "c4f6c1cb9140d355d499dc2caf65e1d58635a4782baa821991a830df9ed29ccd",
+      "bytes": 25848
+    },
+    {
+      "path": "logos/stacked-teal.svg",
+      "status": "copied",
+      "sha256": "217aa7f01c8ce2db0ea943166091c50d137c5d949c440d46dad3ec276d33476d",
+      "bytes": 25848
+    },
+    {
+      "path": "logos/wordmark-champagne.svg",
+      "status": "copied",
+      "sha256": "cb85b56d69e507e58200e3ed0932df4d4cda07dba9278442235184459d9f35ff",
+      "bytes": 5869
+    },
+    {
+      "path": "logos/wordmark-teal.svg",
+      "status": "copied",
+      "sha256": "af06be5b780684aeed28848b182672c9872e22983650bac0d052b52de8d72239",
+      "bytes": 5869
+    },
+    {
+      "path": "payments/amex.svg",
+      "status": "copied",
+      "sha256": "521eb052ffdaa2089ea37c186a34829baba946b37c3fb92eb32722ecad7e0aa6",
+      "bytes": 8870
+    },
+    {
+      "path": "payments/apple-pay.svg",
+      "status": "copied",
+      "sha256": "dc6d1af604e9502a5cce5805a3c8b24d3cc28cb0b9363fb8049583e9626b7604",
+      "bytes": 10380
+    },
+    {
+      "path": "payments/google-pay.svg",
+      "status": "copied",
+      "sha256": "376e9924f40ae0ba720df88ceba4d00182a04e83337f1c34ede44e88246c5ab2",
+      "bytes": 10558
+    },
+    {
+      "path": "payments/mastercard.svg",
+      "status": "copied",
+      "sha256": "27326bbd5e6e11d1550823ecfd41a317fdf6a9d201f02ed976f692a877e0ee80",
+      "bytes": 9056
+    },
+    {
+      "path": "payments/tabby.svg",
+      "status": "copied",
+      "sha256": "7793b63eeb6afbc6777b0d5531ad9ad876e38a5371ba86f74aae91284072d355",
+      "bytes": 10749
+    },
+    {
+      "path": "payments/tamara.svg",
+      "status": "copied",
+      "sha256": "feca3a8fc35df395a14d0e38445472f3a1479101107c42589d35876e1324e252",
+      "bytes": 51002
+    },
+    {
+      "path": "payments/visa.svg",
+      "status": "copied",
+      "sha256": "2f38735e83abcd31dfee0a7dcbdcc32dbef9c8fb7ff103d7657cf20dec0d4a98",
+      "bytes": 9163
+    },
+    {
+      "path": "products/originales-ambrato.webp",
+      "status": "copied",
+      "sha256": "b55c252af5780ddadad22884b284f92dd59b05b8de6fa15f7187ff2d8a7e90ce",
+      "bytes": 59570
+    },
+    {
+      "path": "products/originales-lazvaro.webp",
+      "status": "copied",
+      "sha256": "87b0477d2de93ece5d826a0b007036a9f361c6b3d00b4dabd8eb3742bf232910",
+      "bytes": 63084
+    },
+    {
+      "path": "products/originales-lustra.webp",
+      "status": "copied",
+      "sha256": "1b597703719f9e0726a2e72c325559f8fb244ffea8f6de7da710f424b2a3b4e9",
+      "bytes": 58774
+    },
+    {
+      "path": "products/originales-sultanic.webp",
+      "status": "copied",
+      "sha256": "88122b9dd0859db5ff4a98ca0b0e0ecf27162085c7fa5580fb47886c063259a4",
+      "bytes": 63408
+    },
+    {
+      "path": "series/bakhoor-v2.webp",
+      "status": "copied",
+      "sha256": "27cddc0c3c221da29324ec017ff86c24084e3e9050e743a70f8d516b272f4313",
+      "bytes": 41556
+    },
+    {
+      "path": "series/bakhoor.webp",
+      "status": "copied",
+      "sha256": "a447940e0a6872d2f3205979626954355833793b506441116d0c069e58545313",
+      "bytes": 34236
+    },
+    {
+      "path": "series/gazaal.webp",
+      "status": "copied",
+      "sha256": "0de9ced4cd23aa25deef27780903b8db7c5dbf558c657937f11d5c6ed5bcdeff",
+      "bytes": 48938
+    },
+    {
+      "path": "series/misk-al-gazaal.webp",
+      "status": "copied",
+      "sha256": "aa1c9561c1a0745756cfffd416d794212a53bc5e14473821a1a77066926f4bf7",
+      "bytes": 38764
+    },
+    {
+      "path": "series/noorjes.webp",
+      "status": "copied",
+      "sha256": "d9592a06b00d355aa8d4a7551f503ee1afdc3a51d7af99e2cdce92828e6f5c8a",
+      "bytes": 24690
+    },
+    {
+      "path": "series/originales-v2.webp",
+      "status": "copied",
+      "sha256": "0e213ce8b61f5ba3e7745b70078950090ce1e9eef690764b5585bc5e2460ae9e",
+      "bytes": 37378
+    },
+    {
+      "path": "series/originales.webp",
+      "status": "copied",
+      "sha256": "fc19d88147bb5f35e5cf78cf2ddb4c5e29be57c139f2d2754879da00b086e1d1",
+      "bytes": 43170
+    },
+    {
+      "path": "videos/hero-gifts.mp4",
+      "status": "copied",
+      "sha256": "2f66149f33ab3dadac24dd224c308d85ace7fa1f21d747a3b6f390cbe2ca329d",
+      "bytes": 505046
+    },
+    {
+      "path": "videos/hero-gifts.webp",
+      "status": "copied",
+      "sha256": "b2120f0ada555fd42272bb4a0fafcbfbe8be57846f262650384437eade219ac0",
+      "bytes": 32364
+    },
+    {
+      "path": "videos/hero-house.mp4",
+      "status": "copied",
+      "sha256": "0db74c5743d4fde5b138a5dab6e1c1c00792e0ee356f1b01f28af5f3494a7a37",
+      "bytes": 339283
+    },
+    {
+      "path": "videos/hero-house.webp",
+      "status": "copied",
+      "sha256": "67387c8f939bf8df21246d5bbc183eb0e96af4cb66ac299f8feabf781f70d23d",
+      "bytes": 21876
+    },
+    {
+      "path": "videos/hero-main.mp4",
+      "status": "copied",
+      "sha256": "fd4ebb13605e0a5c93e0933e9dd60c0ffc0f2d300576f94c7bb8779a76b3e91a",
+      "bytes": 903785
+    },
+    {
+      "path": "videos/hero-main.webp",
+      "status": "copied",
+      "sha256": "fe6834391b736e24e47bd8d5e4e63ea7088f0dddd75e068e3c6b33ba53685182",
+      "bytes": 72756
+    },
+    {
+      "path": "videos/hero-originales.mp4",
+      "status": "copied",
+      "sha256": "7252abbb57dfd195c77081740a2f639aa9bfdbfa8d8053041b65b6a665edf960",
+      "bytes": 461473
+    },
+    {
+      "path": "videos/hero-originales.webp",
+      "status": "copied",
+      "sha256": "fec096044b0647558504ea3ddc9933ff77e29983835ea7361766b5126badcd05",
+      "bytes": 26892
+    }
+  ]
+}

@@ -28,7 +28,7 @@ function ActiveReviewInvitation() {
       if (!user) return;
       const version = generation;
       timer = setTimeout(async () => {
-        if (browserPrivacyChoice() === "essential" || document.hidden || /checkout|account|cart/.test(location.pathname))
+        if (browserPrivacyChoice() === "essential" || document.hidden || /checkout|account|cart|bag/.test(location.pathname))
           return;
         try {
           const r = await fetch("/api/review-prompt", {
@@ -68,7 +68,7 @@ function ActiveReviewInvitation() {
       }).catch(() => {});
     setPrompt(null);
   }
-  if (!prompt || /checkout|account|cart/.test(path)) return null;
+  if (!prompt || /checkout|account|cart|bag/.test(path)) return null;
   return (
     <aside
       aria-label="Review your recent purchase"

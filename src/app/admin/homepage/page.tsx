@@ -28,7 +28,7 @@ const KIND_LABELS: Record<string, string> = {
   products_carousel: "products carousel",
   product_tabs: "product tabs (Trending)",
   collections_grid: "collections grid (Shop by Ritual)",
-  brand_split: "brand split (Worlds of Misk Al Ghazaal)",
+  brand_split: "brand split (Worlds of Misk Al Gazaal)",
   parallax_cta: "parallax cta (Full-bleed banner)",
   story: "story (Our Story block)",
   dual_feature: "dual feature (Maison vs Private Label)",
@@ -56,7 +56,7 @@ async function createSection(formData: FormData) {
   const sort = ((last as { sort: number }[] | null)?.[0]?.sort ?? 0) + 10;
   const kind = String(formData.get("kind") || "products_carousel");
   if (!KINDS.some((supported) => supported === kind)) throw new Error("Unsupported homepage section.");
-  const title = String(formData.get("title") || (kind === "brand_split" ? "Worlds of Misk Al Ghazaal" : "New section"));
+  const title = String(formData.get("title") || (kind === "brand_split" ? "Worlds of Misk Al Gazaal" : "New section"));
   const { data, error } = await supabase
     .from("homepage_sections")
     .insert({
@@ -182,10 +182,10 @@ export default async function HomepageAdmin() {
       <div className="admin-workspace admin-legacy">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
           <div>
-            <p className="eyebrow">Homepage CMS</p>
+            <p className="eyebrow">Homepage CMS</p><Link className="text-sm underline" href="/admin/settings/storefront">New design layout, shipping & optional features</Link>
             <h1 className="mt-1 font-display text-4xl">Home screen</h1>
             <p className="mt-2 max-w-xl text-sm text-ink/60">
-              Order, enable, edit and add sections — including the interactive Scent Alchemist and Worlds of Misk Al Ghazaal.
+              Order, enable, edit and add sections — including the interactive Scent Alchemist and Worlds of Misk Al Gazaal.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">

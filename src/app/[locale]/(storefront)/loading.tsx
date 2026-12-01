@@ -1,5 +1,5 @@
 import { Sk } from "@/components/ui/skeleton";
-import { OriginalesLoadingBoundary } from "@/features/originales/OriginalesLoadingBoundary";
+
 
 // Home fallback: mirrors the storefront home composition — fullscreen hero
 // plate, section heading, product strip, split panels. loading.tsx is the
@@ -7,7 +7,7 @@ import { OriginalesLoadingBoundary } from "@/features/originales/OriginalesLoadi
 // ready; visitors see the maison frame, never a half-built page.
 export default function StorefrontLoading() {
   return (
-    <OriginalesLoadingBoundary>
+    <>
       <div data-storefront-skeleton className="animate-[loading-fade_0.4s_ease-out]" aria-hidden>
         <div className="relative h-[72svh] min-h-[480px] bg-sand">
           <Sk className="absolute inset-0" />
@@ -35,6 +35,6 @@ export default function StorefrontLoading() {
           </div>
         </div>
       </div>
-    </OriginalesLoadingBoundary>
+    </>
   );
 }

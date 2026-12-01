@@ -75,11 +75,11 @@ function shell(
   const text = `${title}\n${preheader}\n\n${body.replace(/<[^>]*>/g, "")}${preferenceUrl?`\n\nManage email and WhatsApp preferences: ${preferenceUrl}`:""}`;
   const html = `<!doctype html><html><body style="margin:0;background:#faf7f1;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
 <div style="max-width:560px;margin:0 auto;padding:32px 24px">
-<p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8a6d2f;margin:0">Misk Al Ghazaal</p>
+<p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8a6d2f;margin:0">Misk Al Gazaal</p>
 <h1 style="font-size:28px;font-weight:400;margin:12px 0 4px">${title}</h1>
 <p style="font-size:13px;color:#78716c;margin:0 0 20px">${preheader}</p>
 <div style="border-top:1px solid #e9e1d2;padding-top:20px;font-size:15px;line-height:1.7">${body}</div>
-<p style="margin-top:28px;font-size:12px;color:#78716c">Misk Al Ghazaal Perfumes · Mamzar Centre, Dubai · Delivering across the UAE.<br />Need help? Write to <a href="mailto:${SUPPORT_EMAIL}" style="color:#8a6d2f">${SUPPORT_EMAIL}</a></p>
+<p style="margin-top:28px;font-size:12px;color:#78716c">Misk Al Gazaal Perfumes · Mamzar Centre, Dubai · Delivering across the UAE.<br />Need help? Write to <a href="mailto:${SUPPORT_EMAIL}" style="color:#8a6d2f">${SUPPORT_EMAIL}</a></p>
 ${preferenceUrl?`<p style="font-size:12px;margin-top:20px"><a href="${preferenceUrl}" style="color:#78716c">Unsubscribe from offers / manage email and WhatsApp preferences</a></p>`:""}</div></body></html>`;
   return { html, text };
 }
@@ -108,7 +108,7 @@ export async function sendMailboxMail(
     if(kind==="promotions"&&(!prefs||!prefs.marketing))return {sent:false,disabled:true};
     const { html, text } = shell(opts.title, opts.preheader, opts.bodyHtml,prefs?.url);
     await tp.sendMail({
-      from: `"Misk Al Ghazaal" <${mailboxAddress(mailbox)}>`,
+      from: `"Misk Al Gazaal" <${mailboxAddress(mailbox)}>`,
       to: opts.to,
       subject: opts.subject,
       text,
@@ -230,7 +230,7 @@ export function buildOrderEmail(opts: {
     ? `<p>Tracking: <strong>${o.trackingNo.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}</strong> — <a href="${trackingLink(o.trackingUrl,o.trackingNo).replaceAll("&","&amp;").replaceAll('"',"&quot;")}">track your parcel</a><br /><small>Copy this number and paste it on the courier’s tracking page.</small></p>`
     : "";
   return {
-    subject: `Order ${o.orderNo} — ${o.statusLabel} · Misk Al Ghazaal`,
+    subject: `Order ${o.orderNo} — ${o.statusLabel} · Misk Al Gazaal`,
     title:
       (o.statusLabel === "received" || status === "new")
         ? "Shukran — order received."
@@ -260,7 +260,7 @@ export function buildWelcomeEmail(name: string): {
   bodyHtml: string;
 } {
   return {
-    subject: "Welcome to the Maison — Misk Al Ghazaal",
+    subject: "Welcome to the Maison — Misk Al Gazaal",
     title: `Ahlan wa sahlan${name ? `, ${name}` : ""}.`,
     preheader: "Your account is ready — invite friends, earn together.",
     bodyHtml: `<p>Your maison account is ready. From here you can track every parcel, keep a wishlist, hold reward coupons — and invite friends: you both earn on their first order.</p>

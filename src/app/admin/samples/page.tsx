@@ -34,7 +34,7 @@ async function save(f: FormData) {
 
               image: String(f.get("image") || ""),
               category_id: f.get("category_id") || null,
-              stock: Number(f.get("stock")),
+              stock: 0,
               active: f.get("active") === "on",
             };
     const { data: saved, error } = id
@@ -75,7 +75,7 @@ export default async function Page() {
       <main className="mx-auto max-w-5xl space-y-8 p-6">
         <h1 className="text-3xl">Complimentary samples</h1>
         <p>
-          Set stock, categories and complimentary allowances. Tiers use
+          Set availability, categories and complimentary allowances. Tiers use
           merchandise subtotal before discounts and shipping; the highest
           unlocked allowance wins.
         </p>
@@ -210,18 +210,7 @@ export default async function Page() {
                     .filter((n) => n.sample_id === item.id)
                     .map((n) => n.note_id)}
                 />
-                <label>
-                  Available quantity
-                  <input
-                    name="stock"
-                    type="number"
-                    required
-                    min="0"
-                    step="1"
-                    defaultValue={item.stock || 0}
-                    className="block border p-2"
-                  />
-                </label>
+
                 <SampleImage initial={item.image} />
                 <label>
                   <input

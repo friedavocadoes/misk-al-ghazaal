@@ -1,0 +1,52 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+test('redesign migration keeps checkout atomic, removes quantities, protects settings and preserves payment replay',{skip:!process.env.ANALYTICS_PGLITE_MODULE},async()=>{
+ const {PGlite}=require(process.env.ANALYTICS_PGLITE_MODULE);const db=new PGlite();
+ const id=n=>`${String(n).padStart(8,'0')}-1111-4111-8111-111111111111`;
+ try{
+  // Same real base checkout schema used by the existing gateway regression.
+  const source=fs.readFileSync('tests/tap-checkout.test.cjs','utf8');
+  const setup=source.slice(source.indexOf('test("actual SQL: stock and coupon holds'));
+  await db.exec(/await db\.exec\(`([\s\S]*?)`\);/.exec(setup)[1]);
+  await db.exec(`create schema auth;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    grant usage on schema auth to anon,authenticated;
+    create function public.is_super_admin(p uuid) returns boolean language sql stable security definer set search_path=public as $$select exists(select 1 from profiles where id=p and role='super_admin')$$;`);
+  await db.exec(fs.readFileSync('supabase/migration_tap_checkout.sql','utf8'));
+  await db.query("insert into products(id,slug,price) values($1,'oud',100),($2,'rose',80)",[id(1),id(2)]);
+  await db.query("insert into variants(id,product_id,price,stock) values($1,$2,100,2)",[id(3),id(1)]);
+  await db.query("insert into samples values($1,'Rose',0,true)",[id(4)]);
+  await db.exec('insert into sample_tiers values(0,1)');
+  const order={customer_name:'Test',subtotal:100,total:126,shipping:26,payment_method:'card',sample_ids:[]};
+  const line={slug:'oud',variantId:id(3),title:'Oud',qty:1,unit:100};
+  const begin=async(n,draft=order,lines=[line])=>db.query("select (tap_checkout_begin($1,'proof','card','1',false,'https://shop.test','en',$2,$3,'{}')).id",[id(n),JSON.stringify(draft),JSON.stringify(lines)]);
+  const update=async(n,state)=>(await db.query("select tap_checkout_update($1,$2,$3) as value",[id(n),`chg_${n}`,state])).rows[0].value;
+  await begin(10);
+  assert.equal((await db.query('select stock from variants')).rows[0].stock,1);
+  const migration=fs.readFileSync('supabase/migration_storefront_redesign.sql','utf8');
+  await db.exec(migration);await db.exec(migration);
+  assert.equal((await db.query('select stock from variants')).rows[0].stock,null);
+  await update(10,'failed');
+  assert.equal((await db.query('select stock from variants')).rows[0].stock,null,'historic failed holds cannot restore inventory');
+  await db.query('update variants set stock=0 where id=$1',[id(3)]);
+  assert.equal((await db.query('select stock from variants')).rows[0].stock,null,'legacy writes cannot reintroduce quantity tracking');
+  const twenty={...line,qty:20};
+  await begin(11,{...order,subtotal:2000,total:2026,sample_ids:[id(4)]},[twenty]);
+  assert.deepEqual((await db.query('select stock_holds from tap_checkout_attempts where id=$1',[id(11)])).rows[0].stock_holds,[]);
+  const paid=await update(11,'paid');assert.equal(paid.created,true);
+  assert.equal((await update(11,'paid')).created,false);
+  assert.equal((await db.query('select count(*)::int n from orders')).rows[0].n,1);
+  assert.equal((await db.query("select qty from order_items where product_slug='oud'")).rows[0].qty,20);
+  assert.equal((await db.query("select count(*)::int n from order_items where product_slug='sample'")).rows[0].n,1,'zero-count active sample is manually available');
+  assert.equal((await db.query('select stock from samples')).rows[0].stock,0);
+  await db.query('update products set out_of_stock=true where id=$1',[id(1)]);
+  await assert.rejects(begin(12),/Out of stock/);
+  await db.query('update products set out_of_stock=false where id=$1',[id(1)]);
+  await assert.rejects(begin(13,order,[{...line,slug:'rose'}]),/Out of stock/);
+  await assert.rejects(begin(14,order,[{...line,unit:1}]),/checkout:price/);
+  await db.exec('set role anon');
+  assert.equal((await db.query('select count(*)::int n from storefront_settings')).rows[0].n,1);
+  await assert.rejects(db.exec("update storefront_settings set config='{\"shippingFee\":0}'"),/permission denied/);
+  await db.exec('reset role');
+ }finally{await db.close();}
+});
