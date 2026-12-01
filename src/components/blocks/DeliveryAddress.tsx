@@ -192,7 +192,7 @@ export function DeliveryAddress({
     "w-full rounded-[2px] border border-ink/20 bg-white px-4 py-3 text-sm text-ink placeholder:text-fog focus:border-gold focus:outline-none";
 
   return (
-    <div>
+    <div className="delivery-address-editor">
       {/* Home / Work */}
       <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("addrLabel")}>
         {(
@@ -206,7 +206,7 @@ export function DeliveryAddress({
             type="button"
             onClick={() => setLabel(o.id)}
             aria-pressed={label === o.id}
-            className={`flex cursor-pointer items-center justify-center gap-2 border px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] transition ${
+            className={`address-label-option flex cursor-pointer items-center justify-center gap-2 border px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] transition ${
               label === o.id ? "border-gold bg-gold-wash/40 text-ink" : "border-ink/20 bg-white text-espresso hover:border-gold"
             }`}
           >

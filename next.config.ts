@@ -14,15 +14,27 @@ const nextConfig: NextConfig = {
     staticGenerationMinPagesPerWorker: 100,
   },
   serverExternalPackages: ["ffmpeg-static"],
-  outputFileTracingIncludes: { "/api/admin/hero-video": ["./node_modules/ffmpeg-static/**/*"] },
+  outputFileTracingIncludes: {
+    "/api/admin/hero-video": ["./node_modules/ffmpeg-static/**/*"],
+  },
   async headers() {
-    const headers=[{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow, noarchive, nosnippet"},{key:"Cache-Control",value:"private, no-store"}];
-    return [{source:"/preferences/:path*",headers},{source:"/:locale(en|ar)/preferences/:path*",headers},{source:"/orders/:path*",headers},{source:"/:locale(en|ar)/orders/:path*",headers}];
+    const headers = [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet" },
+      { key: "Cache-Control", value: "private, no-store" },
+    ];
+    return [
+      { source: "/preferences/:path*", headers },
+      { source: "/:locale(en|ar)/preferences/:path*", headers },
+      { source: "/orders/:path*", headers },
+      { source: "/:locale(en|ar)/orders/:path*", headers },
+    ];
   },
   images: {
     // Supabase Storage public URLs (product + banner uploads).
     // Local /products/* + /banners/* keep working with zero config.
     remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
+    unoptimized: true,
   },
 };
 

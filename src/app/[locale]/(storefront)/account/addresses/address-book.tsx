@@ -99,12 +99,12 @@ export function AddressBook({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="address-book mt-6 space-y-4">
       {message && <p role="status" className="text-sm text-espresso">{message}</p>}
       {!addresses && !message && <p role="status" className="text-sm text-fog">{ar ? "جارٍ التحميل…" : "Loading addresses…"}</p>}
       {addresses?.length === 0 && <p className="border border-ink/10 bg-white p-5 text-sm text-espresso">{ar ? "ستظهر عناوينك هنا بعد إتمام طلب." : "Your delivery addresses will appear here after you place an order."}</p>}
       {addresses?.map((saved) => (
-        <section key={saved.id} className={`border bg-white p-5 ${editing?.id === saved.id ? "border-gold" : "border-ink/10"}`}>
+        <section key={saved.id} className={`address-book-card border bg-white p-5 ${editing?.id === saved.id ? "border-gold" : "border-ink/10"}`}>
           <div className="flex flex-wrap items-center gap-3">
             <MapPin aria-hidden className="size-5 shrink-0 text-gold" />
             <div className="min-w-0 flex-1 text-sm">
@@ -136,7 +136,7 @@ export function AddressBook({ locale }: { locale: Locale }) {
         </section>
       ))}
       <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !busy) setDeleteTarget(null); }}>
-        <DialogContent className="rounded-sm">
+        <DialogContent className="address-book-dialog">
           <DialogTitle className="pe-8 font-display text-2xl">{ar ? "حذف العنوان المحفوظ؟" : "Delete saved address?"}</DialogTitle>
           <DialogDescription className="mt-2 break-words text-sm text-fog">
             {deleteTarget && addressSummary(deleteTarget.address)}

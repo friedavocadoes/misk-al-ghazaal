@@ -65,7 +65,7 @@ export function CouponInfo({ coupon, locale, dark }: { coupon: Coupon; locale: L
         {open ? <X className="size-3" /> : <Info className="size-3" />}
       </button>
       {open && (
-        <span className="absolute end-0 top-full z-40 mt-2 w-60 animate-[account-in_0.22s_cubic-bezier(0.22,1,0.36,1)] border border-ink/10 bg-white p-4 text-start shadow-[0_24px_48px_-20px_rgba(28,25,23,0.4)]">
+        <span className="coupon-info-popover absolute end-0 top-full z-40 mt-2 w-60 animate-[account-in_0.22s_cubic-bezier(0.22,1,0.36,1)] border border-ink/10 bg-white p-4 text-start shadow-[0_24px_48px_-20px_rgba(28,25,23,0.4)]">
           <span className="block font-display text-base text-ink">{headline}</span>
           <span className="mt-1 block font-mono text-[11px] tracking-[0.14em] text-gold">{coupon.code}</span>
           <ul className="mt-2 space-y-1">

@@ -75,3 +75,9 @@ Login now returns to an explicit or remembered shopping path (including filters 
 Public catalog joins run concurrently. Anonymous catalog and chrome data reuse a 60-second, tag-invalidated cache; administrator changes expire the corresponding cache immediately through the existing revalidation helpers. Verified user sessions remain request-scoped, and orders, profiles, permissions, consent, and authoritative quote/checkout reads are excluded from the persistent cache. Staff tools stream separately from the public page.
 
 Warm local development checks for Shop/Contact changed from roughly 2–3 seconds to about 0.6–0.8 seconds for navigation/DOM readiness; these are local observations, not production latency guarantees. Account visual tests use invented data, alongside EN/AR return-target and Google callback security regressions; they do not submit a real sign-in, profile edit or order.
+
+## Checkout presentation
+
+Delivery address cards and the searchable country/emirate controls use distinct rounded surfaces. The delivery/payment transition animates, announces and focuses the new heading, bringing it into view through the active scroll system. Payment methods precede visible backend offers, referral codes and secure provider fields. `CheckoutOffers` exposes public offers and their generated conditions, minimum-order requirements, manual codes, server-confirmed application/removal/errors and loading retry. Existing quote, account eligibility, map ownership, payment limits and provider callbacks are retained. Shared buttons, address-book controls and coupon tickets use the same visual language, with Originales excluded from the light-store button treatment.
+
+`tests/checkout-design.browser.cjs` exercises these interactions with invented profile/coupon/quote fixtures and real public product identity. Order submissions are blocked; it performs no real payment or customer-data edit.

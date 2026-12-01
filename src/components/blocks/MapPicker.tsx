@@ -31,7 +31,7 @@ const TILES = CARTO_KEY
 function goldPin(): L.DivIcon {
   return L.divIcon({
     className: "gazaal-pin",
-    html: `<span style="display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:9999px;background:#1c1917;border:2px solid #b3924a;box-shadow:0 10px 20px -8px rgba(28,25,23,.6)"><span style="width:10px;height:10px;border-radius:9999px;background:#b3924a"></span></span>`,
+    html: `<span style="display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:9999px;background:var(--map-pin-surface,#1c1917);border:2px solid var(--map-pin-accent,#b3924a);box-shadow:0 10px 20px -8px rgba(28,25,23,.6)"><span style="width:10px;height:10px;border-radius:9999px;background:var(--map-pin-accent,#b3924a)"></span></span>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });

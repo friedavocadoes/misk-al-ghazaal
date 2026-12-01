@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "cmdk";
 import { cn } from "@/lib/utils";
@@ -44,19 +44,20 @@ export function Combobox({
           aria-expanded={open}
           aria-controls={listId}
           aria-label={ariaLabel}
-          className={cn("flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-ink/20 bg-white px-4 py-3 text-start text-sm text-ink transition-colors hover:border-gold/40 data-[state=open]:border-gold focus:border-gold focus:outline-none", className)}
+          className={cn("form-combobox-trigger flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-ink/20 bg-white px-4 py-3 text-start text-sm text-ink transition-colors hover:border-gold/40 data-[state=open]:border-gold focus:border-gold focus:outline-none", className)}
         >
           <span className={cn("truncate", !selected && "text-fog")}>
             {selected ? selected.label : placeholder}
           </span>
-          <ChevronsUpDown className="size-4 shrink-0 text-fog" />
+          <ChevronDown className="form-combobox-chevron size-4 shrink-0 text-fog" />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="z-[80] max-h-72 w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-[4px] border border-ink/15 bg-cream shadow-[0_24px_48px_-20px_rgba(28,25,23,0.4)]"
+          data-lenis-prevent
+          className="form-combobox-popover z-[80] max-h-72 w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-[4px] border border-ink/15 bg-cream shadow-[0_24px_48px_-20px_rgba(28,25,23,0.4)]"
         >
           <Command>
             <CommandInput placeholder={searchPlaceholder} className="w-full border-b border-ink/10 px-4 py-3 text-sm focus:outline-none" />

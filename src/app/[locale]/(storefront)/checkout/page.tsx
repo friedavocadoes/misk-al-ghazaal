@@ -11,7 +11,7 @@ import { CHECKOUT_TERMS_VERSION } from "@/lib/checkout-terms";
 import { LegalLinks } from "@/components/blocks/LegalLinks";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight, Check, ChevronDown, Loader2, MapPin, Ticket, X } from "lucide-react";
+import { ChevronDown, Loader2, MapPin, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatAED } from "@/lib/utils";
@@ -20,7 +20,7 @@ import { useCartMeta, cartVariantMeta } from "@/lib/cart-meta";
 import { DeliveryAddress } from "@/components/blocks/DeliveryAddress";
 import {SamplePicker} from "@/components/blocks/SamplePicker";
 import {readSamples} from "@/lib/sample-tiers";
-import { CouponTicket } from "@/components/blocks/CouponTicket";
+import { CheckoutOffers } from "@/components/blocks/CheckoutOffers";
 import { celebrate } from "@/lib/confetti";
 import { DIAL_CODES, combinePhone, splitPhone, DEFAULT_DIAL } from "@/lib/dial-codes";
 import type { Locale } from "@/i18n/routing";
@@ -49,8 +49,21 @@ export default function CheckoutPage() {
   const stepTitle = useRef<HTMLHeadingElement>(null);
   const goToStep = (next: typeof step) => {
     setStep(next);
-    requestAnimationFrame(() => stepTitle.current?.focus());
+
   };
+  const previousStep=useRef(step);
+  useEffect(()=>{
+    if(previousStep.current===step)return;
+    previousStep.current=step;
+    const frame=requestAnimationFrame(()=>{
+      const heading=stepTitle.current;if(!heading)return;
+      heading.focus({preventScroll:true});
+      const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const lenis=(window as Window&{__lenis?:{scrollTo:(target:HTMLElement,options:{offset:number;immediate:boolean;force:boolean})=>void}}).__lenis;
+      if(lenis)lenis.scrollTo(heading,{offset:-120,immediate:reduced,force:true});
+      else heading.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+    });return()=>cancelAnimationFrame(frame);
+  },[step]);
   const { lines, clear, hydrated } = useCart();
   const { meta } = useCartMeta(lines.map((l) => l.productSlug));
 
@@ -83,8 +96,10 @@ export default function CheckoutPage() {
   const [referralOpen, setReferralOpen] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [referralError, setReferralError] = useState("");
-  const [shakeKey, setShakeKey] = useState(0);
   const [offers, setOffers] = useState<Coupon[]>([]);
+  const [offersLoading,setOffersLoading]=useState(true);
+  const [offersFailed,setOffersFailed]=useState(false);
+  const [offersAttempt,setOffersAttempt]=useState(0);
   const offersRef = useRef<HTMLElement>(null);
   const prevCouponState = useRef(couponState);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -145,11 +160,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/coupons", {cache:"no-store"}).then(r => r.ok ? r.json() : null)
-      .then(j => { if (!cancelled) setOffers(Array.isArray(j?.coupons) ? j.coupons : []); })
-      .catch(() => { if (!cancelled) setOffers([]); });
-    return () => { cancelled = true; };
-  }, [userId]);
+    setOffersLoading(true);setOffersFailed(false);
+    fetch("/api/coupons", {cache:"no-store"}).then(async response=>{if(!response.ok)throw Error("offers");return response.json();})
+      .then(data=>{if(!cancelled)setOffers(Array.isArray(data?.coupons)?data.coupons:[]);})
+      .catch(()=>{if(!cancelled){setOffers([]);setOffersFailed(true);}})
+      .finally(()=>{if(!cancelled)setOffersLoading(false);});
+    return()=>{cancelled=true;};
+  },[userId,offersAttempt]);
 
   const payload = useMemo(
     () => ({
@@ -250,9 +267,6 @@ export default function CheckoutPage() {
     const prev = prevCouponState.current;
     prevCouponState.current = couponState;
     if (couponState === "ok" && prev !== "ok" && offersRef.current) celebrate(offersRef.current);
-    if ((couponState === "bad" || couponState === "min") && prev !== couponState) {
-      setShakeKey((k) => k + 1);
-    }
   }, [couponState]);
 
   const couponReason = (): string => {
@@ -479,7 +493,7 @@ export default function CheckoutPage() {
     <div className="checkout-surface mx-auto max-w-7xl px-5 py-10 md:px-8">
       <p className="eyebrow text-gold">{t("eyebrow")}</p>
       <h1 className="mt-2.5 font-display text-4xl text-ink md:text-5xl">{t("title")}</h1>
-      <ol aria-label={ar ? "خطوات الدفع" : "Checkout steps"} className="mt-6 grid max-w-md grid-cols-2 gap-4">
+      <ol aria-label={ar ? "خطوات الدفع" : "Checkout steps"} className="checkout-progress">
         {(["delivery", "payment"] as const).map((item, index) => (
           <li key={item} aria-current={step === item ? "step" : undefined}
             className={cn("border-b-2 pb-2.5 text-sm", step === item ? "border-gold font-semibold text-ink" : "border-ink/10 text-fog")}>
@@ -489,11 +503,12 @@ export default function CheckoutPage() {
         ))}
       </ol>
 
+      <p className="sr-only" role="status" aria-live="polite">{step === "delivery" ? (ar ? "الخطوة ١ من ٢: التوصيل" : "Step 1 of 2: Delivery") : (ar ? "الخطوة ٢ من ٢: الدفع" : "Step 2 of 2: Payment")}</p>
       <CartStockNotice issues={stockIssues} loading={quoteLoading} />
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]">
-        <div className="min-w-0 space-y-5">
+        <div key={step} className="checkout-step-content min-w-0 space-y-5" data-step={step}>
           {/* Details */}
-          <section hidden={step !== "delivery"} className="border border-ink/10 bg-white p-5 md:p-8" aria-label={t("contactTitle")}>
+          <section hidden={step !== "delivery"} className="checkout-panel checkout-delivery-panel" aria-label={t("contactTitle")}>
             <h2 ref={step === "delivery" ? stepTitle : undefined} tabIndex={-1} className="scroll-mt-32 font-display text-2xl text-ink">{ar ? "بيانات التوصيل" : "Delivery details"}</h2>
             {addrReady && !userId && (
               <Link href="/account/login?next=/checkout" className="mt-2 inline-block text-xs text-gold underline underline-offset-4">{t("loginTitle")}</Link>
@@ -552,7 +567,7 @@ export default function CheckoutPage() {
                   type="checkbox"
                   checked={savePhone}
                   onChange={(e) => setSavePhone(e.target.checked)}
-                  className="mt-0.5 size-3.5 shrink-0 cursor-pointer accent-[#8a6d2f]"
+                  className="mt-0.5 size-3.5 shrink-0 cursor-pointer accent-[#095e66]"
                 />
                 <span>{t("savePhone")}</span>
               </label>
@@ -563,7 +578,7 @@ export default function CheckoutPage() {
                 <fieldset className="mb-4 space-y-2">
                   <legend className="sr-only">{ar ? "العناوين المحفوظة" : "Saved addresses"}</legend>
                   {supportedAddresses.map(({ id, address }) => (
-                    <label key={id} className={cn("flex cursor-pointer items-center gap-3 border p-4 text-sm", selectedId === id ? "border-gold bg-gold-wash/40" : "border-ink/15")}>
+                    <label key={id} className="checkout-address-card" data-selected={selectedId === id}>
                       <input type="radio" name="delivery-address" checked={selectedId === id} onChange={() => setAddressChoice(id)} className="accent-gold" />
                       <MapPin aria-hidden className="size-4 shrink-0 text-gold" />
                       <span className="min-w-0">
@@ -573,7 +588,7 @@ export default function CheckoutPage() {
                     </label>
                   ))}
                   <button type="button" onClick={() => setAddressChoice("new")} aria-pressed={selectedId === "new"}
-                    className={cn("cursor-pointer border px-4 py-2 text-sm", selectedId === "new" ? "border-gold bg-gold-wash/40" : "border-ink/15 hover:border-gold")}>
+                    className="checkout-new-address">
                     {ar ? "+ إضافة عنوان آخر" : "+ Add another address"}
                   </button>
                 </fieldset>
@@ -601,116 +616,13 @@ export default function CheckoutPage() {
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("notes")} aria-label={t("notes")} rows={2} className={`${inputCls} mt-4`} />
           </section>
 
-          {/* Offers */}
+          {/* Payment first, then available offers and referral codes. */}
           {step === "payment" && <>
-          <section ref={offersRef} className="border border-ink/10 bg-white p-5 md:p-8" aria-label={t("offersTitle")}>
-            <h2 ref={stepTitle} tabIndex={-1} className="mb-6 scroll-mt-32 font-display text-2xl text-ink">{ar ? "الدفع" : "Payment"}</h2>
-            <h3 className="flex items-center gap-2 font-display text-lg text-ink">
-              <Ticket className="size-5 text-gold" /> {t("offersTitle")}
-            </h3>
-
-            {appliedCoupon && couponState === "ok" ? (
-              offers.find(o => o.code === appliedCoupon) ? <CouponTicket
-                coupon={offers.find(o => o.code === appliedCoupon)!} locale={locale} selected
-                action={<span className="flex shrink-0 items-center gap-1">
-                  <span className="flex items-center gap-1 text-[11px] text-[#1e7a46]"><Check className="size-3.5"/>{quote && quote.discount > quote.referralDiscount ? `−${formatAED(Math.max(0,quote.discount-quote.referralDiscount))}` : t("couponOk")}</span>
-                  <button type="button" onClick={removeCoupon} aria-label={t("couponRemove")} className="offer-reveal"><X size={14}/></button>
-                </span>}
-              /> : (
-              <div
-                key={`ok-${appliedCoupon}`}
-                className="offer-pass mt-5" data-selected="true"
-              >
-                <span className="offer-value">
-                  <Check className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-base font-bold tracking-[0.12em] text-ink">
-                    {appliedCoupon}
-                  </span>
-                  <span className="mt-0.5 block text-[12px] font-semibold uppercase tracking-[0.14em] text-[#1e7a46]">
-                    {t("couponOk")}
-                    {quote && quote.discount > quote.referralDiscount ? ` · −${formatAED(quote.discount-quote.referralDiscount)}` : ""}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={removeCoupon}
-                  aria-label={t("couponRemove")}
-                  className="offer-reveal"
-                >
-                  <X className="size-3.5" /> {t("couponRemove")}
-                </button>
-              </div>
-              )
-            ) : (
-              <div key={`in-${shakeKey}`} className={cn(couponState === "bad" || couponState === "min" ? "coupon-shake" : "")}>
-                <label htmlFor="coupon-input" className="mt-5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">
-                  {t("couponLabel")}
-                </label>
-                <div className="mt-2 flex gap-2">
-                  <Input
-                    id="coupon-input"
-                    value={coupon}
-                    onChange={(e) => onCouponInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        applyCoupon();
-                      }
-                    }}
-                    placeholder="XXXX"
-                    aria-label={t("couponLabel")}
-                    dir="ltr"
-                    className={cn(
-                      "min-w-0 font-mono uppercase",
-                      (couponState === "bad" || couponState === "min") && "border-[#9c2b2e]",
-                    )}
-                  />
-                  <Button variant="outline" onClick={applyCoupon} disabled={couponState === "checking" || !coupon.trim()} className="shrink-0">
-                    {couponState === "checking" ? <Loader2 className="size-4 animate-spin" /> : t("apply")}
-                  </Button>
-                </div>
-                {couponState === "checking" && <p className="mt-2 animate-pulse text-[12px] font-semibold uppercase tracking-[0.14em] text-fog">{t("couponChecking")}</p>}
-                {(couponState === "bad" || couponState === "min") && (
-                  <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9c2b2e]">{couponReason()}</p>
-                )}
-              </div>
-            )}
-
-            {offers.length > 0 && !(appliedCoupon && couponState === "ok") && (
-              <details className="mt-5 border-t border-ink/10 pt-4">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-gold">
-                  {t("offersPick")}
-                </summary>
-                <ul className="mt-3 grid gap-3">
-                  {offers
-                    .filter((o) => o.code !== appliedCoupon)
-                    .map((o) => (
-                      <li key={o.id}>
-                        <CouponTicket
-                          coupon={o}
-                          locale={locale}
-                          subtotal={quote?.subtotal ?? 0}
-                          context="cart"
-                          action={
-                            <button
-                              type="button"
-                              disabled={(quote?.subtotal||0)<o.minSubtotal}
-                              onClick={() => quickApply(o.code)}
-                              className="offer-reveal"
-                            >
-                              {t("apply")}<ArrowUpRight size={15}/>
-                            </button>
-                          }
-                        />
-                      </li>
-                    ))}
-                </ul>
-              </details>
-            )}
-
-            <div className="mt-6 border-t border-ink/10 pt-5">
+          <header className="checkout-step-heading"><p>{ar?"الخطوة ٢ من ٢":"Step 2 of 2"}</p><h2 ref={stepTitle} tabIndex={-1} className="scroll-mt-32">{ar?"الدفع":"Payment"}</h2><span>{ar?"اختر طريقة الدفع، ثم أضف عرضاً إلى طلبك.":"Choose how to pay, then add an offer to your order."}</span></header>
+          <CheckoutPaymentMethods ar={ar} selected={method} choose={setMethod} disabled={placing} describe={describePayment} sandbox={sandbox} loading={methods===null} />
+          <section ref={offersRef} className="checkout-panel checkout-offers" aria-label={t("offersTitle")}>
+            <CheckoutOffers locale={locale} offers={offers} loading={offersLoading} failed={offersFailed} retry={()=>setOffersAttempt(n=>n+1)} subtotal={quote?.subtotal??0} applied={couponState==="ok"?appliedCoupon:""} discount={Math.max(0,(quote?.discount??0)-(quote?.referralDiscount??0))} code={coupon} changeCode={onCouponInput} apply={applyCoupon} quickApply={quickApply} remove={removeCoupon} pending={couponState==="checking"||placing} error={couponState==="bad"||couponState==="min"?couponReason():""} loginRequired={couponError==="coupon:login"}/>
+            <div className="checkout-referral">
               <button
                 type="button"
                 onClick={() => setReferralOpen((v) => !v)}
@@ -725,11 +637,13 @@ export default function CheckoutPage() {
               <div
                 className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ gridTemplateRows: referralOpen ? "1fr" : "0fr" }}
+                inert={!referralOpen}
+                aria-hidden={!referralOpen}
               >
                 <div className="overflow-hidden">
                   <div className="pt-4">
                     {appliedReferral && referralState === "ok" ? (
-                      <div className="flex items-center gap-3 border border-gold bg-gold-wash/40 p-4">
+                      <div className="checkout-referral-applied">
                         <span className="min-w-0 flex-1">
                           <span className="block font-mono text-base font-bold tracking-[0.12em] text-ink">
                             {appliedReferral}
@@ -777,7 +691,6 @@ export default function CheckoutPage() {
               </div>
             </div>
           </section>
-          <CheckoutPaymentMethods ar={ar} selected={method} choose={setMethod} disabled={placing} describe={describePayment} sandbox={sandbox} />
           {sdk && !hosted && quote && !quoteLoading && paymentReady && (method === "card" || method === "apple_pay") && (
             <TapPaymentFields key={method} ref={cardFields} config={sdk} method={method} total={quote.total}
               locale={locale} name={name} email={email} phone={phone} disabled={placing || !valid}
