@@ -23,16 +23,16 @@ async function main(){
   }
   await page.goto(base+'/shop');await page.waitForFunction(()=>!document.documentElement.dataset.loading);
   assert.equal(await page.locator('.card-media img.alt').count(),0,'Do not load secondary images without intent');
-  const main=page.locator('.card-media img.main').first();assert.match(await main.getAttribute('srcset'),/_next\/image/);
+  const main=page.locator('.card-media img.main').first();assert.doesNotMatch(await main.getAttribute('src'),/_next\/image/);
   await page.waitForFunction(()=>document.querySelector('.card-media img.main')?.naturalWidth>0);
-  assert.ok((await page.request.get(new URL(await main.getAttribute('src'),base).href)).ok(),'Optimized image endpoint works');
+  assert.ok((await page.request.get(new URL(await main.getAttribute('src'),base).href)).ok(),'Direct image source works without the Vercel optimizer');
   const withAlt=data.products.find(p=>p.images.length>1);if(withAlt){
    const card=page.locator(`.card[data-flip-id="${withAlt.slug}"]`).first();
    if(await card.count()){await card.locator('.card-media-wrap > a').hover();await card.locator('img.alt').waitFor();await card.locator('img.main.has-alt').waitFor({timeout:20000});}
   }
   await context.close();
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const phone=await mobile.newPage();await phone.goto(base+'/');await phone.waitForFunction(()=>!document.documentElement.dataset.loading);assert.equal(await phone.locator('.hs video').count(),0,'Reduced motion loads posters without video');assert.equal(await phone.evaluate(()=>!!window.__lenis),false);await mobile.close();
-  assert.deepEqual(errors,[]);console.log('Passed: bounded scroll work, footer reachability, offscreen video pause, lazy hover images, optimized media and native reduced-motion mobile scroll. No submissions.');
+  assert.deepEqual(errors,[]);console.log('Passed: bounded scroll work, footer reachability, offscreen video pause, lazy hover images, direct media and native reduced-motion mobile scroll. No submissions.');
  }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -96,7 +96,9 @@ Language switching uses next-intl links with explicit locales so the saved local
 
 ## Scrolling performance
 
-The navbar uses section-boundary observation instead of a layout/paint hit-test on each scroll frame. The reference Lenis settings, reveal animations, sticky layouts and inverse header colours are retained. Hero video, slideshow progress and zoom pause out of view or in hidden tabs; reduced-motion visitors get posters without video. Product hover images load on intent, with the primary image retained until the alternate loads. Repeated product links no longer prefetch every destination as the grid scrolls into view. Next image optimization is enabled for responsive cached image delivery.
+The navbar uses section-boundary observation instead of a layout/paint hit-test on each scroll frame. The reference Lenis settings, reveal animations, sticky layouts and inverse header colours are retained. Hero video, slideshow progress and zoom pause out of view or in hidden tabs; reduced-motion visitors get posters without video. Product hover images load on intent, with the primary image retained until the alternate loads. Repeated product links no longer prefetch every destination as the grid scrolls into view. Image optimization is intentionally disabled (`images.unoptimized=true`) because the Vercel quota is exhausted; images use direct source URLs. Keep this setting unless the user explicitly authorizes a change.
+
+Historical measurements below included image optimization, which has since been reverted at the user’s request. The remaining scroll fixes are retained; these numbers are not a re-benchmark of the current unoptimized configuration.
 
 A controlled production-build comparison (1440×900, Chromium/Edge,4x CPU throttling, matching down/up gestures) measured:
 

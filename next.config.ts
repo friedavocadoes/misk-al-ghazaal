@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
     // Supabase Storage public URLs (product + banner uploads).
     // Local /products/* + /banners/* keep working with zero config.
     remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
-    // Serve appropriately sized cached images instead of decoding full originals on scroll.
+    unoptimized: true,
   },
 };
 
