@@ -27,18 +27,12 @@ import { productHref } from "@/features/design/lib/commerce/href";
 
 const NAV = ["perfumes", "bakhoor"] as const;
 
-/** Swap /ar prefix to switch language while staying on the same page. */
-function useAltLangHref(locale: "en" | "ar") {
-  const [alt, setAlt] = useState(locale === "ar" ? "/" : "/ar");
-  useEffect(() => {
-    const { pathname, search } = window.location;
-    const next =
-      locale === "ar"
-        ? pathname.replace(/^\/ar(?=\/|$)/, "") || "/"
-        : `/ar${pathname === "/" ? "" : pathname}`;
-    setAlt(next + search);
-  }, [locale]);
-  return alt;
+/** Locale-aware Link owns the locale cookie; keep the current path/query/hash. */
+function useAltLangHref() {
+  const pathname = usePathname() || "/";
+  const [suffix, setSuffix] = useState("");
+  useEffect(() => setSuffix(window.location.search + window.location.hash), [pathname]);
+  return (pathname.replace(/^\/(?:en|ar)(?=\/|$)/, "") || "/") + suffix;
 }
 
 export function Header() {
@@ -68,7 +62,7 @@ export function Header() {
   const [compact, setCompact] = useState(false);
   const [announce, setAnnounce] = useState(true);
   const headerRef = useRef<HTMLElement>(null);
-  const altHref = useAltLangHref(locale);
+  const altHref = useAltLangHref();
   const count = mounted ? cartTotals(lines, false).count : 0;
   const prevCount = useRef<number | null>(null);
   const [bagNote, setBagNote] = useState("");
@@ -310,13 +304,14 @@ export function Header() {
             >
               <IconSearch />
             </button>
-            <a
+            <Link
               href={altHref}
+              locale={locale === "ar" ? "en" : "ar"}
               className="icon-btn only-desktop lang-switch"
               lang={locale === "ar" ? "en" : "ar"}
             >
               {t.nav.language}
-            </a>
+            </Link>
             <Link
               href={href(signedIn ? "/account" : loginHref)}
               className="icon-btn only-desktop"
@@ -630,13 +625,15 @@ export function Header() {
                 <IconUser />{" "}
                 {signedIn ? t.more.acct.account : t.more.acct.signIn}
               </Link>
-              <a
+              <Link
                 href={altHref}
+                locale={locale === "ar" ? "en" : "ar"}
                 className="btn btn-champagne mm-lang"
+                onClick={() => setMenu(false)}
                 lang={locale === "ar" ? "en" : "ar"}
               >
                 {t.nav.language}
-              </a>
+              </Link>
             </div>
           </div>
         </>

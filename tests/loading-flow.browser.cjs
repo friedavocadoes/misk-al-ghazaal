@@ -20,7 +20,9 @@ async function main() {
    const navigation=page.goto(base+path,{waitUntil:'domcontentloaded'});
    await page.locator('#initial-loading-screen').waitFor({state:'visible'});
    assert.equal(await page.evaluate(()=>document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#initial-loading-screen')?.id),'initial-loading-screen','Initial screen covers content before hydration');
-   assert.equal(await page.locator('.loader').count(),0,'No late effect-driven screen');
+   assert.equal(await page.locator('#initial-loading-screen.loader svg').count(),1,'Original animated calligraphy design is server-rendered');
+   assert.equal(await page.locator('#initial-loading-screen svg').evaluate(e=>getComputedStyle(e).width),'120px');
+   assert.equal(await page.locator('#initial-loading-screen').innerText(),'','No replacement loading text');
    release();await navigation;
    await page.waitForFunction(()=>!document.documentElement.dataset.loading && !document.getElementById('initial-loading-screen'));
    await page.locator('#main').waitFor();

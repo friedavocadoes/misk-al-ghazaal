@@ -90,4 +90,6 @@ Main PDP detail sections use compact spacing and rounded current-theme compositi
 
 ## Loading sequence
 
-The initial loader is rendered by the locale document before async storefront bootstrap, with a tiny head bootstrap and critical inline CSS. It dismisses as soon as the main shell/skeleton exists and never opens again on client navigation. Route loading boundaries then own pending page data. It does not wait for all images or add a minimum display duration. A fail-open timeout and no-JavaScript fallback preserve access if hydration stalls. Originales retains its isolated loading presentation. Verification: `tests/loading-flow.browser.cjs`.
+The initial loader is rendered by the locale document before async storefront bootstrap, with a tiny head bootstrap and critical inline CSS. It dismisses as soon as the main shell/skeleton exists and never opens again on client navigation. Route loading boundaries then own pending page data. It retains the supplied animated calligraphy loader, its120px artwork,1.2-second intro/click skip and0.5-second brand fade. It does not wait for all page images. A fail-open timeout and no-JavaScript fallback preserve access if hydration stalls. Originales retains its isolated loading presentation. Verification: `tests/loading-flow.browser.cjs`.
+
+Language switching uses next-intl links with explicit locales so the saved locale cookie changes alongside the URL. The generic button reset is scoped to the storefront body; admin uses its existing button utilities. Regression: `tests/locale-admin.browser.cjs`.
