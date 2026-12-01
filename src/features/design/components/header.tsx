@@ -19,9 +19,9 @@ import {
   IconMenu,
   IconSearch,
   IconArrow,
-  IconUser,
 } from "./ui/icons";
 import { useAccount } from "@/features/design/lib/account";
+import { HeaderAccount } from "./header-account";
 import { SearchOverlay } from "./search-overlay";
 import { productHref } from "@/features/design/lib/commerce/href";
 
@@ -312,13 +312,7 @@ export function Header() {
             >
               {t.nav.language}
             </Link>
-            <Link
-              href={href(signedIn ? "/account" : loginHref)}
-              className="icon-btn only-desktop"
-              aria-label={signedIn ? t.more.acct.account : t.more.acct.signIn}
-            >
-              <IconUser />
-            </Link>
+            <div className="only-desktop"><HeaderAccount user={signedIn ? accountUser : null} loginHref={loginHref} /></div>
             <Link
               href={href("/wishlist")}
               className="icon-btn only-desktop"
@@ -617,14 +611,7 @@ export function Header() {
               )}
             </div>
             <div className="drawer-foot mm-foot">
-              <Link
-                href={href(signedIn ? "/account" : loginHref)}
-                className="mm-acct"
-                onClick={() => setMenu(false)}
-              >
-                <IconUser />{" "}
-                {signedIn ? t.more.acct.account : t.more.acct.signIn}
-              </Link>
+              <HeaderAccount user={signedIn ? accountUser : null} loginHref={loginHref} mobile onNavigate={() => setMenu(false)} />
               <Link
                 href={altHref}
                 locale={locale === "ar" ? "en" : "ar"}

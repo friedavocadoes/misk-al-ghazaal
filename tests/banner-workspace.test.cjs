@@ -18,6 +18,11 @@ test('hero adapter preserves enabled database media/copy and never invents slide
  assert.equal(bannerSlides([]).length,0);
  const [slide]=bannerSlides([{id:'hero',src:'/film.mp4',fallback:'/poster.webp',mobileSrc:'/mobile.webp',title:'Real title',titleAr:'العنوان',href:'/shop',cta:'Discover',align:'center'}]);
  assert.equal(slide.video,'/film.mp4');assert.equal(slide.image,'/poster.webp');assert.equal(slide.mobileImage,'/mobile.webp');assert.equal(slide.title.en,'Real title');assert.equal(slide.cta.href,'/shop');assert.equal(slide.align,'center');
+ const base={src:'/poster.webp',fallback:'/poster.webp'};
+ assert.equal(bannerSlides([base])[0].cta,undefined);
+ assert.equal(bannerSlides([{...base,href:'  ',cta:'  ',ctaAr:'  '}])[0].cta,undefined);
+ assert.equal(bannerSlides([{...base,href:'/gifts'}])[0].cta.href,'/gifts');
+ assert.equal(bannerSlides([{...base,cta:'Shop gifts'}])[0].cta.label.en,'Shop gifts');
 });
 test('banner placements stay explicit and video classification handles URL suffixes',()=>{
  assert.equal(config.isBannerPlacement('hero'),true);assert.equal(config.isBannerPlacement('brand'),true);assert.equal(config.isBannerPlacement('navigation'),true);

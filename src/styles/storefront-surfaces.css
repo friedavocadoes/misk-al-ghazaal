@@ -1,4 +1,22 @@
 /* Bridges retained functional surfaces to the supplied design language. */
+.header-account { position: relative; }
+.header-account > summary { cursor: pointer; list-style: none; }
+.header-account > summary::-webkit-details-marker { display: none; }
+.header-account-avatar { display: block; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--color-bg); color: var(--color-primary); }
+.header-account-avatar:not(img) { display: grid; place-items: center; }
+.header-account:not([open]) > .header-account-panel { display: none; }
+.header-account-panel { position: absolute; top: 100%; inset-inline-end: 0; z-index: 65; width: min(284px, calc(100vw - 40px)); padding: 10px; border: 1px solid rgb(var(--color-primary-rgb) / .12); border-radius: var(--r-md); background: var(--color-card); color: var(--color-ink); box-shadow: 0 12px 32px rgb(var(--color-ink-rgb) / .1); }
+.header-account-identity { display: flex; gap: 12px; align-items: center; padding: 12px; border-bottom: 1px solid rgb(var(--color-primary-rgb) / .1); margin-bottom: 6px; }
+.header-account-identity > div { min-width: 0; }
+.header-account-identity strong { display: block; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.header-account-identity > div span { display: block; margin-top: 3px; font-size: 12px; color: var(--color-muted); overflow-wrap: anywhere; }
+.header-account-panel nav { display: grid; }
+.header-account-panel nav a { padding: 11px 12px; font-size: 14px; line-height: 1.4; border-radius: var(--r-xs); }
+.header-account-panel nav a:is(:hover, :focus-visible) { background: rgb(var(--color-primary-rgb) / .06); color: var(--color-primary); }
+body.storefront-design .header-account-panel .header-account-signout { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 10px 12px; border-radius: var(--r-xs); background: transparent; color: var(--color-error); font-size: 14px; font-weight: 450; text-transform: none; letter-spacing: normal; }
+.header-account-signout > span { width: 22px; height: 22px; border: 0; background: transparent; }
+body.storefront-design .header-account-panel .header-account-signout:hover { background: #fff0ee; }
+.header-account.is-mobile .header-account-panel { top: auto; bottom: calc(100% + 12px); inset-inline-start: 0; inset-inline-end: auto; }
 /* Cover fractional sticky/compositor seams after the announcement scrolls out. */
 .storefront-design .header-bar { position: relative; }
 .storefront-design .header-bar::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; background: inherit; pointer-events: none; }

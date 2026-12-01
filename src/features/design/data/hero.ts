@@ -18,7 +18,7 @@ export interface HeroSlide {
   eyebrow: Record<Locale, string>;
   title: Record<Locale, string>;
   line: Record<Locale, string>;
-  cta: { label: Record<Locale, string>; href: string };
+  cta?: { label: Record<Locale, string>; href: string };
   cta2?: { label: Record<Locale, string>; href: string };
   /** Short label for the progress control. */
   tab: Record<Locale, string>;

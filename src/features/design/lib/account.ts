@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { avatarOf, displayNameOf } from "@/lib/shopper-identity";
 import { createClient } from "@/lib/supabase/client";
+export interface AccountIdentity { name: string; email: string; avatar: string | null }
 export function useAccount<T>(
-  selector: (state: { user: { name: string; email: string } | null }) => T,
+  selector: (state: { user: AccountIdentity | null }) => T,
 ): T {
-  const [user, setUser] = useState<{ name: string; email: string } | null>(
+  const [user, setUser] = useState<AccountIdentity | null>(
     null,
   );
   useEffect(() => {
@@ -18,7 +20,8 @@ export function useAccount<T>(
         setUser(
           u
             ? {
-                name: u.user_metadata?.full_name ?? u.user_metadata?.name ?? "",
+                name: displayNameOf(u),
+                avatar: avatarOf(u),
                 email: u.email ?? "",
               }
             : null,

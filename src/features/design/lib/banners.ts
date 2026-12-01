@@ -23,10 +23,10 @@ export function bannerSlides(banners: Banner[]): HeroSlide[] {
     },
     title: { en: b.title ?? "", ar: b.titleAr ?? b.title ?? "" },
     line: { en: b.desc ?? "", ar: b.descAr ?? b.desc ?? "" },
-    cta: {
-      label: { en: b.cta ?? "Explore", ar: b.ctaAr ?? b.cta ?? "اكتشف" },
-      href: b.href ?? "/shop",
-    },
+    cta: b.href?.trim() || b.cta?.trim() || b.ctaAr?.trim() ? {
+      label: { en: b.cta?.trim() || b.ctaAr?.trim() || "Explore", ar: b.ctaAr?.trim() || b.cta?.trim() || "اكتشف" },
+      href: b.href?.trim() || "/shop",
+    } : undefined,
     tab: {
       en: b.title ?? String(i + 1),
       ar: b.titleAr ?? b.title ?? String(i + 1),

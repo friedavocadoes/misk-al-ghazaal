@@ -8,7 +8,6 @@ import {
 } from "@/features/design/data/hero";
 import { gsap, useGSAP, MOTION, afterIntro } from "@/features/design/lib/gsap";
 import { useLocale } from "../providers";
-import { IconArrow, IconArrowBack } from "../ui/icons";
 
 /**
  * Full-screen hero slideshow with video support.
@@ -223,33 +222,6 @@ export function HeroSlides({
         </div>
       ))}
       <div className="hs-tint" aria-hidden="true" />
-      <button
-        type="button"
-        className="hs-scroll"
-        aria-label={locale === "ar" ? "مرّر للأسفل" : "Scroll down"}
-        onClick={() => {
-          const next = root.current?.nextElementSibling as HTMLElement | null;
-          const header = document.querySelector(
-            ".header",
-          ) as HTMLElement | null;
-          if (next)
-            window.scrollTo({
-              top:
-                next.getBoundingClientRect().top +
-                window.scrollY -
-                (header?.offsetHeight ?? 0),
-              behavior: "smooth",
-            });
-        }}
-      >
-        <span className="hs-scroll-label">
-          {locale === "ar" ? "مرّر" : "Scroll"}
-        </span>
-        <span className="hs-scroll-line" aria-hidden="true">
-          <span />
-        </span>
-      </button>
-
       <div className="container hs-inner">
         {heroSlides.map((s, i) => {
           const Title = i === 0 ? "h1" : "h2";
@@ -277,14 +249,14 @@ export function HeroSlides({
                 ))}
               </Title>
               <p className="lead hs-line">{s.line[locale]}</p>
-              <div className="hs-ctas">
-                <Link
+              {(s.cta || s.cta2) && <div className="hs-ctas">
+                {s.cta && <Link
                   href={href(s.cta.href)}
                   className="btn btn-primary"
                   tabIndex={i === index ? 0 : -1}
                 >
                   {s.cta.label[locale]}
-                </Link>
+                </Link>}
                 {s.cta2 && (
                   <Link
                     href={href(s.cta2.href)}
@@ -294,7 +266,7 @@ export function HeroSlides({
                     {s.cta2.label[locale]}
                   </Link>
                 )}
-              </div>
+              </div>}
             </div>
           );
         })}
