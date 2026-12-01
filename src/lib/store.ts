@@ -203,12 +203,17 @@ async function fetchProductsWithRelationsUncached(filter?: {
   if (error || !prods) throw error ?? new Error("products query failed");
   const ids = (prods as DbProduct[]).map((p) => p.id);
 
+  const lineupIds = [...new Set((prods as DbProduct[]).map(p=>p.lineup_id).filter(Boolean))] as string[];
+  const relations = ids.length ? await Promise.all([
+    supabase.from("variants").select("*").in("product_id",ids),
+    supabase.from("product_collections").select("product_id, collections!inner(slug)").in("product_id",ids),
+    supabase.from("product_notes").select("product_id, kind, position, notes(*)").in("product_id",ids).order("position"),
+    lineupIds.length ? supabase.from("lineups").select("id, slug, title, title_ar").in("id",lineupIds) : Promise.resolve({data:[],error:null}),
+  ]) : [];
+  for(const result of relations)if(result.error)throw result.error;
   const variantMap = new Map<string, DbVariant[]>();
   if (ids.length) {
-    const { data: vars } = await supabase
-      .from("variants")
-      .select("*")
-      .in("product_id", ids);
+    const vars = relations[0].data;
     for (const v of (vars as DbVariant[]) ?? []) {
       const arr = variantMap.get(v.product_id) ?? [];
       arr.push(v);
@@ -218,10 +223,7 @@ async function fetchProductsWithRelationsUncached(filter?: {
 
   const slugMap = new Map<string, string[]>();
   if (ids.length) {
-    const { data: links } = await supabase
-      .from("product_collections")
-      .select("product_id, collections!inner(slug)")
-      .in("product_id", ids);
+    const links = relations[1].data;
     const rows = (links ?? []) as unknown as {
       product_id: string;
       collections: { slug: string } | { slug: string }[];
@@ -239,11 +241,7 @@ async function fetchProductsWithRelationsUncached(filter?: {
 
   const noteMap = new Map<string, ProductNote[]>();
   if (ids.length) {
-    const { data: noteRows } = await supabase
-      .from("product_notes")
-      .select("product_id, kind, position, notes(*)")
-      .in("product_id", ids)
-      .order("position");
+    const noteRows = relations[2].data;
     for (const r of (noteRows as unknown as DbProductNote[]) ?? []) {
       const n = toProductNote(r);
       if (!n) continue;
@@ -257,14 +255,8 @@ async function fetchProductsWithRelationsUncached(filter?: {
     string,
     { id: string; slug: string; title: string; title_ar: string | null }
   >();
-  const lineupIds = [
-    ...new Set((prods as DbProduct[]).map((p) => p.lineup_id).filter(Boolean)),
-  ] as string[];
   if (lineupIds.length) {
-    const { data: lineups } = await supabase
-      .from("lineups")
-      .select("id, slug, title, title_ar")
-      .in("id", lineupIds);
+    const lineups = relations[3].data;
     for (const l of (lineups ?? []) as {
       id: string;
       slug: string;
@@ -314,12 +306,11 @@ export function rankProducts<T extends Product>(list: T[]): T[] {
 }
 
 export async function getProducts(): Promise<Product[]> {
-  return rankProducts(await fetchProductsWithRelations());
+  return rankProducts(await getSearchProducts(false));
 }
 
 export const getProductBySlug = cache(async function getProductBySlug(slug: string): Promise<Product | null> {
-  const list = await fetchProductsWithRelations({ slugs: [slug] });
-  return list[0] ?? null;
+  return (await getProducts()).find(product=>product.slug===slug) ?? null;
 });
 
 const FLAG_COLLECTIONS = new Set(["best-sellers", "new-arrivals"]);

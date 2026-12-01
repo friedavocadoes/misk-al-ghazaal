@@ -67,3 +67,11 @@ The full Originales collection/PDP/chrome/motion implementation is restored from
 ## Reference homepage follow-up
 
 The homepage renders only the supplied layout, ending with gifting, marquee and footer. Additional legacy CMS sections are no longer appended. Their database records are preserved. Arabian Ritual uses the reference's three real backend products by default; Setup → Storefront → Ritual product slugs changes the room/clothes/skin selection. Blank selects the defaults. The mosaic, step focus, rail, real AED prices and shared-cart bundle action remain connected; unavailable products disable the bundle. The hero fills the dynamic viewport below the announcement band, including after announcement dismissal. Hovering the transparent header reveals its normal background; Oud is in Perfumes → Discover.
+
+## Account and navigation performance
+
+Login now returns to an explicit or remembered shopping path (including filters and Arabic), with the localized homepage as fallback. The overview uses a single card grid, a clean profile surface and top-positioned sign-out. Subpages use a compact menu. Contact has its own loading boundary and no redirect on its public URL; Account, Shop, Checkout and info routes also have dedicated skeletons.
+
+Public catalog joins run concurrently. Anonymous catalog and chrome data reuse a 60-second, tag-invalidated cache; administrator changes expire the corresponding cache immediately through the existing revalidation helpers. Verified user sessions remain request-scoped, and orders, profiles, permissions, consent, and authoritative quote/checkout reads are excluded from the persistent cache. Staff tools stream separately from the public page.
+
+Warm local development checks for Shop/Contact changed from roughly 2–3 seconds to about 0.6–0.8 seconds for navigation/DOM readiness; these are local observations, not production latency guarantees. Account visual tests use invented data, alongside EN/AR return-target and Google callback security regressions; they do not submit a real sign-in, profile edit or order.

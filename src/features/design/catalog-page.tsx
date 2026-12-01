@@ -29,17 +29,13 @@ export async function CatalogPage({
   collection?: string;
   title?: string;
 }) {
-  const pageSeo = await getPageSeo(
-    query.q ? "search" : "collection",
-    query.q ? "" : (line ?? collection ?? category ?? "all"),
-  );
   const t = getDict(locale);
   const q = typeof query.q === "string" ? query.q : "";
-  let products = q
-    ? await searchCatalog(q)
-    : collection
-      ? await getProductsByCollection(collection)
-      : await getProducts();
+  const [pageSeo, rows] = await Promise.all([
+    getPageSeo(q ? "search" : "collection",q ? "" : (line ?? collection ?? category ?? "all")),
+    q ? searchCatalog(q) : collection ? getProductsByCollection(collection) : getProducts(),
+  ]);
+  let products = rows;
   if (
     collection &&
     collection !== "all" &&

@@ -1,3 +1,5 @@
-import {redirect} from "@/i18n/navigation";
-import {toLocale} from "@/lib/i18n";
-export default async function Page({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<Record<string,string>>}){const locale=toLocale((await params).locale);const sp=await searchParams;redirect({href:`/pages/contact${sp.topic?`?topic=${encodeURIComponent(sp.topic)}`:""}`,locale});}
+import InfoPage,{generateMetadata as infoMetadata} from "../pages/[slug]/page";
+function contactProps(props:PageProps<"/[locale]/contact">){return {params:props.params.then(p=>({...p,slug:"contact"})),searchParams:props.searchParams};}
+/** Serve contact directly, avoiding an extra navigation before its loading boundary. */
+export function generateMetadata(props:PageProps<"/[locale]/contact">){return infoMetadata(contactProps(props));}
+export default function ContactPage(props:PageProps<"/[locale]/contact">){return InfoPage(contactProps(props));}

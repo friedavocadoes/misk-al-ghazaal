@@ -59,6 +59,9 @@ export function Header() {
   const [hovered, setHovered] = useState(false);
   const pathname = usePathname() ?? "/";
   // Pages that open on a dark section (the Home hero) start with the matching header, so there's no flash.
+  const [returnSearch,setReturnSearch]=useState("");
+  useEffect(()=>setReturnSearch(window.location.search),[pathname]);
+  const loginHref=`/account/login?next=${encodeURIComponent(pathname+returnSearch)}`;
   const startsDark = /^\/(en|ar)?\/?$/.test(pathname);
   const [onDark, setOnDark] = useState(startsDark);
   const [ready, setReady] = useState(false);
@@ -315,7 +318,7 @@ export function Header() {
               {t.nav.language}
             </a>
             <Link
-              href={href(signedIn ? "/account" : "/account/login")}
+              href={href(signedIn ? "/account" : loginHref)}
               className="icon-btn only-desktop"
               aria-label={signedIn ? t.more.acct.account : t.more.acct.signIn}
             >
@@ -620,7 +623,7 @@ export function Header() {
             </div>
             <div className="drawer-foot mm-foot">
               <Link
-                href={href(signedIn ? "/account" : "/account/login")}
+                href={href(signedIn ? "/account" : loginHref)}
                 className="mm-acct"
                 onClick={() => setMenu(false)}
               >

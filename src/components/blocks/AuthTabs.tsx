@@ -1,9 +1,10 @@
 "use client";
+import {SHOPPER_RETURN_KEY,safeShopperReturn,shopperAuthDestination,shopperNavigationTarget} from "@/lib/auth-return";
 import { GoogleIdentityButton } from "./GoogleIdentityButton";
 import { LegalLinks } from "./LegalLinks";
 import { haptic } from "@/lib/haptics";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
@@ -42,7 +43,8 @@ async function finishShopperSignIn(router: ReturnType<typeof useRouter>, next: s
   } catch {
     /* Profile backfills on next visit. */
   }
-  router.push(next);
+  const target=shopperNavigationTarget(next);
+  router.replace(target.href,{locale:target.locale});
   router.refresh();
 }
 
@@ -211,9 +213,15 @@ export function AuthTabs({ defaultTab }: { defaultTab: "login" | "register" }) {
   const t = useTranslations("Account");
   const locale = useLocale();
   const params = useSearchParams();
-  const rawNext = params.get("next") ?? "/account";
-  // Internal paths only — never bounce shoppers to an external URL.
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") && !/[\\\u0000-\u001f]/.test(rawNext) ? rawNext : "/account";
+  const explicit=params.get("next");
+  const [remembered,setRemembered]=useState<string|null>(null);
+  useEffect(()=>{
+    let previous:string|null=null;
+    try{previous=safeShopperReturn(sessionStorage.getItem(SHOPPER_RETURN_KEY));}catch{}
+    if(!previous&&document.referrer)try{const url=new URL(document.referrer);if(url.origin===location.origin)previous=safeShopperReturn(url.pathname+url.search);}catch{}
+    setRemembered(previous);
+  },[]);
+  const next=shopperAuthDestination(safeShopperReturn(explicit)||remembered,locale);
   const ref = params.get("ref") ?? "";
   return (
     <Tabs dir={locale === "ar" ? "rtl" : "ltr"} defaultValue={defaultTab} className="w-full">

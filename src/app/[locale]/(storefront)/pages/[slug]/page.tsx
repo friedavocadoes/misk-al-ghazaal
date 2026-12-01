@@ -40,6 +40,7 @@ export async function generateMetadata(
     {
       title: `${title} — Misk Al Gazaal`,
       description: stripHtml(page.html).slice(0, 160) || title,
+      ...(slug === "contact" ? {alternates:{canonical:locale === "ar" ? "/ar/contact" : "/contact"}} : {}),
     },
     locale,
   );

@@ -36,6 +36,7 @@ export function revalidateHome() {
 }
 
 export function revalidateProductPaths(slug: string) {
+  revalidateTag("catalog-search",{expire:0});
   if (ORIGINALES_ENABLED) revalidatePagePaths(`/originales/${slug}`);
   for (const p of [`/product/${slug}`, `/en/product/${slug}`, `/ar/product/${slug}`]) {
     revalidatePath(p, "page");
@@ -43,6 +44,7 @@ export function revalidateProductPaths(slug: string) {
 }
 
 export function revalidateCollectionPaths(slugs: Iterable<string>) {
+  revalidateTag("catalog-search",{expire:0});
   for (const c of new Set(slugs)) {
     if (!c) continue;
     for (const p of [`/collection/${c}`, `/en/collection/${c}`, `/ar/collection/${c}`]) {
@@ -84,5 +86,6 @@ export function productsBucketPath(url: string): string | null {
 
 /** Header content appears on every storefront route. */
 export function revalidateNavigation() {
+  revalidateTag("storefront-chrome",{expire:0});
   for (const path of ["/", "/en", "/ar"]) revalidatePath(path, "layout");
 }

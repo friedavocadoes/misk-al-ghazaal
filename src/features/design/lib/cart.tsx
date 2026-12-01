@@ -76,7 +76,7 @@ function useWishValue() {
       const result = await real.toggle(slug);
       if (result === "login")
         router.push(
-          `/account/login?next=${encodeURIComponent(pathname.replace(/^\/(en|ar)(?=\/)/, ""))}`,
+          `/account/login?next=${encodeURIComponent(pathname.replace(/^\/(en|ar)(?=\/)/, "") + window.location.search)}`,
         );
       return result;
     },

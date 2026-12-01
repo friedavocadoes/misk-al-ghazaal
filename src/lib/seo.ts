@@ -1,3 +1,4 @@
+import {cache} from "react";
 import { productAvailable } from "./product-options";
 import type { Metadata } from "next";
 import { createPublicClient } from "./supabase/public";
@@ -67,7 +68,7 @@ function toPageSeo(r: SeoRow): PageSeo {
 
 /** Live SEO row, or null when unset (or when the migration hasn't run —
     storefront pages must never break on a pending migration). */
-export async function getPageSeo(type: SeoPageType, slug = ""): Promise<PageSeo | null> {
+export const getPageSeo = cache(async function getPageSeo(type: SeoPageType, slug = ""): Promise<PageSeo | null> {
   try {
     requireConfigured();
     const supabase = createPublicClient();
@@ -82,7 +83,7 @@ export async function getPageSeo(type: SeoPageType, slug = ""): Promise<PageSeo 
   } catch {
     return null;
   }
-}
+});
 
 /** Validate the free-form schema textarea (admin save actions). */
 export function parseSchemaJson(raw: string): unknown {

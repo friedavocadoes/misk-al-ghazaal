@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const url = new URL(req.url);
   const jar = await cookies();
   let locale = "en";
-  let next = "/account";
+  let next = "/";
   let ref: string | undefined;
   let attemptName: string | undefined;
   const redirect = (path: string) => {
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     const attempt = JSON.parse(jar.get(attemptName)?.value ?? "null");
     if (!attempt || typeof attempt.nonce !== "string" || !/^[a-f0-9]{64}$/.test(attempt.nonce) || !(attempt.expires > Date.now())) throw new Error("expired");
     locale = attempt.locale === "ar" ? "ar" : "en";
-    next = safeAuthNext(attempt.next, locale === "ar" ? "/ar/account" : "/account");
+    next = safeAuthNext(attempt.next, locale === "ar" ? "/ar" : "/");
     ref = typeof attempt.ref === "string" ? attempt.ref : undefined;
     const credential = body.get("credential");
     if (typeof credential !== "string" || credential.length > 16000) throw new Error("credential");
