@@ -1,6 +1,6 @@
 # Storefront redesign — 1 December 2026
 
-The live Next 16 app retains its Supabase services and customer identity. The supplied `new_design` directory is a reference project, excluded from root compilation. Its fonts, visual assets, GSAP motion, logo transitions, gallery, cards, listing interactions and Lenis tuning have been adapted into `src/features/design`. Prototype accounts, orders, product snapshots and subscription functions are not used.
+The live Next 16 app retains its Supabase services and customer identity. The supplied reference project has been removed after integration. The app has no runtime dependency on that directory. Its fonts, visual assets, GSAP motion, logo transitions, gallery, cards, listing interactions and Lenis tuning have been adapted into `src/features/design`. Prototype accounts, orders, product snapshots and subscription functions are not used.
 
 ## Database deployment requirement
 
@@ -81,3 +81,9 @@ Warm local development checks for Shop/Contact changed from roughly 2–3 second
 Delivery address cards and the searchable country/emirate controls use distinct rounded surfaces. The delivery/payment transition animates, announces and focuses the new heading, bringing it into view through the active scroll system. Payment methods precede visible backend offers, referral codes and secure provider fields. `CheckoutOffers` exposes public offers and their generated conditions, minimum-order requirements, manual codes, server-confirmed application/removal/errors and loading retry. Existing quote, account eligibility, map ownership, payment limits and provider callbacks are retained. Shared buttons, address-book controls and coupon tickets use the same visual language, with Originales excluded from the light-store button treatment.
 
 `tests/checkout-design.browser.cjs` exercises these interactions with invented profile/coupon/quote fixtures and real public product identity. Order submissions are blocked; it performs no real payment or customer-data edit.
+
+## Active theme and product details
+
+Edit `src/app/globals.css` for the current teal/ivory/champagne palette, font stacks, type scale, spacing, radii and motion tokens. This is the only locale-layout CSS entry point. It imports `src/styles/storefront.css` (main presentation), `storefront-surfaces.css` (connected functional surfaces), `product.css` (main PDP details), and `legacy.css` (shared/admin/Originales compatibility rules). The app-owned React implementation remains in `src/features/design`; it is not a separate project or the removed reference folder.
+
+Main PDP detail sections use compact spacing and rounded current-theme composition/store/review panels. Brief-note hover only highlights the note. Reviews follow related products and sit directly before recently viewed. Backend notes artwork, library assignments, retail-store assignments, review moderation and submission behavior are unchanged. Originales keeps its independent capsule presentation. The original finder handoff in `docs/design-archives` remains preserved.

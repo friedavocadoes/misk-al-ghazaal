@@ -50,7 +50,7 @@ export async function DesignProductPage({
   const p = toDesignProduct(product, locale);
   const t = getDict(locale);
   return (
-    <>
+    <div className="maison-product-page">
       <SeoJsonLd
         blocks={productJsonLd(product, seo, locale, getSitemapOrigin()).map(
           (block) =>
@@ -155,9 +155,6 @@ export async function DesignProductPage({
           <RitualSection product={product} locale={locale} />
         </Suspense>
         <Suspense fallback={null}>
-          <ReviewsSection product={product} locale={locale} />
-        </Suspense>
-        <Suspense fallback={null}>
           <LineupRow product={product} locale={locale} />
         </Suspense>
       </div>
@@ -173,7 +170,12 @@ export async function DesignProductPage({
           </div>
         </section>
       )}
+      <div className="pdp-detail-sections pdp-review-section">
+        <Suspense fallback={null}>
+          <ReviewsSection product={product} locale={locale} />
+        </Suspense>
+      </div>
       {settings.features.recentlyViewed && <RecentlyViewed exclude={slug} />}
-    </>
+    </div>
   );
 }

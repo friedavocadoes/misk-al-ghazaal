@@ -7,7 +7,7 @@ function StoreCard({ store, ar }: { store: RetailStore; ar: boolean }) {
     ar && arabic ? arabic : en;
   const phone = store.phone.replace(/[^+\d]/g, "");
   return (
-    <article className="group flex h-full flex-col rounded-sm border border-ink/10 bg-white/70 p-5 transition duration-300 hover:border-gold/35 hover:bg-white hover:shadow-[0_12px_35px_-24px_rgba(60,45,25,.35)] sm:p-6">
+    <article className="retail-store-card group flex h-full flex-col rounded-sm border border-ink/10 bg-white/70 p-5 transition duration-300 hover:border-gold/35 hover:bg-white hover:shadow-[0_12px_35px_-24px_rgba(60,45,25,.35)] sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <span className="text-[10px] uppercase tracking-[.18em] text-gold">
           {text(store.location, store.location_ar)}
@@ -63,7 +63,7 @@ export function RetailStoresSection({
     <section
       id="find-in-store"
       aria-labelledby="find-in-store-heading"
-      className="my-12 scroll-mt-28 rounded-sm border border-gold/15 bg-[#f0ece3]/60 p-5 sm:p-8 lg:my-16 lg:p-10"
+      className="retail-stores-section my-12 scroll-mt-28 rounded-sm border border-gold/15 bg-[#f0ece3]/60 p-5 sm:p-8 lg:my-16 lg:p-10"
     >
       <div className="grid gap-7 lg:grid-cols-[.7fr_1.3fr] lg:gap-12">
         <div className="flex flex-col items-start">

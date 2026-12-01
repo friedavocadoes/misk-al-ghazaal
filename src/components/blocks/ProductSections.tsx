@@ -74,13 +74,13 @@ export async function NotesBrief({
           {productHeading(product, "composition", locale, t("notesTitle"))}
         </h2>
       </div>
-      <div className="mt-10 grid grid-cols-3 divide-x divide-ink/10 rtl:divide-x-reverse">
+      <div className="composition-tiers mt-10 grid grid-cols-3 divide-x divide-ink/10 rtl:divide-x-reverse">
         {order.map((kind) => {
           const items = product.notes.filter((n) => n.kind === kind);
           return (
             <div
               key={kind}
-              className="min-w-0 px-2 py-7 text-center sm:px-5 md:py-10"
+              className="composition-tier min-w-0 px-2 py-7 text-center sm:px-5 md:py-10"
             >
               <h3 className="mt-3 text-[9px] font-medium uppercase tracking-[0.14em] text-espresso sm:text-[11px] sm:tracking-[0.24em]">
                 {kindLabel(kind)}

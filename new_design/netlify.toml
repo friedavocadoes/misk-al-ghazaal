@@ -1,9 +1,0 @@
-# Netlify settings. Netlify detects Next.js and adds its Next.js runtime automatically
-# (server pages, middleware for /ar, redirects and image optimisation all work).
-[build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "22"
-  NEXT_TELEMETRY_DISABLED = "1"

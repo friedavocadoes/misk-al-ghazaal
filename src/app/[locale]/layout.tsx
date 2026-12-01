@@ -8,8 +8,6 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import "leaflet/dist/leaflet.css";
 import "../globals.css";
-import "@/features/design/design.css";
-import "@/features/design/integration.css";
 
 
 

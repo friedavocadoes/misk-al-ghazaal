@@ -38,7 +38,6 @@
   ],
   "exclude": [
     "node_modules",
-    "new_design",
     "docs/design-archives"
   ]
 }
