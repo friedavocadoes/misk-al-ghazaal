@@ -109,7 +109,7 @@ export function DesignHome({
     ...lineups.map((line) => ({
       key: line.slug,
       name: locale === "ar" ? line.titleAr || line.title : line.title,
-      href: `/collections/${line.slug}`,
+      href: line.slug === "originales" ? "/originales" : `/collections/${line.slug}`,
       image: seriesImage(line.slug),
       from: lowest(getByLine(line.slug)),
     })),
@@ -399,7 +399,7 @@ export function DesignHome({
                   sections.find((s) => s.kind === "brand_split")?.config?.cta ||
                   t.home.explore,
                 href: href(
-                  sections.find((s) => s.kind === "brand_split")?.config
+                  k === "originales" ? "/originales" : sections.find((s) => s.kind === "brand_split")?.config
                     ?.href || `/collections/${k}`,
                 ),
                 img: p?.images[0],

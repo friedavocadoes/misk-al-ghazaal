@@ -1,4 +1,5 @@
 "use client";
+import {useScrollLock} from "../lib/use-scroll-lock";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -62,16 +63,14 @@ export function BagDrawer() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open || !panel.current) return;
     const fromX = locale === "ar" ? "-100%" : "100%";
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.fromTo(panel.current, { x: fromX }, { x: 0, duration: MOTION.base });
     }
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.documentElement.style.overflow = "";
-    };
+
   }, [open, locale, setOpen]);
 
   if (!mounted || !open) return null;

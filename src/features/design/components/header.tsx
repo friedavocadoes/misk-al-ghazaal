@@ -10,6 +10,7 @@ import { useLocale, fmt } from "./providers";
 import { Logo, LogoCompact } from "./ui/logo";
 import { LogoMorph } from "./ui/logo-morph";
 import { Price } from "./ui/price";
+import { useScrollLock } from "../lib/use-scroll-lock";
 import { useDialog } from "@/features/design/lib/use-dialog";
 import {
   IconBag,
@@ -89,6 +90,9 @@ export function Header() {
   const lockRef = useRef(false);
   lockRef.current = menu || search || !!mega;
   useEffect(() => {
+    setHidden(false);
+    setCompact(window.scrollY > 80);
+    setOnDark(startsDark);
     let last = window.scrollY;
     let anchor = last; // scroll position where the current direction started
     let dir: 1 | -1 | 0 = 0;
@@ -146,7 +150,7 @@ export function Header() {
       window.removeEventListener("resize", onScroll);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname, announce]);
 
   // Let sticky bars below the header (e.g. the shop toolbar) follow it up when it hides.
   useEffect(() => {
@@ -172,12 +176,10 @@ export function Header() {
     if (menu || search || mega) setHidden(false);
   }, [menu, search, mega]);
 
-  useEffect(() => {
-    document.documentElement.style.overflow = menu || search ? "hidden" : "";
-  }, [menu, search]);
+  useScrollLock(menu || search);
 
   const headerDark = !onDark; // opposite of the section underneath
-  const tone = headerDark ? "champagne" : "teal";
+  const tone = headerDark || (startsDark && !compact) ? "champagne" : "teal";
 
   return (
     <>
@@ -222,7 +224,7 @@ export function Header() {
       )}
       <header
         ref={headerRef}
-        className={`header${hidden ? " is-hidden" : ""}${headerDark ? " on-dark" : ""}${ready ? " is-ready" : ""}`}
+        className={`header${startsDark && !compact && !menu && !search && !mega ? " is-transparent" : ""}${hidden ? " is-hidden" : ""}${headerDark ? " on-dark" : ""}${ready ? " is-ready" : ""}`}
         onMouseLeave={() => setMega(null)}
       >
         <div className="header-bar">
@@ -373,7 +375,7 @@ export function Header() {
                     return (
                       <Link
                         key={k}
-                        href={href(`/collections/${k}`)}
+                        href={href(k === "originales" ? "/originales" : `/collections/${k}`)}
                         onClick={() => setMega(null)}
                       >
                         {locale === "ar"

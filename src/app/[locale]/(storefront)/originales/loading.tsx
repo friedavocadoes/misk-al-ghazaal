@@ -1,1 +1,1 @@
-export {default} from "../product/[slug]/loading";
+export { OriginalesLoading as default } from "@/features/originales/OriginalesLoading";

@@ -534,3 +534,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## 57. V2 visual corrections and Originales restoration (2026-12-01)
+
+- Originales collection/PDP routes again use the complete pre-redesign capsule from `ad1dc03`, with its Manrope font, own chrome, GSAP ScrollSmoother, gallery, atmosphere, transitions and shared account/cart services. `DesignChrome` excludes Lenis/Cascade/main chrome on these paths. Never run both scroll engines together. Collection aliases enter `/originales`; main-store links give a subtle MagParfum hover notice. Manual availability remains authoritative.
+- Main Lenis observes `document.body`, whose height changes as streamed content arrives; observing the root element under the locale layout's `h-full` produced a stale scroll limit and trapped users near the top. `useScrollLock` owns/relinquishes overlay locks on close/unmount instead of resetting another overlay's lock. Keep wheel-to-footer and late-content regression coverage.
+- Remove broad descendant `font-size: max(...,1em)` bridges: they flatten display text and inflate forms. Preserve the reference display scale; authentication/checkout use compact local type scales and muted placeholders. Home header overlays the hero transparently at the top and returns to normal theme styling on scroll.
+- Standard PDP has up to three representative notes below the title, a detailed-notes anchor, and one detailed artwork/library presentation. No repeated named-notes accordion/pyramid beside the buy box. Contact starts with a compact heading and retained bento/envelope flow; featured WhatsApp contrast and full-width cards are explicit.
+- Browser checks: `tests/redesign-v2.browser.cjs` (same optional Playwright environment as v1). No real submissions.

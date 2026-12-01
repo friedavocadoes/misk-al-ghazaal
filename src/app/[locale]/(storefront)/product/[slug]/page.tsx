@@ -6,6 +6,7 @@ import {setRequestLocale} from "next-intl/server";
 import {getProductBySlug,getProducts} from "@/lib/store";
 import {getPageSeo,seoMetadata,stripHtml} from "@/lib/seo";
 import {toLocale,tx} from "@/lib/i18n";
+// Standard products use the compact notes presentation; Originales enters its own capsule.
 import {DesignProductPage} from "@/features/design/product-page";
 export async function generateStaticParams() {
   const all = await getProducts();

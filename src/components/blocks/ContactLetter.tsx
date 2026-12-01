@@ -71,7 +71,7 @@ export function ContactLetter({
           <div className="correspondence-envelope-back" />
           <div className="correspondence-letter">
             <div className="correspondence-letter-head">
-              <span>MISK AL GHAZAAL</span>
+              <span>MISK AL GAZAAL</span>
               <span>DUBAI</span>
             </div>
             <Image

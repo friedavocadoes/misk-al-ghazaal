@@ -23,64 +23,10 @@ export function ContactLanding({
   const ar = locale === "ar";
   return (
     <div className="contact-page">
-      <section className="contact-hero">
-        <div className="contact-hero-light" aria-hidden />
-        <div className="contact-hero-art" aria-hidden>
-          <svg viewBox="0 0 600 600" fill="none">
-            <defs>
-              <linearGradient id="contact-line" x1="0" y1="0" x2="600" y2="600">
-                <stop stopColor="#e8dcb5" stopOpacity=".7" />
-                <stop offset="1" stopColor="#fff" stopOpacity=".03" />
-              </linearGradient>
-            </defs>
-            {Array.from({ length: 12 }, (_, i) => (
-              <path
-                key={i}
-                d={`M ${80 + i * 13} 550 C ${540 - i * 9} ${500 - i * 10}, ${-120 + i * 22} ${110 + i * 8}, ${440 + i * 10} ${30 + i * 5}`}
-                stroke="url(#contact-line)"
-                strokeWidth="1"
-              />
-            ))}
-            <path
-              d="M245 215h110v225c0 20-110 20-110 0V215Zm10-8h90v-18h-90v18Zm18-25h54v-58h-54v58Z"
-              stroke="url(#contact-line)"
-            />
-            <path d="M265 290h70v70h-70z" stroke="url(#contact-line)" />
-            <text
-              x="300"
-              y="333"
-              textAnchor="middle"
-              fill="#eadfc4"
-              fontSize="22"
-              fontWeight="200"
-              opacity=".6"
-            >
-              M
-            </text>
-          </svg>
-        </div>
-        <div className="contact-hero-content">
-          <p className="eyebrow">{eyebrow}</p>
-          <h1>{title}</h1>
-          <p>
-            {ar
-              ? "لفكرة جديدة، أو سؤال صغير، أو حديث عن العطر. نحن بالقرب منك."
-              : "For a new idea, a small question, or a conversation about scent. We’re close by."}
-          </p>
-          <a href="#correspondence" className="contact-hero-cta">
-            {ar ? "اكتب إلينا" : "Start a conversation"}
-            <span aria-hidden>↓</span>
-          </a>
-        </div>
-        <div className="contact-hero-caption">
-          <span>
-            {ar
-              ? "دبي، الإمارات العربية المتحدة"
-              : "Dubai, United Arab Emirates"}
-          </span>
-          <span>{ar ? "لمسة شخصية، دائماً" : "Always personal."}</span>
-        </div>
-      </section>
+      <header className="contact-intro">
+        <p className="eyebrow">{ar ? "تواصل معنا" : "Contact us"}</p>
+        <h1>{title}</h1>
+      </header>
       <ContactMotion>
         <ContactChannels locale={locale} />
         <section id="correspondence" className="contact-correspondence">

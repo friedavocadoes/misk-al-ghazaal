@@ -4,7 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  // Keep root detection inside this standalone app, regardless of parent lockfiles.
+  // Keep this standalone app and its development watcher rooted in this checkout.
   turbopack: { root: __dirname },
   experimental: {
     cpus: 2,

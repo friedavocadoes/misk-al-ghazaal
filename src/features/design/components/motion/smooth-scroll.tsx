@@ -20,6 +20,7 @@ export function SmoothScroll() {
     ).matches;
     if (!fine) return;
     const lenis = new Lenis({
+      content: document.body,
       lerp: 0.12,
       wheelMultiplier: 0.9,
       prevent: (node) => !!node.closest?.("[data-lenis-prevent]"),
@@ -58,6 +59,7 @@ export function SmoothScroll() {
   }, []);
 
   useEffect(() => {
+    lenisRef.current?.resize();
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [pathname]);

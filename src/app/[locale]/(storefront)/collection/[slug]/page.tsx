@@ -1,3 +1,4 @@
+import {redirect} from "@/i18n/navigation";
 import {setRequestLocale} from "next-intl/server";
 import {toLocale} from "@/lib/i18n";
 import {CatalogPage,type Query} from "@/features/design/catalog-page";
@@ -38,4 +39,4 @@ export async function generateMetadata(
   );
 }
 
-export default async function Page({params,searchParams}:{params:Promise<{locale:string;slug:string}>;searchParams:Promise<Query>}){const {locale:raw,slug}=await params;const locale=toLocale(raw);setRequestLocale(locale);const category=await getCollectionBySlug(slug);return <CatalogPage locale={locale} query={await searchParams} collection={ALIASES[slug]??slug} title={category?tx(category.title,category.titleAr,locale):undefined}/>;}
+export default async function Page({params,searchParams}:{params:Promise<{locale:string;slug:string}>;searchParams:Promise<Query>}){const {locale:raw,slug}=await params;const locale=toLocale(raw);setRequestLocale(locale);if(slug==="originales")redirect({href:"/originales",locale});const category=await getCollectionBySlug(slug);return <CatalogPage locale={locale} query={await searchParams} collection={ALIASES[slug]??slug} title={category?tx(category.title,category.titleAr,locale):undefined}/>;}

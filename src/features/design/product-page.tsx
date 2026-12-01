@@ -99,47 +99,20 @@ export async function DesignProductPage({
                 {p.size ? ` · ${p.size}` : ""}
               </p>
             </div>
+            {!!product.notes.length && <div className="pdp-note-preview">
+              <ul>{(["top", "heart", "base"] as const).map(kind => {
+                const note = product.notes.find(n => n.kind === kind);
+                return note ? <li key={kind}><NoteTooltip note={note} locale={locale}><NoteGlyph glyph={note.glyph} className="size-6" /><span>{tx(note.name,note.nameAr,locale)}</span></NoteTooltip></li> : null;
+              })}</ul>
+              <a className="link" href="#detailed-notes">{locale === "ar" ? "استكشف النوتات بالتفصيل" : "Explore the detailed notes"} <span aria-hidden>↘</span></a>
+            </div>}
             <BuyBox product={p} coupons={coupons} />
             {p.description && (
               <p className="lead" style={{ fontSize: 22 }}>
                 {p.description}
               </p>
             )}
-            {!!product.notes.length && (
-              <div className="brief-notes">
-                {(["top", "heart", "base"] as const).map((k) => (
-                  <div key={k}>
-                    <h3>{t.product[k]}</h3>
-                    <ul>
-                      {product.notes
-                        .filter((n) => n.kind === k)
-                        .map((n) => (
-                          <li key={n.id}>
-                            <NoteTooltip note={n} locale={locale}>
-                              <NoteGlyph glyph={n.glyph} className="size-8" />
-                              <span>{tx(n.name, n.nameAr, locale)}</span>
-                            </NoteTooltip>
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
             <div className="accordion">
-              <details open>
-                <summary>{t.product.notes}</summary>
-                <div className="acc-body">
-                  <ol className="acc-notes">
-                    {(["top", "heart", "base"] as const).map((k) => (
-                      <li className="acc-note" key={k}>
-                        <strong>{t.product[k]}</strong>
-                        <span>{p.notes?.[k].join(" · ") || "—"}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </details>
               <details>
                 <summary>{t.product.details}</summary>
                 <div
@@ -174,8 +147,7 @@ export async function DesignProductPage({
       <ProductExtras product={p} />
       <div className="pdp-detail-sections">
         <AboutShort product={product} locale={locale} />
-        <NotesBrief product={product} locale={locale} />
-        <DetailedNotes product={product} locale={locale} />
+        {product.notesImageDesktop || product.notesImageMobile ? <DetailedNotes product={product} locale={locale} /> : !!product.notes.length && <section id="detailed-notes"><NotesBrief product={product} locale={locale} /></section>}
         <Suspense fallback={null}>
           <FindInStore productId={product.id} locale={locale} />
         </Suspense>

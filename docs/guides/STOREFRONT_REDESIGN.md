@@ -46,7 +46,7 @@ The original finder is preserved at `docs/design-archives/scent-finder/HANDOFF.m
 
 ## URLs and cache freshness
 
-English and Arabic still use next-intl and the existing session-refresh proxy. Existing product, collection, account, checkout, invoice, private order, preference and mail links remain supported. The new visual destinations include `/shop`, `/bag`, `/our-house`, `/journal`, `/stores`, `/scent-finder`, and `/collections/[lineup]`. Originales uses the new product presentation at its established URLs. Localized invalidation helpers also invalidate the corresponding new aliases. The sitemap follows public destinations and feature visibility.
+English and Arabic still use next-intl and the existing session-refresh proxy. Existing product, collection, account, checkout, invoice, private order, preference and mail links remain supported. The new visual destinations include `/shop`, `/bag`, `/our-house`, `/journal`, `/stores`, `/scent-finder`, and `/collections/[lineup]`. Originales retains its complete pre-redesign MAG Parfum capsule at `/originales` and its established product URLs; its GSAP ScrollSmoother and chrome are isolated from the main storefront Lenis runtime. Localized invalidation helpers also invalidate the corresponding new aliases. The sitemap follows public destinations and feature visibility.
 
 ## Verification
 
@@ -55,3 +55,11 @@ Use `npm run build` for production/generation checks and `npm test` for the Node
 The optional `tests/redesign.browser.cjs` uses Playwright against a running local app. It does not submit an order, payment, review, newsletter or contact message. Set `REDESIGN_PLAYWRIGHT_MODULE` to the Playwright package if installed outside this repo, and optionally `REDESIGN_QA_URL` / `REDESIGN_BROWSER_CHANNEL`.
 
 Admin/customer edits and real provider callbacks should receive staging acceptance testing after the migration and before production release. Do not infer that a local build has changed deployed data or enabled a merchant payment method.
+
+## V2 corrections
+
+Lenis observes the growing body instead of the fixed-height root; shared overlay locks clean up on route departure. Broad font-size inheritance was removed so statement text retains the reference scale, while auth/checkout use smaller local form scales. Home navigation is transparent over the hero at the top, and banner alignment spans the actual hero grid.
+
+The full Originales collection/PDP/chrome/motion implementation is restored from `ad1dc03`; the current manual-availability model and shared backend services are retained. Collection aliases enter the capsule. Main-store entry links show a subtle hover/focus notice. Contact starts at the bento grid under a compact heading, with readable WhatsApp styling, full-width channel cards and gentle envelope background transitions. Standard product pages show at most one representative note per tier beside the title, with one detailed notes destination.
+
+`tests/redesign-v2.browser.cjs` verifies wheel scrolling to the footer, streamed/late content, auth sizing, contact contrast and card widths, Originales isolation and aliases, notes, checkout and mobile overflow. It uses a guest cart and submits no real order or message.

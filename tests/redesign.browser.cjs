@@ -29,7 +29,7 @@ async function main(){
   assert.equal(bag.length,1);assert.ok(bag[0].productSlug);const catalog=await (await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();const source=catalog.products.find(p=>p.slug===bag[0].productSlug);assert.ok(source,'bag product exists in the real backend');if(source.variants.length)assert.ok(source.variants.some(v=>v.id===bag[0].variantId),'real variant identity is retained');else assert.equal(bag[0].variantId,undefined,'variantless products keep their real contract');
   console.log('Cart identity passed');await page.locator('.drawer-head button').click();
   await check('/bag');await check('/checkout');assert.ok(await page.locator('input[autocomplete="name"]').count(),'original checkout contact flow');
-  await check(product);assert.ok(await page.locator('.pdp-buy').count(),'connected buy box');
+  await check(product);assert.ok(await page.locator(product.includes('/originales/')?'[data-originales-route]':'.pdp-buy').count(),'connected buy box or Originales experience');
   await check('/pages/contact');await page.locator('.studio-topic-option').first().click();await page.locator('.studio-form-footer button[type=submit]').click();
   assert.equal(await page.locator('.correspondence-scene').getAttribute('data-open'),'true','original envelope follows form steps');
   await page.screenshot({path:'.next/design-contact-desktop.png'});
