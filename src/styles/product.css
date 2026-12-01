@@ -35,21 +35,6 @@
   line-height: 1.2;
   font-weight: 450;
 }
-.maison-product-page .pdp-story {
-  text-align: start;
-  display: grid;
-  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
-  gap: 24px;
-  padding-block: 28px;
-  border-block: 1px solid var(--pdp-line);
-}
-.maison-product-page .pdp-story > p {
-  margin: 0;
-  max-width: 760px;
-  font-size: 17px;
-  line-height: 1.7;
-  color: var(--color-muted);
-}
 .maison-product-page .pdp-composition {
   padding: clamp(20px, 3vw, 36px);
   border-radius: var(--r-lg);
@@ -152,7 +137,6 @@ body.storefront-design:not([data-originales]) .note-tooltip-arrow { fill: var(--
   .maison-product-page .review-workspace:not(.has-reviews) .rating-stars { grid-column: 2; grid-row: 1 / 4; }
 }
 @media (max-width: 640px) {
-  .maison-product-page .pdp-story { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .maison-product-page .composition-tiers { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .maison-product-page .composition-tier { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px; text-align: start; }
   .maison-product-page .composition-tier ul { justify-content: flex-start; margin-top: 0; }

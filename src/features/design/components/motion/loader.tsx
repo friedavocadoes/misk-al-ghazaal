@@ -1,46 +1,44 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { gsap, MOTION } from "@/features/design/lib/gsap";
-import { DrawnMark } from "../ui/mark";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { INITIAL_LOADING_EXCLUDED } from "@/lib/initial-loading";
 
-/** 7hink: logo-reveal-loader. First visit per session only, under 1.2s, click to skip. */
-export function Loader() {
-  const [show, setShow] = useState(false);
-  const el = useRef<HTMLDivElement>(null);
+/** Document handoff: initial screen → available shell/skeleton → page.
+ * Never turns on after hydration or replays during client navigation. */
+export function InitialLoader({ ar = false }: { ar?: boolean }) {
+  const [finished, setFinished] = useState(false);
+  const pathname = usePathname();
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem("mag-loaded")) return;
-      sessionStorage.setItem("mag-loaded", "1");
-    } catch {
+    let frame = 0;
+    let observer: MutationObserver | undefined;
+    const finish = () => {
+      observer?.disconnect();
+      const win = window as Window & { __initialLoadingTimeout?: number };
+      clearTimeout(win.__initialLoadingTimeout);
+      delete document.documentElement.dataset.loading;
+      window.dispatchEvent(new Event("mag:intro-done"));
+      setFinished(true);
+    };
+    if (document.documentElement.dataset.loading !== "1" || INITIAL_LOADING_EXCLUDED.test(pathname)) {
+      finish();
       return;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    document.documentElement.dataset.loading = "1";
-    setShow(true);
-  }, []);
-  const done = () => {
-    delete document.documentElement.dataset.loading;
-    window.dispatchEvent(new Event("mag:intro-done"));
-    setShow(false);
-  };
-  const hide = () => {
-    if (!el.current) return done();
-    gsap.to(el.current, {
-      autoAlpha: 0,
-      duration: MOTION.base,
-      ease: "brand",
-      onComplete: done,
-    });
-  };
-  useEffect(() => {
-    if (!show) return;
-    const t = setTimeout(hide, 1200);
-    return () => clearTimeout(t);
-  }, [show]);
-  if (!show) return null;
-  return (
-    <div className="loader" ref={el} onClick={hide} aria-hidden="true">
-      <DrawnMark />
-    </div>
-  );
+    const check = () => {
+      const main = document.querySelector("#main");
+      // Streamed Suspense content may exist in a hidden staging container first.
+      if (!main?.getClientRects().length) return;
+      observer?.disconnect();
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(finish); });
+    };
+    observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true });
+    check();
+    return () => { observer?.disconnect(); cancelAnimationFrame(frame); };
+  }, [pathname]);
+  if (finished) return null;
+  return <div id="initial-loading-screen" role="status" aria-live="polite">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/logos/badge-teal.svg" width="76" height="90" alt="" />
+    <span>{ar ? "جارٍ التحميل…" : "Loading…"}</span>
+  </div>;
 }

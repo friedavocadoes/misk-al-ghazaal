@@ -1,4 +1,7 @@
 /* Bridges retained functional surfaces to the supplied design language. */
+/* Cover fractional sticky/compositor seams after the announcement scrolls out. */
+.storefront-design .header-bar { position: relative; }
+.storefront-design .header-bar::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; background: inherit; pointer-events: none; }
 .storefront-design {
   --color-cream: var(--color-bg);
   --color-sand: var(--color-card);

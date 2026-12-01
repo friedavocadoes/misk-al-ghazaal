@@ -134,36 +134,6 @@ export async function NotesBrief({
 }
 
 // ---------------------------------------------------------------------------
-// 7. About: short editorial blurb.
-// ---------------------------------------------------------------------------
-export async function AboutShort({
-  product,
-  locale,
-}: {
-  product: Product;
-  locale: Locale;
-}) {
-  const t = await getTranslations({ locale, namespace: "Product" });
-  const text =
-    tx(product.shortDesc ?? "", product.shortDescAr, locale) ||
-    tx(product.descriptionHtml, product.descriptionAr, locale)
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  if (!text) return null;
-  return (
-    <section id="fragrance-story" className="pdp-section pdp-story text-center">
-      <h2 className="pdp-heading">
-        {productHeading(product, "story", locale, t("aboutEyebrow"))}
-      </h2>
-      <p className="mx-auto mt-7 max-w-2xl whitespace-pre-line text-[15px] font-light leading-[1.95] text-espresso md:text-lg">
-        {text}
-      </p>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // 6. Ritual: reusable how-to-use guide (image or video + rich body).
 // ---------------------------------------------------------------------------
 export async function RitualSection({

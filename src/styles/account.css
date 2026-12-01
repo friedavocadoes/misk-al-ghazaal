@@ -1,0 +1,17 @@
+/* Compact corrections for connected account forms; no new account flow. */
+.storefront-design .account-page-content h1 { font-size: clamp(28px, 3.5vw, 36px); line-height: 1.2; font-weight: 450; color: var(--color-primary); }
+.storefront-design .account-page-content h2 { font-size: 22px; line-height: 1.3; }
+.storefront-design .account-page-content h3 { font-size: 18px; line-height: 1.4; }
+.storefront-design .account-page-content :is(button, .maison-button) { font-size: 14px; line-height: 1.4; letter-spacing: normal; text-transform: none; white-space: normal; }
+.storefront-design .account-page-content .maison-button { min-height: 44px; height: auto; padding: 12px 20px; max-width: 100%; }
+.storefront-design .account-page-content .bg-white { border-radius: var(--r-md); }
+.storefront-design .account-page-content :is(input, textarea) { min-width: 0; max-width: 100%; }
+.storefront-design .account-page-content input[type="checkbox"] { width: 16px; height: 16px; flex-shrink: 0; margin-top: 4px; accent-color: var(--color-primary); }
+.storefront-design .account-preference-row { border-radius: var(--r-sm); border-color: rgb(var(--color-primary-rgb) / .15); background: var(--color-bg); }
+.storefront-design .account-preference-row.is-required { color: var(--color-muted); background: rgb(var(--color-primary-rgb) / .04); }
+.storefront-design .account-page-content form > .flex:has(> .maison-button) { flex-wrap: wrap; }
+.storefront-design .account-page-content form > .maison-button { justify-self: start; }
+@media(max-width: 480px) {
+  .storefront-design .account-page-content .bg-white { padding: 20px; }
+  .storefront-design .account-page-content form .w-40 { width: 112px; }
+}

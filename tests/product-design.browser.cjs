@@ -22,6 +22,7 @@ async function main() {
     for (const locale of ['en', 'ar']) {
       await page.goto(base + (locale === 'ar' ? '/ar' : '') + '/product/' + products[0].slug);
       await page.locator('#reviews .rating-stars:visible').waitFor();
+      assert.equal(await page.locator('#fragrance-story').count(), 0, 'Product story is not duplicated below details');
       const note = page.locator('.pdp-note-preview li button').first();
       await note.scrollIntoViewIfNeeded();
       const before = await note.boundingBox();

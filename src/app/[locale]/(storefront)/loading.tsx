@@ -1,10 +1,7 @@
 import { Sk } from "@/components/ui/skeleton";
 
 
-// Home fallback: mirrors the storefront home composition — fullscreen hero
-// plate, section heading, product strip, split panels. loading.tsx is the
-// segment boundary, so NOTHING of the home page renders until it is fully
-// ready; visitors see the maison frame, never a half-built page.
+// Route fallback after the initial document screen hands off to the storefront shell.
 export default function StorefrontLoading() {
   return (
     <>

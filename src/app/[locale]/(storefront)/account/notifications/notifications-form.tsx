@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { saveEmailPrefs } from "../actions";
+import { Button } from "@/components/ui/button";
 
-/** Email preferences: two real switches. Saving writes profiles — the
-    mail paths (noreply order mails, promo campaigns) read these flags. */
+/** Essential order emails stay enabled; promotional email remains optional. */
 export function NotificationsForm({
   initialPromo,
   accountEmail,
@@ -37,12 +37,12 @@ export function NotificationsForm({
     title: string,
     text: string,
   ) => (
-    <label className="flex cursor-pointer items-start gap-3 border border-ink/10 bg-cream/50 p-4 transition hover:border-gold/50">
+    <label className="account-preference-row flex cursor-pointer items-start gap-3 border border-ink/10 bg-cream/50 p-4 transition hover:border-gold/50">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => set(e.target.checked)}
-        className="mt-1 size-4 shrink-0 cursor-pointer accent-[#8a6d2f]"
+        className="mt-1 size-4 shrink-0 cursor-pointer accent-current"
       />
       <span>
         <span className="block text-[15px] font-medium text-ink">{title}</span>
@@ -73,7 +73,7 @@ export function NotificationsForm({
         {labels.to}:{" "}
         <span className="font-medium text-ink">{accountEmail}</span>
       </p>
-      <label className="flex gap-3 border border-ink/10 p-4 opacity-55">
+      <label className="account-preference-row is-required flex items-start gap-3 border border-ink/10 p-4">
         <input type="checkbox" checked disabled />
         <span className="text-sm">
           {labels.orderTitle}
@@ -84,13 +84,12 @@ export function NotificationsForm({
       </label>
       {row(promo, setPromo, labels.promoTitle, labels.promoText)}
       <div className="flex items-center gap-3">
-        <button
+        <Button
           type="submit"
           disabled={pending || !dirty}
-          className="cursor-pointer bg-ink px-8 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-gold-soft hover:text-ink disabled:cursor-default disabled:opacity-40"
         >
           {pending ? labels.saving : labels.save}
-        </button>
+        </Button>
         {msg && (
           <span
             className={`text-[13px] ${msg.ok ? "text-[#1e7a46]" : "text-[#9c2b2e]"}`}

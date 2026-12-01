@@ -1919,19 +1919,6 @@ textarea.input {
   gap: var(--space-1-5);
   font-size: 14px;
 }
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: var(--color-bg);
-  display: grid;
-  place-items: center;
-}
-.loader svg {
-  width: 120px;
-  height: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

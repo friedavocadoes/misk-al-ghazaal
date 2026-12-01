@@ -15,7 +15,6 @@ import { getPageSeo, productJsonLd } from "@/lib/seo";
 import { SeoJsonLd } from "@/components/blocks/SeoJsonLd";
 import { FindInStore } from "@/components/product/FindInStore";
 import {
-  AboutShort,
   NotesBrief,
   DetailedNotes,
   RitualSection,
@@ -146,7 +145,6 @@ export async function DesignProductPage({
       </ProductSelection>
       <ProductExtras product={p} />
       <div className="pdp-detail-sections">
-        <AboutShort product={product} locale={locale} />
         {product.notesImageDesktop || product.notesImageMobile ? <DetailedNotes product={product} locale={locale} /> : !!product.notes.length && <section id="detailed-notes"><NotesBrief product={product} locale={locale} /></section>}
         <Suspense fallback={null}>
           <FindInStore productId={product.id} locale={locale} />
