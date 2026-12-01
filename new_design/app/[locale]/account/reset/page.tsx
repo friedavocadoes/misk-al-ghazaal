@@ -1,0 +1,17 @@
+import { resolveLocale, alternates } from '@/lib/page';
+import { Reset } from '@/components/account/auth';
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { t, locale } = await resolveLocale(params);
+  void locale;
+  return { title: t.more.acct.resetTitle, robots: { index: false, follow: true } };
+}
+
+export default async function Page({ params }: Props) {
+  const { t, locale, href } = await resolveLocale(params);
+  void t; void locale; void href;
+  return (
+    <Reset />
+  );
+}
