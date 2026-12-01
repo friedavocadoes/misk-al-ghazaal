@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const locale = body.locale === "ar" ? "ar" : "en";
   const nonce = randomBytes(32).toString("hex");
   const state = randomBytes(16).toString("hex");
-  const next = safeAuthNext(body.next, locale === "ar" ? "/ar/account" : "/account");
+  const next = safeAuthNext(body.next, locale === "ar" ? "/ar" : "/");
   const ref = typeof body.ref === "string" ? body.ref.trim().slice(0, 100) : undefined;
   const response = NextResponse.json({
     nonce: createHash("sha256").update(nonce).digest("hex"), state,

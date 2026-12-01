@@ -43,6 +43,8 @@ async function savePageContent(formData: FormData) {
         .trim()
         .slice(0, 100);
   }
+  for(const key of ["longevity","projection"]){const raw=String(formData.get(key)||"").trim();if(raw && (!/^[1-5]$/.test(raw)))throw Error("Profile scores must be between 1 and 5.");content[key]=raw;}
+  const pairs=String(formData.get("pairs_with")||"").trim();if(pairs && !/^[a-z0-9,\s-]+$/.test(pairs))throw Error("Use comma-separated product slugs for pairings.");content.pairs_with=pairs.slice(0,2000);
   const db = await createClient();
   const { error } = await db
     .from("products")
@@ -583,7 +585,7 @@ export default async function ProductDetail(props: {
                 ["notes-art", "03 · Notes artwork"],
                 ["fragrance", "04 · Fragrance notes"],
                 ["collections", "05 · Collections"],
-                ["variants", "06 · Variants + stock"],
+                ["variants", "06 · Variants & availability"],
                 ["seo", "07 · SEO"],
               ].map(([href, label]) => (
                 <li key={href}>
@@ -792,7 +794,7 @@ export default async function ProductDetail(props: {
                     </label>
                   )),
                 )}
-                <SaveButton>Save page headings</SaveButton>
+                {["longevity","projection"].map(key=><label key={key} className="text-sm">{key} · 1–5 (blank = hide)<input name={key} min="1" max="5" step="1" type="number" defaultValue={p.pdp_content?.[key]??""} className="mt-2 w-full border border-ink/20 p-3"/></label>)}<label className="text-sm md:col-span-2">Layering / pairing products (comma-separated slugs)<input name="pairs_with" defaultValue={p.pdp_content?.pairs_with??""} className="mt-2 w-full border border-ink/20 p-3"/></label><SaveButton>Save page content</SaveButton>
               </AdminForm>
             </section>
 
@@ -905,7 +907,7 @@ export default async function ProductDetail(props: {
             <section id="variants" className={sectionCls}>
               {sectionHead(
                 "06",
-                "Variants + stock",
+                "Variants & availability",
                 "Concentration · capacity · photography · inventory",
               )}
               <AdminForm
@@ -923,7 +925,7 @@ export default async function ProductDetail(props: {
                   <p className="text-sm font-medium">
                     {p.out_of_stock
                       ? "Manually marked out of stock"
-                      : "Availability follows option stock"}
+                      : "Available"}
                   </p>
                   <p className="mt-1 text-xs text-ink/55">
                     The manual override stops sales without changing inventory
@@ -932,7 +934,7 @@ export default async function ProductDetail(props: {
                 </div>
                 <ActionButton>
                   {p.out_of_stock
-                    ? "Use inventory counts"
+                    ? "Mark available"
                     : "Mark product out of stock"}
                 </ActionButton>
               </AdminForm>

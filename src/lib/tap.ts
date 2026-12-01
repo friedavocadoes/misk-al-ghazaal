@@ -112,7 +112,7 @@ export function createTapCharge(config: TapConfig, attempt: {
     // Tamara's Charges guide explicitly uses false; card authentication stays enabled.
     threeDSecure: method !== "tamara",
     save_card: false,
-    description: "Misk Al Ghazaal order",
+    description: "Misk Al Gazaal order",
     ...(config.merchant ? { merchant: { id: config.merchant } } : {}),
     customer: attempt.customer,
     reference: { order: id, transaction: id, idempotent: id },

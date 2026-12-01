@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 export function WhatsAppPreferences({
   initialPhone = "",
   initialOrders = false,
@@ -72,16 +73,17 @@ export function WhatsAppPreferences({
         />
         {ar
           ? "أوافق على تلقي عروض مسك الغزال عبر واتساب"
-          : "I agree to receive Misk Al Ghazaal offers and new arrivals on WhatsApp."}
+          : "I agree to receive Misk Al Gazaal offers and new arrivals on WhatsApp."}
       </label>
       <p className="text-xs leading-6 text-fog">
         {ar
           ? "يمكنك إرسال STOP لإيقاف الرسائل. تفضيلات واتساب مستقلة عن البريد الإلكتروني."
           : "Optional and separate from email. Reply STOP to stop WhatsApp messages. Saving a new number removes these permissions from your previous saved number."}
       </p>
-      <button
+      <Button
+        type="submit"
         disabled={busy}
-        className="bg-ink p-3 text-sm text-white disabled:opacity-50"
+        className="justify-self-start"
       >
         {busy
           ? ar
@@ -90,7 +92,7 @@ export function WhatsAppPreferences({
           : ar
             ? "حفظ"
             : "Save WhatsApp preferences"}
-      </button>
+      </Button>
     </form>
   );
 }

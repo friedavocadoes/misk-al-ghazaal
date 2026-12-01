@@ -72,7 +72,7 @@ export default async function BlogPage({ params }: Props) {
       datePublished: p.published_at,
       dateModified: p.updated_at,
       author: { "@type": "Person", name: p.author },
-      publisher: { "@type": "Organization", name: "Misk Al Ghazaal" },
+      publisher: { "@type": "Organization", name: "Misk Al Gazaal" },
       mainEntityOfPage: url,
     },
     {

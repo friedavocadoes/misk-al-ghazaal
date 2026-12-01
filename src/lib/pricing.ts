@@ -7,7 +7,8 @@
 
 import { couponSavings, money } from "./coupon-savings";
 import { createAdminClient } from "./supabase/service";
-import { FLAT_SHIPPING, FREE_SHIP_THRESHOLD } from "./pricing-client";
+import { getStorefrontSettings } from "./storefront-settings";
+import { shippingFor } from "./storefront-settings-model";
 import type { Coupon, CouponKind, Quote } from "./types";
 
 export interface BagLine {
@@ -59,7 +60,7 @@ async function priceLines(
   const allVariants=(variants??[]) as StockVariant[];
   const byVariant=new Map(allVariants.map(v=>[v.id,v]));
   // Canonicalize legacy cart lines without an option so they cannot bypass stock checks.
-  const normalized=lines.map(l=>({...l,variantId:l.variantId ?? allVariants.filter(v=>v.product_id===bySlug.get(l.slug)?.id && v.is_active!==false).sort((a,b)=>Number(b.stock==null||b.stock>0)-Number(a.stock==null||a.stock>0)||a.price-b.price||a.id.localeCompare(b.id))[0]?.id}));
+  const normalized=lines.map(l=>({...l,variantId:l.variantId ?? allVariants.filter(v=>v.product_id===bySlug.get(l.slug)?.id && v.is_active!==false).sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id))[0]?.id}));
   const priced: PricedLine[] = [];
   let subtotal = 0;
   for (const l of normalized) {
@@ -73,7 +74,7 @@ async function priceLines(
       if (!v) throw new Error(`Unknown variant: ${l.variantId}`);
       if (v.product_id !== p.id) throw new Error(`This option no longer belongs to ${p.title}. Please select it again from the product page.`);
       if(v.is_active===false)available=0;
-      else available=Math.min(available,v.stock??Infinity);
+
       unit=Number(v.price);
       title=`${v.name_override || p.title} — ${v.title}`;
     } else if(allVariants.some(v=>v.product_id===p.id)) {
@@ -292,13 +293,14 @@ export async function quoteBag(input: {
     input.previewStock,
   );
 
+  const settings = await getStorefrontSettings();
   let discount = 0;
   let shipping =
-    subtotal >= FREE_SHIP_THRESHOLD || subtotal === 0 ? 0 : FLAT_SHIPPING;
+    shippingFor(subtotal, settings);
   let couponCode = "";
   let couponKind: CouponKind | undefined;
   let giftTitle: string | undefined;
-  let freeShipping = subtotal >= FREE_SHIP_THRESHOLD;
+  let freeShipping = settings.freeShippingEnabled && subtotal >= settings.freeShippingMinimum;
 
   const code = (input.couponCode ?? "").trim();
   if (code) {
@@ -338,6 +340,7 @@ export async function quoteBag(input: {
     priced,
     stockIssues,
     quote: {
+      minimumOrderValue: settings.minimumOrderValue,
       subtotal,
       discount,
       shipping,

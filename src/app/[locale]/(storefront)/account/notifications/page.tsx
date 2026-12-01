@@ -54,8 +54,8 @@ export default async function AccountNotificationsPage(props: {
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-espresso">
         {ar
-          ? "هذه المفاتيح حقيقية — إيقاف أي منها يوقف رسائله فعلاً."
-          : "These switches are real — turning one off actually stops its mails."}
+          ? "تحكم بتفضيلات البريد الإلكتروني وواتساب."
+          : "Manage your email and WhatsApp preferences."}
       </p>
 
       <div className="mt-6 border border-ink/10 bg-white p-6 md:p-8">

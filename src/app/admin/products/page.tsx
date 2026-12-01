@@ -123,7 +123,7 @@ export default async function ProductsPage(props: {
     p.out_of_stock ||
     ((p.variants ?? []).length > 0 &&
       !(p.variants ?? []).some(
-        (v) => v.is_active !== false && (v.stock == null || v.stock > 0),
+        (v) => v.is_active !== false,
       ));
   const outOfStockCount = rows.filter(outOfStock).length;
   // Console default: maison rank (manual weight → sales lift → newest).

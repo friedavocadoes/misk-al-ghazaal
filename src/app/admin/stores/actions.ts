@@ -14,7 +14,7 @@ async function staff(){
 }
 function refresh(id:string){
   revalidateTag("retail-stores",{expire:0});
-  revalidatePagePaths("/product/[slug]");
+  revalidatePagePaths("/product/[slug]");revalidatePagePaths("/stores");revalidatePagePaths(`/stores/${id}`);
   revalidatePath("/admin/stores");revalidatePath(`/admin/stores/${id}`);
 }
 export async function saveRetailStore(form:FormData){

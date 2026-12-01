@@ -57,7 +57,8 @@
     "migration_tap_staff_sandbox.sql",
     "migration_tap_local_checkout.sql",
     "migration_tap_failure_details.sql",
-    "migration_hero_video_direct_upload.sql"
+    "migration_hero_video_direct_upload.sql",
+    "migration_storefront_redesign.sql"
   ],
   "catalogData": [
     "migration_catalog_perfume_notes_20261109.sql"

@@ -112,7 +112,7 @@ export async function generateMetadata(props: PageProps<"/[locale]/locate-us">):
   return seoMetadata(
     seo,
     {
-      title: "Locate Us — Misk Al Ghazaal Boutique & Factory",
+      title: "Locate Us — Misk Al Gazaal Boutique & Factory",
       description: "Visit the Mamzar boutique or talk manufacturing at the factory.",
     },
     locale,

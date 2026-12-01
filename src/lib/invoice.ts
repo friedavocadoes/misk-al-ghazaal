@@ -338,7 +338,7 @@ export function buildInvoicePdf(d: InvoiceData): Promise<Buffer> {
       drawLine(
         doc,
         f,
-        "Misk Al Ghazaal Perfumes · Mamzar Centre, Dubai · Delivering across the UAE, Kuwait, Oman & Qattar.",
+        "Misk Al Gazaal Perfumes · Mamzar Centre, Dubai · Delivering across the UAE, Kuwait, Oman & Qattar.",
         48,
         foot + 8,
         {

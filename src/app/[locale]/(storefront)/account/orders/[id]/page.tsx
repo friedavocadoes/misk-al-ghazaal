@@ -15,7 +15,7 @@ import { STORE_CONTACT, waLink } from "@/lib/site";
 import { getProductBySlug } from "@/lib/store";
 import { requireShopper } from "@/lib/shopper";
 import { toLocale } from "@/lib/i18n";
-import { storefrontProductPath } from "@/features/originales/config";
+import { storefrontProductPath } from "@/lib/product-path";
 
 export default async function AccountOrderDetail(props: {
   params: Promise<{ locale: string; id: string }>;

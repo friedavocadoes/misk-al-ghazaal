@@ -35,9 +35,9 @@ export interface Perk {
 export const L = <T>(en: T, ar?: T): Localizable<T> => ({ en, ar });
 
 export const SITE = {
-  name: "Misk Al Ghazaal",
+  name: "Misk Al Gazaal",
   tagline: L(
-    "Misk Al Ghazaal perfumes, dukhoon and bakhoor — crafted in the UAE.",
+    "Misk Al Gazaal perfumes, dukhoon and bakhoor — crafted in the UAE.",
     "عطور مِسك الغزال والدخون والبخور والعود المقدس — صُنعت في الإمارات.",
   ),
   announcement: L(
@@ -84,14 +84,14 @@ export interface StoreLocation {
 }
 
 const STORE_MAPS_HREF = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  "Misk Al Ghazaal Perfumes Mamzar Centre Dubai UAE",
+  "Misk Al Gazaal Perfumes Mamzar Centre Dubai UAE",
 )}`;
 
 export const LOCATIONS: { store: StoreLocation; factory: StoreLocation } = {
   store: {
     id: "store",
     kind: L("The Boutique", "البوتيك"),
-    name: L("Misk Al Ghazaal Boutique", "بوتيك مسك الغزال"),
+    name: L("Misk Al Gazaal Boutique", "بوتيك مسك الغزال"),
     lines: [
       SITE.address,
       L("Mamzar Centre, Ground Floor", "ممرز سنتر، الطابق الأرضي"),
@@ -104,10 +104,10 @@ export const LOCATIONS: { store: StoreLocation; factory: StoreLocation } = {
   factory: {
     id: "factory",
     kind: L("The Factory", "المصنع"),
-    name: L("Misk Al Ghazaal Factory", "مصنع مسك الغزال"),
+    name: L("Misk Al Gazaal Factory", "مصنع مسك الغزال"),
     lines: [
       L(
-        "Misk Al Ghazaal, Al Jerf Industrial 1, Ajman",
+        "Misk Al Gazaal, Al Jerf Industrial 1, Ajman",
         "دبي، الإمارات العربية المتحدة",
       ),
     ],
@@ -231,7 +231,7 @@ const TESTIMONIALS: Localizable<Testimonial>[] = [
   {
     en: {
       name: "Ayesha K.",
-      text: "Misk Al Ghazaal lasts from morning to midnight. Unmistakably authentic.",
+      text: "Misk Al Gazaal lasts from morning to midnight. Unmistakably authentic.",
       meta: "Verified buyer · Dubai",
     },
     ar: {
@@ -471,7 +471,7 @@ export const ALCHEMIST_DEFAULTS = {
 
 export const WORLDS_SECTION_DEFAULTS = {
   eyebrow: L("The Maison Worlds", "عوالم الدار"),
-  title: L("Worlds of Misk Al Ghazaal", "عوالم مسك الغزال العطرية"),
+  title: L("Worlds of Misk Al Gazaal", "عوالم مسك الغزال العطرية"),
   linkLabel: L("Explore All Collections", "استكشف جميع المجموعات"),
   linkHref: "/collections",
   cardCtaFallback: L("Enter Gallery", "ادخل المعرض"),

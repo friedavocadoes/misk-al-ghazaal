@@ -53,7 +53,7 @@ export async function generateMetadata(props: PageProps<"/[locale]/private-label
   return seoMetadata(
     seo,
     {
-      title: "Private Label Perfume Manufacturing — Misk Al Ghazaal",
+      title: "Private Label Perfume Manufacturing — Misk Al Gazaal",
       description:
         "White-label attars, bakhoor and eau de parfum, crafted at origin for boutiques, hotels and retailers.",
     },
@@ -93,7 +93,7 @@ export default async function PrivateLabelPage(
             {tx(seo?.h1 ?? "", seo?.h1Ar, locale) || "Your scent, crafted at origin."}
           </h1>
           <p className="mt-6 mx-auto max-w-xl text-[15px] leading-relaxed text-white/80">
-            Misk Al Ghazaal is a working perfume manufactory — the same house
+            Misk Al Gazaal is a working perfume manufactory — the same house
             behind our maison line produces white-label attars, bakhoor and
             eau de parfum for boutiques, hotels and retailers who need it.
           </p>
@@ -183,7 +183,7 @@ export default async function PrivateLabelPage(
             <span key={src} className="relative block aspect-[3/4] overflow-hidden bg-sand">
               <Image
                 src={src}
-                alt="Misk Al Ghazaal production"
+                alt="Misk Al Gazaal production"
                 fill
                 sizes="(min-width:768px) 25vw, 50vw"
                 className="object-cover"

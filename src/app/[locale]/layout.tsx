@@ -1,32 +1,23 @@
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
-import { Inter, Noto_Sans_Arabic } from "next/font/google";
+import { brandSans,brandSerif,arabicSans,arabicSerif } from "@/features/design/fonts";
+
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import "swiper/css";
 import "leaflet/dist/leaflet.css";
 import "../globals.css";
+import { InitialLoader } from "@/features/design/components/motion/loader";
+import { INITIAL_LOADING_BOOT, INITIAL_LOADING_CSS } from "@/lib/initial-loading";
 
-const body = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
 
-// Arabic-script companion (Playfair/Inter carry no Arabic glyphs).
-const arabic = Noto_Sans_Arabic({
-  variable: "--font-arabic",
-  subsets: ["arabic"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl() || "http://localhost:3000"),
-  title: "Misk Al Ghazaal — Perfumes, Dukhoon & Bakhoor",
+  title: "Misk Al Gazaal — Perfumes, Dukhoon & Bakhoor",
   description:
-    "Authentic Misk Al Ghazaal perfumes, dukhoon and bakhoor — direct from manufacturer, delivered across the UAE.",
+    "Authentic Misk Al Gazaal perfumes, dukhoon and bakhoor — direct from manufacturer, delivered across the UAE.",
 };
 
 export function generateStaticParams() {
@@ -49,11 +40,18 @@ export default async function LocaleLayout(
 
   return (
     <html
+      suppressHydrationWarning
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${body.variable} ${arabic.variable} h-full`}
+      className={`${brandSans.variable} ${brandSerif.variable} ${arabicSans.variable} ${arabicSerif.variable} h-full storefront-design`}
     >
-      <body className="flex min-h-full flex-col bg-cream font-[family-name:var(--font-body)] text-ink">
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: INITIAL_LOADING_CSS }} />
+        <script dangerouslySetInnerHTML={{ __html: INITIAL_LOADING_BOOT }} />
+        <noscript><style>{"#initial-loading-screen{display:none}"}</style></noscript>
+      </head>
+      <body className="min-h-full storefront-design">
+        <InitialLoader ar={locale === "ar"} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           {props.children}
         </NextIntlClientProvider>

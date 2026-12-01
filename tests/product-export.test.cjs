@@ -19,9 +19,9 @@ function load(file, resolve) {
   );
   return loaded.exports;
 }
-const config = load("src/features/originales/config.ts", require);
+const config = load("src/lib/product-path.ts", require);
 const { productWorkbook } = load("src/lib/product-export.ts", (name) =>
-  name === "@/features/originales/config" ? config : require(name),
+  name === "@/lib/product-path" ? config : require(name),
 );
 const products = [
   {

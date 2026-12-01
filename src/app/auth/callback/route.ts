@@ -1,3 +1,4 @@
+import {safeAuthNext} from "@/lib/google-redirect";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/service";
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
   const rawNext = url.searchParams.get("next") ?? "/";
   // `next` comes from our own login links — accept internal paths only
   // (never protocol-relative or absolute URLs).
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  const next = safeAuthNext(rawNext,"/");
 
   if (code) {
     const supabase = await createClient();

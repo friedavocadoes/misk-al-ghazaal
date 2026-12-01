@@ -1,3 +1,4 @@
+import {redirect} from "@/i18n/navigation";
 import { LegalContent } from "@/components/blocks/LegalContent";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -37,8 +38,9 @@ export async function generateMetadata(
   return seoMetadata(
     seo,
     {
-      title: `${title} — Misk Al Ghazaal`,
+      title: `${title} — Misk Al Gazaal`,
       description: stripHtml(page.html).slice(0, 160) || title,
+      ...(slug === "contact" ? {alternates:{canonical:locale === "ar" ? "/ar/contact" : "/contact"}} : {}),
     },
     locale,
   );
@@ -50,6 +52,7 @@ export default async function StaticInfoPage(
   const { slug, locale: rawLocale } = await props.params;
   const locale = toLocale(rawLocale);
   setRequestLocale(locale);
+  if(slug==="about")redirect({href:"/our-house",locale});
   const t = await getTranslations({ locale, namespace: "Contact" });
   const searchParams = await props.searchParams;
   const page = PAGES[slug];

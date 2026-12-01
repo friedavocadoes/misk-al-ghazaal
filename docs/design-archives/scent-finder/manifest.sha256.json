@@ -1,0 +1,857 @@
+{
+  "capturedAt": "2026-12-01",
+  "sourceCommit": "ad1dc03562ab42fa19e6f56dc4d8a7d8fdaeaf2a",
+  "purpose": "Original pre-redesign Find Your Scent page; public source/assets only",
+  "files": [
+    {
+      "path": "external-imports.json",
+      "bytes": 535,
+      "sha256": "dfbbaad7f6524781f57eb7b6de5f4e3884004f831be163bde47ecad549e97c00"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 21692,
+      "sha256": "601c6e197605c1b305601317578f6d48091a8e9140eeec1baa7c14d477c8ebfe"
+    },
+    {
+      "path": "scent-finder.exact.css",
+      "bytes": 9007,
+      "sha256": "127499ee1c0ae69645dc41f37ad39601d07e6bcec9c7e356e2fe9f338e085ad4"
+    },
+    {
+      "path": "source/package-lock.json",
+      "bytes": 410093,
+      "sha256": "aa4e0b5d7fbfef53def3ee09e10f0313856e7a476e4c4ef0e29dd428dab99a34"
+    },
+    {
+      "path": "source/package.json",
+      "bytes": 2276,
+      "sha256": "01fc08c114b51099e978537a677f2036db27c229e5a7b4965cc31f10a72f62fc"
+    },
+    {
+      "path": "source/postcss.config.mjs",
+      "bytes": 101,
+      "sha256": "7b299d3d3b16699ddda397c0b2373b3af4f25f8fc9ccc9b3d9e64ef083bc1c21"
+    },
+    {
+      "path": "source/public/mag.webp",
+      "bytes": 145006,
+      "sha256": "a683244b3f95b6dda71943aa64f8da988e64a06f8d5bebbc5beb6bbe1f4e9145"
+    },
+    {
+      "path": "source/public/notes/essence.svg",
+      "bytes": 478,
+      "sha256": "f8695b6a1e220816c0bb2e4636b823b4b28c99c148238910d07f26ba665a7135"
+    },
+    {
+      "path": "source/public/products/abukhalid-1.jpg",
+      "bytes": 175700,
+      "sha256": "ffe1a57b7a919fa7e8fb97b95ce045c1b29843075b9d04b9f2cb3707e9fc2654"
+    },
+    {
+      "path": "source/public/products/abukhalid-2.jpg",
+      "bytes": 287088,
+      "sha256": "f9a19561e2c8b01f1beb9ceb8827bbdf0d7cae8aa67c203159ee0dc2b9ddd03e"
+    },
+    {
+      "path": "source/public/products/abukhalid-home-fragrance-150ml-1.jpg",
+      "bytes": 499178,
+      "sha256": "fb5508be4e712b7f954109f515381686548ca1e960d6d6885f0977b6aa703a73"
+    },
+    {
+      "path": "source/public/products/abukhalid-home-fragrance-150ml-2.jpg",
+      "bytes": 262964,
+      "sha256": "4a439b6cf71bde7e0cebbcd4cb35d162d09563ac37a990b40d8df1e30a243dbc"
+    },
+    {
+      "path": "source/public/products/abukhalid-home-fragrance-150ml-3.jpg",
+      "bytes": 542498,
+      "sha256": "2c805b7087131f69578672688ea5251fa4b417bdefa6b006645b6aa8b863877e"
+    },
+    {
+      "path": "source/public/products/abukhalid-home-fragrance-150ml-4.jpg",
+      "bytes": 396756,
+      "sha256": "c4098aaff26f28d6717e49a93647a38562a0585e61334b49bbb3045051540feb"
+    },
+    {
+      "path": "source/public/products/abukhalid-home-fragrance-150ml-5.jpg",
+      "bytes": 384246,
+      "sha256": "6ba2296cc1614779dbd4b02d1ed7231c83493fef7243d5afb7a75fddaf7c3954"
+    },
+    {
+      "path": "source/public/products/ajayal-1.jpg",
+      "bytes": 877218,
+      "sha256": "b757873bafeb5cc75275d4752abd2dedf29ac39efbfd9aa47bec72abdb594797"
+    },
+    {
+      "path": "source/public/products/al-aqeedha-from-misk-al-ghazal-best-bakhoor-1.jpg",
+      "bytes": 264700,
+      "sha256": "5b314570b519981a054395e72675f29e1adcce425433d7d100043b7c64e1fbbd"
+    },
+    {
+      "path": "source/public/products/al-aqeedha-from-misk-al-ghazal-best-bakhoor-2.jpg",
+      "bytes": 305206,
+      "sha256": "323c17fa71f49817bdeb9279ac09f72f0a02583f53a271b8ee67189ecda902ec"
+    },
+    {
+      "path": "source/public/products/al-aqeedha-from-misk-al-ghazal-best-bakhoor-3.jpg",
+      "bytes": 232629,
+      "sha256": "ffb9ad5566db0d209c6537fd83462a0b5c877685db7f7efe9c0fa861f62c1d16"
+    },
+    {
+      "path": "source/public/products/al-ghazaal-natural-perfume-1.jpg",
+      "bytes": 133256,
+      "sha256": "79edbb9191c0760d2f6e755c438e456cbc82f88e676f9d1a4445366b960fa7bf"
+    },
+    {
+      "path": "source/public/products/al-qasar-oud-abyad-from-misk-al-ghazal-bakhoor-tablets-1.jpg",
+      "bytes": 287964,
+      "sha256": "6641b9bc740905e7562ddcc28c670a1647841f78bb9a3b3d7010ade1fcd89c58"
+    },
+    {
+      "path": "source/public/products/al-qasar-oud-abyad-from-misk-al-ghazal-bakhoor-tablets-2.jpg",
+      "bytes": 241705,
+      "sha256": "c8cc50a9f1a28c7d906aa21260b11307c6ebdaf776ab0d755f6b0b3b07b46d13"
+    },
+    {
+      "path": "source/public/products/al-qasar-oud-abyad-from-misk-al-ghazal-bakhoor-tablets-3.jpg",
+      "bytes": 318015,
+      "sha256": "be0e33e1a1ba8c2e1ad1ac0d8b104f02c102291a1320d29e5de271285aa5915b"
+    },
+    {
+      "path": "source/public/products/amber-oud-100ml-unisex-1.jpg",
+      "bytes": 661811,
+      "sha256": "36b0b9e3e6d36adf4eab00854169947d5ea22ce42d32a2df439b82eb2ef43c7d"
+    },
+    {
+      "path": "source/public/products/amber-oud-100ml-unisex-2.jpg",
+      "bytes": 414188,
+      "sha256": "c85c72d8625eca72ebf04719f082fdc0305bfc1197ceeb0b445d97d92e0ddb10"
+    },
+    {
+      "path": "source/public/products/amber-wood-1.jpg",
+      "bytes": 522392,
+      "sha256": "acc07de2e91e318bda040c5abc3d093233b53374d022a06e77d61847ed4df81c"
+    },
+    {
+      "path": "source/public/products/anfasic-al-ward-1.jpg",
+      "bytes": 243376,
+      "sha256": "f1abeaaaae50718068d3c607ef50248f3a9c7c0ee50261421d050ce1c42ec007"
+    },
+    {
+      "path": "source/public/products/anfasic-al-ward-2.jpg",
+      "bytes": 171541,
+      "sha256": "d38fbb60f0b9de40d252db903c80400841878716a2906a8aca1c964753f7f38c"
+    },
+    {
+      "path": "source/public/products/be-musky-100ml-unisex-1.jpg",
+      "bytes": 1133289,
+      "sha256": "39fb71f585b560be5ec5bc3da45475778fdb640a55d61154511561e726301f13"
+    },
+    {
+      "path": "source/public/products/be-musky-100ml-unisex-2.jpg",
+      "bytes": 636540,
+      "sha256": "bfec967608f75629286b86031c61786bc1198d66e208692d55e73b3b047978d5"
+    },
+    {
+      "path": "source/public/products/classic-oud-1.jpg",
+      "bytes": 872329,
+      "sha256": "12d794b209bf5a24faadb1635d423fff67ecb4a812118a36821f74cb7c5b86e2"
+    },
+    {
+      "path": "source/public/products/classic-oud-2.jpg",
+      "bytes": 439353,
+      "sha256": "6e3aed9083f531a15642d1dd7e3e9be8bb849509a2d9f8a7a955138150eeb28d"
+    },
+    {
+      "path": "source/public/products/diwaan-natural-perfume-for-men-and-women-success-1.jpg",
+      "bytes": 182466,
+      "sha256": "0d547192b71a26fcc120db253f8aa448d923db9709e0ac42725ab5dfa467dfa5"
+    },
+    {
+      "path": "source/public/products/diwaan-natural-perfume-for-men-and-women-success-2.jpg",
+      "bytes": 120382,
+      "sha256": "8f71f06275f3051433fe7f5c9cc300715b95532eb6ebf50955ccec2092aaef75"
+    },
+    {
+      "path": "source/public/products/diwaan-natural-perfume-for-men-and-women-success-3.jpg",
+      "bytes": 120248,
+      "sha256": "5c894eff8e80e3c91fba33df89afea16f7d74e98dd50f89725f8a300c549c6b4"
+    },
+    {
+      "path": "source/public/products/dukhoon-eshq-1.jpg",
+      "bytes": 205575,
+      "sha256": "6b5fef62b7a92de087a55641ab17ff1d971321a8514e38a3e78579d5d276e077"
+    },
+    {
+      "path": "source/public/products/dukhoon-eshq-2.jpg",
+      "bytes": 181877,
+      "sha256": "e2e14004573ba16cc063fa42eba04474a4672196467a3e0224461512df359c6a"
+    },
+    {
+      "path": "source/public/products/dukhoon-misk-al-ghazaal-1.jpg",
+      "bytes": 231126,
+      "sha256": "1654be55586f9b1bd571e61cd71cc5c6f76d2c0065b50e6835892ee38ccdfcaf"
+    },
+    {
+      "path": "source/public/products/dukhoon-misk-al-ghazaal-2.jpg",
+      "bytes": 176995,
+      "sha256": "c624887994a127c2d7553bcd04caecce8c05a5f8b440ccf269a1531575905376"
+    },
+    {
+      "path": "source/public/products/dukhoonak-big-boss-1.jpg",
+      "bytes": 237407,
+      "sha256": "c4b6f33cc2e992c3d45aa5164c97bc0230fa154eea5eacdbcf50e6c86954c405"
+    },
+    {
+      "path": "source/public/products/dukhoonak-big-boss-2.jpg",
+      "bytes": 198131,
+      "sha256": "beef1467872622c2b660053d1f12db58888d3e26e704e8d18d5f1a1720f70829"
+    },
+    {
+      "path": "source/public/products/floral-garden-eau-de-parfum-100ml-for-women-1.jpg",
+      "bytes": 438340,
+      "sha256": "d8ea5e2e8627960202e3984d116929fb640baea69d92d8ae4bd06431df79c32c"
+    },
+    {
+      "path": "source/public/products/floral-garden-eau-de-parfum-100ml-for-women-2.jpg",
+      "bytes": 249055,
+      "sha256": "546f9e8789b883d3d3ecd55285015359e52a38492493cb79d75098c0d1b1a5b4"
+    },
+    {
+      "path": "source/public/products/gazaal-chancellor-edp-100ml-1.jpg",
+      "bytes": 914046,
+      "sha256": "83cfe8fe6e31beee4782441cf419940baae84455a607e8c6722560200dec9643"
+    },
+    {
+      "path": "source/public/products/gazaal-chancellor-edp-100ml-2.jpg",
+      "bytes": 527739,
+      "sha256": "6deb849a2eba1911dd10541bdae7889e4d3e957e7037aa001d72c0122e89d7ee"
+    },
+    {
+      "path": "source/public/products/gazaal-my-wish-edp-100ml-1.jpg",
+      "bytes": 369890,
+      "sha256": "dcdb81999cb0d478c0f178dc91b870e4a7db45f1eda841e392dc7c2161058fdb"
+    },
+    {
+      "path": "source/public/products/gazaal-my-wish-edp-100ml-2.jpg",
+      "bytes": 254420,
+      "sha256": "32f5e320eb69ec058777c7454bf2983b6da8a26a01418e2204121707446944ee"
+    },
+    {
+      "path": "source/public/products/gazaal-my-wish-edp-100ml-3.jpg",
+      "bytes": 311089,
+      "sha256": "06be3b3015ab60261449655f94c924a4000f37b5fcaf2da3e068f91bd8c084f8"
+    },
+    {
+      "path": "source/public/products/gazaal-my-wish-edp-100ml-4.jpg",
+      "bytes": 311110,
+      "sha256": "3ef768e7e9d9a70732fc95a1a697d69fb108f16f80f1788049b335f5edfb8b80"
+    },
+    {
+      "path": "source/public/products/gazaal-my-wish-edp-100ml-5.jpg",
+      "bytes": 448221,
+      "sha256": "3465bdd859048114308fba07727ccbd14d6e2c62c2244197bf69ebd3b802ec4c"
+    },
+    {
+      "path": "source/public/products/golden-musk-100ml-unisex-1.jpg",
+      "bytes": 607672,
+      "sha256": "32d851ad761d1d7bf6918beb6b51d66f6841a9911227bcd7df476fef4d734eee"
+    },
+    {
+      "path": "source/public/products/golden-musk-100ml-unisex-2.jpg",
+      "bytes": 257318,
+      "sha256": "b56bd4f7eb1394f35f2bacc1dc9df68a1e5666b533cf85e2d21c0e415172eafb"
+    },
+    {
+      "path": "source/public/products/grand-hall-1.jpg",
+      "bytes": 490169,
+      "sha256": "afc58fe9391e1ca2a221096e022cc2824f45f3a3291e86be60bcf631706c9aff"
+    },
+    {
+      "path": "source/public/products/hob-al-banaat-1.jpg",
+      "bytes": 133538,
+      "sha256": "9d29a326d7141c62ce62c35de6e034685fd5a2106c2f78c5737d075ce9951a21"
+    },
+    {
+      "path": "source/public/products/jawahara-from-misk-al-ghazal-bakhoor-tablets-arabic-insence-1.jpg",
+      "bytes": 235400,
+      "sha256": "e5892860c4ec48e4d7c484d9d07c3d9e6fca397c8d67fb348d9d068ef1df0090"
+    },
+    {
+      "path": "source/public/products/jawahara-from-misk-al-ghazal-bakhoor-tablets-arabic-insence-2.jpg",
+      "bytes": 237711,
+      "sha256": "37711f74b8af10a6ed33bec4dc9ea658c2790065ee6f38bea58a5da85328c1b7"
+    },
+    {
+      "path": "source/public/products/jawahara-from-misk-al-ghazal-bakhoor-tablets-arabic-insence-3.jpg",
+      "bytes": 208026,
+      "sha256": "23faac44ffea4dd0f87a4e0e01798f304027f50c70fd2cd1dcc70a9cced03dd1"
+    },
+    {
+      "path": "source/public/products/louvre-1.jpg",
+      "bytes": 131775,
+      "sha256": "10507cfddfeed034b7d4b0bf4f96d29d62d19e7a684957d72d5d1eab9edaebea"
+    },
+    {
+      "path": "source/public/products/m05-1.jpg",
+      "bytes": 131178,
+      "sha256": "a54759a3adbb5af6e8e1adb3aa1b7d87ff390a39ce392bbbbb127e5de3034da1"
+    },
+    {
+      "path": "source/public/products/misk-al-barari-1.jpg",
+      "bytes": 891107,
+      "sha256": "74e57f29df60924baaa191ae137aea9951956b6c46c6bc0b84106209b0f163a5"
+    },
+    {
+      "path": "source/public/products/misk-al-ghazaal-abukhalid-50ml-1.jpg",
+      "bytes": 904048,
+      "sha256": "19dc521b399b687723c86dd8d48da155abdfec0d1ef3c30136de3aa460414f4d"
+    },
+    {
+      "path": "source/public/products/misk-al-hob-1.jpg",
+      "bytes": 910354,
+      "sha256": "50f8a693574b9d0bd42e15a69d522b134141892821c4b19ce24962f40584c752"
+    },
+    {
+      "path": "source/public/products/misk-al-khaleej-1.jpg",
+      "bytes": 134754,
+      "sha256": "72091df876c2d51f3f9d71d1b5fcdd119e4b3b36737f7a3ba7de7730efded7c3"
+    },
+    {
+      "path": "source/public/products/muattar-abu-khalifa-1.jpg",
+      "bytes": 207277,
+      "sha256": "b3d1d0a450536583ced618e60f0111c826c99a2255486ca87d916bab7060bea7"
+    },
+    {
+      "path": "source/public/products/muattar-abu-khalifa-2.jpg",
+      "bytes": 184651,
+      "sha256": "801f0e1ff4534034943a34b7a19d618dddfd3b6deb7a239c62c71710ac2fa5f8"
+    },
+    {
+      "path": "source/public/products/mubakhar-fayha-1.jpg",
+      "bytes": 186578,
+      "sha256": "556bcd5da9eae365d95f8d5c48a70a2ea9251c3295ae561d8fc9f28f46770d46"
+    },
+    {
+      "path": "source/public/products/mubakhar-fayha-2.jpg",
+      "bytes": 160286,
+      "sha256": "6565b6d2d22a78a5ca83c97597fe6d05359a5293bcd7e1dcbe92fe4758656912"
+    },
+    {
+      "path": "source/public/products/mubakhar-misk-al-khaleej-1.jpg",
+      "bytes": 225174,
+      "sha256": "af3de69ddd672ebac3819cf8b62b28d21877bb82e7158d8fc6c12b31f09aa05e"
+    },
+    {
+      "path": "source/public/products/mubakhar-misk-al-khaleej-2.jpg",
+      "bytes": 191020,
+      "sha256": "6359301876a7f9cdd6d66328a13ee362c8a4780c20c5dae078ff230f99e3776b"
+    },
+    {
+      "path": "source/public/products/naajih-eau-de-parfum-100ml-unisex-1.jpg",
+      "bytes": 556382,
+      "sha256": "1d8ea22a4c42b00a8ee7304478899e09b22e92125044d06690501406bdff2962"
+    },
+    {
+      "path": "source/public/products/naajih-eau-de-parfum-100ml-unisex-2.jpg",
+      "bytes": 319599,
+      "sha256": "1ac8beca2b542d9bc3653a7233887a062ea872f5d60db69d3ab4a43b97c702f2"
+    },
+    {
+      "path": "source/public/products/no-7-zabeel-eau-de-parfum-100ml-1.jpg",
+      "bytes": 383910,
+      "sha256": "f6315fd4bf43fdf9afb343d85531a71130d9a4eeb16e33b222f0410cc8cf5481"
+    },
+    {
+      "path": "source/public/products/no-7-zabeel-eau-de-parfum-100ml-2.jpg",
+      "bytes": 223298,
+      "sha256": "a12a3936842a3bc689edaa52bd8e67668b051ff600b2d4ce25103347186ebf87"
+    },
+    {
+      "path": "source/public/products/no-7-zabeel-eau-de-parfum-100ml-3.jpg",
+      "bytes": 408476,
+      "sha256": "4f4837294bf579b2f3cdd115889b7a2ded93b1ed44479d87c08d990bf02f23ae"
+    },
+    {
+      "path": "source/public/products/no-7-zabeel-eau-de-parfum-100ml-4.jpg",
+      "bytes": 501186,
+      "sha256": "492b8566c17fcf15b4dd72332ffd88a594e270cdc5bc5d89621d0c95d1f16412"
+    },
+    {
+      "path": "source/public/products/noorjes-imagine-1.jpg",
+      "bytes": 34872,
+      "sha256": "c48e1e066befcf445a471bc503e69035ff03a3739a7b4eb580bb8e8738c19e3e"
+    },
+    {
+      "path": "source/public/products/noorjes-imagine-2.jpg",
+      "bytes": 456896,
+      "sha256": "78fd93a590788bf872fafa1efaa425ee5cd5a0f0f8cd2fbba9b0b430bd422d6f"
+    },
+    {
+      "path": "source/public/products/noorjes-imagine-3.jpg",
+      "bytes": 38530,
+      "sha256": "f63cfb12da3db55b0740ee117a368e8280d246234a79618c5876a0b01944f68f"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-le-don-ea-de-parfum-100ml-1.jpg",
+      "bytes": 738365,
+      "sha256": "6820fa5275da6f0c63f139fd2317102879913b822d1627159a4a27f1af3e799c"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-le-don-ea-de-parfum-100ml-3.jpg",
+      "bytes": 615038,
+      "sha256": "c1680e8bde3a1e6a53d683e2d091acfa5e64eb96875f90c729bd576837b3bcef"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-le-don-ea-de-parfum-100ml-4.jpg",
+      "bytes": 560928,
+      "sha256": "8da52ae682d226e497c1c519f30faaf1e431751e48dff287c5b87f7989479d50"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-star-times-edp-100ml-1.jpg",
+      "bytes": 777249,
+      "sha256": "b7faca7558a00eb51f37e3fc5cbccd32a637a86bffbf02c1dc6bfe98ca050299"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-star-times-edp-100ml-2.jpg",
+      "bytes": 462117,
+      "sha256": "8b8cc618ed6a5d9148158a9871bad12cd5a4a8c409c1888997b276a4a5ca09b1"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-star-times-edp-100ml-3.jpg",
+      "bytes": 503379,
+      "sha256": "99f156ef1eb00c1a02e9b02c15d97c353e54fd718b3ffca274f5a1e05d4f1991"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-star-times-edp-100ml-4.jpg",
+      "bytes": 474602,
+      "sha256": "0e062e5768654fdd8d422e94bb3cade510b3a015ed25659598a90b527be01d75"
+    },
+    {
+      "path": "source/public/products/noorjes-luxury-star-times-edp-100ml-5.jpg",
+      "bytes": 683397,
+      "sha256": "5bb9296a9a1a63a131016ac7851288fe02b7afc3762409d5b3ad0b9f306b327f"
+    },
+    {
+      "path": "source/public/products/noorjes-maya-eau-de-parfum-100ml-1.jpg",
+      "bytes": 679333,
+      "sha256": "ea6fd08a7923be3f86f0e49b84a2f4ed838ad8d4f81732ebcfb217245b5ccf77"
+    },
+    {
+      "path": "source/public/products/noorjes-maya-eau-de-parfum-100ml-2.jpg",
+      "bytes": 271433,
+      "sha256": "f762077afe1f6e822b4bbdab35c60597b15eb4f4cd02a991164ea6e638860724"
+    },
+    {
+      "path": "source/public/products/noorjes-maya-eau-de-parfum-100ml-3.jpg",
+      "bytes": 606283,
+      "sha256": "52c27861d3a2b4106353d83eae34d47dc75c8b104d61b706a767ffa10cf0d74f"
+    },
+    {
+      "path": "source/public/products/noorjes-maya-eau-de-parfum-100ml-4.jpg",
+      "bytes": 563839,
+      "sha256": "f23cc1487c405a9d9e2434e5382205984cf7050803d92b3101cf483b3192a18c"
+    },
+    {
+      "path": "source/public/products/noorjes-star-times-all-over-spray-100ml-1.jpg",
+      "bytes": 516687,
+      "sha256": "4e907f9a0cb19b19e10ee39b809e78286c0c610ad1ede89c945b0d168fa82fc6"
+    },
+    {
+      "path": "source/public/products/noorjes-star-times-all-over-spray-100ml-2.jpg",
+      "bytes": 252607,
+      "sha256": "8afe71b39a2e30f1847d1121866e65fba502eab4ef0bde8871ef921dedbdb147"
+    },
+    {
+      "path": "source/public/products/noorjes-star-times-all-over-spray-100ml-3.jpg",
+      "bytes": 447468,
+      "sha256": "27321f9408a7dfff45daeb84188794ce50c09340d1bc898a80d055de4cb03e2a"
+    },
+    {
+      "path": "source/public/products/noorjes-star-times-all-over-spray-100ml-4.jpg",
+      "bytes": 458171,
+      "sha256": "3a75d85b5be70523aeeda834357db42fe839abebf64d62510a099c4d47347b34"
+    },
+    {
+      "path": "source/public/products/opulence-1.jpg",
+      "bytes": 911341,
+      "sha256": "36efbb7bdf4645112b6ec6066859683b6c1ca01f27e78a8d0e6f6a7587998a44"
+    },
+    {
+      "path": "source/public/products/petals-1.jpg",
+      "bytes": 907827,
+      "sha256": "3c5b1a6f5603045633bae7d8042b0cd06b05b886d31a8de1a7239578c4ec0a82"
+    },
+    {
+      "path": "source/public/products/pink-bouquet-1.jpg",
+      "bytes": 904730,
+      "sha256": "d788b1aa18d6307cb1b58ea0525b60fda1bc9d24665a09f229fdd6d6d4759d0d"
+    },
+    {
+      "path": "source/public/products/qasar-al-bustan-from-misk-al-ghazaal-bakhoor-tablets-incense-1.jpg",
+      "bytes": 261025,
+      "sha256": "658ba566ed63e819177ba7cbb0f4e7d02fcfd9ac0d55b6858eaf4ad9357348db"
+    },
+    {
+      "path": "source/public/products/qasar-al-bustan-from-misk-al-ghazaal-bakhoor-tablets-incense-2.jpg",
+      "bytes": 234250,
+      "sha256": "fcc68beba1961562772745941fb78b826a19f2190d11df32bb78866b5ab2494c"
+    },
+    {
+      "path": "source/public/products/qasar-al-bustan-from-misk-al-ghazaal-bakhoor-tablets-incense-3.jpg",
+      "bytes": 263693,
+      "sha256": "f6dc45dfec40e1bb4f83e4928b80e0b31837277412a071db3acf15a0f4d3d870"
+    },
+    {
+      "path": "source/public/products/qasar-al-shiukh-from-misk-al-ghazal-bakhoor-tablets-1.jpg",
+      "bytes": 344014,
+      "sha256": "c72e70bf6722aec3e0cc247c31fc52df842dd00e164bf9933e82aa0749e8d0cc"
+    },
+    {
+      "path": "source/public/products/qasar-al-shiukh-from-misk-al-ghazal-bakhoor-tablets-2.jpg",
+      "bytes": 265078,
+      "sha256": "e812097ef2e81da4d472391367ccae02267b112348a63e7dbf25952d24748b05"
+    },
+    {
+      "path": "source/public/products/qasar-al-shiukh-from-misk-al-ghazal-bakhoor-tablets-3.jpg",
+      "bytes": 301214,
+      "sha256": "4b034803f743cd6b43b767af25d4eeec53f4617656d8aa5f56526183eb8d0eef"
+    },
+    {
+      "path": "source/public/products/sugar-wood-1.jpg",
+      "bytes": 731758,
+      "sha256": "388c4b071b72a9d7e9fb5a902c5c59009fa1029db3b4be0a73a674a7d230bce1"
+    },
+    {
+      "path": "source/public/products/sugar-wood-2.jpg",
+      "bytes": 360814,
+      "sha256": "cca526d808adc80f0bfadb20359bf0d1a0d116889e0ed48a1d06ba93a564b7f1"
+    },
+    {
+      "path": "source/public/products/sugar-wood-3.jpg",
+      "bytes": 594429,
+      "sha256": "8499769f61efad121e8b05acc9210dfef61d682a2ca10d6269a183b325b48f8c"
+    },
+    {
+      "path": "source/public/products/sugar-wood-4.jpg",
+      "bytes": 639244,
+      "sha256": "046e5e190a243347fc8b677dfa78a9a58b0b2447b2f87ff62fc3118b09f2f0d7"
+    },
+    {
+      "path": "source/public/products/sugar-wood-5.jpg",
+      "bytes": 616004,
+      "sha256": "903cfaa56d00bf8282fd0ccc629bd9a49f2a142835a281ea2c9f8d105d9f1e0a"
+    },
+    {
+      "path": "source/public/products/sulthan-variamkunnan-1921-1.jpg",
+      "bytes": 637244,
+      "sha256": "c2133911085fabd9e02bff8bfef50f433dfd328c8e43d46b8d96a5518e1c9644"
+    },
+    {
+      "path": "source/public/products/sulthan-variamkunnan-1921-2.jpg",
+      "bytes": 352571,
+      "sha256": "d8ab56103e7ff9181d12350636e0d731eebd8b486c0a947435683ae1573d4607"
+    },
+    {
+      "path": "source/public/products/the-legend-eau-de-parfum-100ml-unisex-1.jpg",
+      "bytes": 751488,
+      "sha256": "324f1c272f9d0f129ea0f2876719a4e0912e1bfbc80b96a4b139cb3d4243e308"
+    },
+    {
+      "path": "source/public/products/the-legend-eau-de-parfum-100ml-unisex-2.jpg",
+      "bytes": 339064,
+      "sha256": "b6745e4c8f139971a286050bd0003b5ba855ddeca8a9b675b5de0715f198f42f"
+    },
+    {
+      "path": "source/public/products/white-mood-eau-de-parfum-100ml-unisex-1.jpg",
+      "bytes": 701430,
+      "sha256": "e488ad41641f81216f2daaf3affea20c40b7d34055cc8c8ef615884d138733f9"
+    },
+    {
+      "path": "source/public/products/white-mood-eau-de-parfum-100ml-unisex-2.jpg",
+      "bytes": 446392,
+      "sha256": "15c45ef9b5a03adcddb3f0eaca25a140dd9008b543d93d64ef257ffc4bd32223"
+    },
+    {
+      "path": "source/src/app/[locale]/(storefront)/find-your-scent/loading.tsx",
+      "bytes": 274,
+      "sha256": "5459dbbb792f6061bf016cd2d0ad5e45df6ad4a70e14709c8fd695d10999dd7c"
+    },
+    {
+      "path": "source/src/app/[locale]/(storefront)/find-your-scent/page.tsx",
+      "bytes": 1189,
+      "sha256": "5d49bb91631dae9bbd23eba91f2c792c94dcb81359756b829d5b391f72877097"
+    },
+    {
+      "path": "source/src/app/[locale]/(storefront)/layout.tsx",
+      "bytes": 2466,
+      "sha256": "1d8b0f4398a987b4fba616c939f060865997832f50c1144d1c8574ef86c6a4d6"
+    },
+    {
+      "path": "source/src/app/[locale]/layout.tsx",
+      "bytes": 1985,
+      "sha256": "984a97015925d400a27d7ff609b5e01f4a14faf0cee2ca1d1b0e6246ad05975c"
+    },
+    {
+      "path": "source/src/app/globals.css",
+      "bytes": 87138,
+      "sha256": "69f6641405eb60bc2f3a4f0d0dab4b564f7690bb726d772f9793c7bf36d78123"
+    },
+    {
+      "path": "source/src/app/layout.tsx",
+      "bytes": 552,
+      "sha256": "d04a33394c5b8a51bbfe45d7c72462a92221a17ef96c6480a00f936f89771d1e"
+    },
+    {
+      "path": "source/src/components/analytics/AnalyticsProvider.tsx",
+      "bytes": 2818,
+      "sha256": "26a615ee19ad26e8babd13e24d2b7688a37f263e3f05947e72390e85adee935f"
+    },
+    {
+      "path": "source/src/components/blocks/SiteHeader.tsx",
+      "bytes": 49137,
+      "sha256": "36bc7c1518a328e4aa792717e1ed5d4b450ead507b945eb17a293be0d63cdb59"
+    },
+    {
+      "path": "source/src/components/product/ProductCard.tsx",
+      "bytes": 13400,
+      "sha256": "2ad243d93805ba79f5fae70b57975c00fa533b5cb77258ac19b295623ba2cb8f"
+    },
+    {
+      "path": "source/src/components/product/WishHeart.tsx",
+      "bytes": 2673,
+      "sha256": "b460f6011420e8afcba26c26663c856abaeb42d1c25448d09ba8ad2f73eb9d28"
+    },
+    {
+      "path": "source/src/components/sections/BackgroundCubesGrid.tsx",
+      "bytes": 16205,
+      "sha256": "dc95690745708610ee03b10a19ff377185be1360099b76a6f24ce2d20ca6d603"
+    },
+    {
+      "path": "source/src/components/sections/ScentJourney.tsx",
+      "bytes": 15931,
+      "sha256": "fcc47a5c10c05165559ac0ad29b3f7cf8e35b2c1ff2586127332ceea2c3d3acd"
+    },
+    {
+      "path": "source/src/components/ui/note-glyphs.tsx",
+      "bytes": 994,
+      "sha256": "8982673a16b04614fad4e02a12cd38022d22887ac90a86c6b233d8b52931a650"
+    },
+    {
+      "path": "source/src/features/originales/config.ts",
+      "bytes": 3017,
+      "sha256": "6e5cbc39984b88573430cf14914e7ec91e9a6fa178c21c8774ebfa20b49fdecc"
+    },
+    {
+      "path": "source/src/i18n/navigation.ts",
+      "bytes": 527,
+      "sha256": "e24fc8476fc95af718a371a30722e04fa10d265348bc2e8f3202c42af92e0918"
+    },
+    {
+      "path": "source/src/i18n/routing.ts",
+      "bytes": 597,
+      "sha256": "17e40b33dcef245102cd9e84e68b6b54ff40ccabe10c75e56989f2635beaeb18"
+    },
+    {
+      "path": "source/src/lib/analytics/client.ts",
+      "bytes": 3699,
+      "sha256": "388c43c16d0bc811d48fb06ef133cd950d27c3135a20728ce5b797078489c7d0"
+    },
+    {
+      "path": "source/src/lib/analytics/consent-client.ts",
+      "bytes": 1738,
+      "sha256": "7a4d95de89b81201a69730b3d8557c9f16c65cc5c7c1bb2ea78cdc27eef4bacf"
+    },
+    {
+      "path": "source/src/lib/analytics/consent.ts",
+      "bytes": 309,
+      "sha256": "47f0e369413d0d1cbec16986f6e67e8f7cf5d5384a83054980e798c51c161b8c"
+    },
+    {
+      "path": "source/src/lib/analytics/environment.ts",
+      "bytes": 307,
+      "sha256": "d40a22ce0a45440456af51b1f57a353db284d436cbebff2d1f039721184df7ec"
+    },
+    {
+      "path": "source/src/lib/analytics/shared.ts",
+      "bytes": 3653,
+      "sha256": "17ba86af224f9ab321ed3b9fb1b5f1bc9f2d7e256b25c5b2da88bc4e726d0e64"
+    },
+    {
+      "path": "source/src/lib/analytics/survey-memory.ts",
+      "bytes": 1124,
+      "sha256": "f5505de1e5c4e8d3252a063a563f7c1d4640dda7e51c21e2f2589f2bbc28eae7"
+    },
+    {
+      "path": "source/src/lib/analytics/survey-policy.ts",
+      "bytes": 1876,
+      "sha256": "80b463b2ffdc88c5fdbd5fbb2e46a17c1907e3a9bf658d83707aae69ba235b98"
+    },
+    {
+      "path": "source/src/lib/banner-config.ts",
+      "bytes": 1423,
+      "sha256": "7fb2255df1423a92f8f75f0f9977c8403848c3e51fb23cc0aece038ffb604ed9"
+    },
+    {
+      "path": "source/src/lib/cart.tsx",
+      "bytes": 8871,
+      "sha256": "38f74d3553f8966f1b69a417a2c065576bc2b3b255528407190863df2f8b88ff"
+    },
+    {
+      "path": "source/src/lib/fly-to-bag.ts",
+      "bytes": 2922,
+      "sha256": "a59d0b9a24bb8c0ca755dbd478b05376ef96d64c38cee55b8e2f6efe088f0f66"
+    },
+    {
+      "path": "source/src/lib/haptics.ts",
+      "bytes": 1547,
+      "sha256": "44170377515f79a14a404485c8032b9a3a4d256e316e556a8f0b02341e81ca5d"
+    },
+    {
+      "path": "source/src/lib/header-style.ts",
+      "bytes": 308,
+      "sha256": "f2dc5893e1753d34a696c2d4e11a386289f5bc46c056264447ce4e72fdc7cced"
+    },
+    {
+      "path": "source/src/lib/i18n.ts",
+      "bytes": 1614,
+      "sha256": "6cb7c39ba2b5ce7e748ccd4d6ba999d18e7a5dfcd89e11806211aa2f54adce15"
+    },
+    {
+      "path": "source/src/lib/navigation-menu.ts",
+      "bytes": 1605,
+      "sha256": "39b9932101172348d14432c4472b8d68a0a69ba3bc1a9a696b48e230c3bdb6b2"
+    },
+    {
+      "path": "source/src/lib/note-artwork.ts",
+      "bytes": 57,
+      "sha256": "bd2bea884a65e6720c7573ae70e872feb3287874ea92074559d2497ad5c41859"
+    },
+    {
+      "path": "source/src/lib/product-options.ts",
+      "bytes": 1201,
+      "sha256": "689464d228ee75af817913b841889097b999ce64f3686ec464dfd69a0099b556"
+    },
+    {
+      "path": "source/src/lib/product-reviews.ts",
+      "bytes": 2531,
+      "sha256": "59a9eba257c1d770bad6a477d437face19b1e06bad883ad50f17b234cad5aa7e"
+    },
+    {
+      "path": "source/src/lib/scent-matching.ts",
+      "bytes": 2354,
+      "sha256": "8372ca5281c6732d1d822d45e455e94f43deb771fe0549b0be26105e67d2b31c"
+    },
+    {
+      "path": "source/src/lib/search-index.ts",
+      "bytes": 3422,
+      "sha256": "811ade7241f0a965f54ce75db88d1e245f4227fe0174a475bcb815c52b5b4f1f"
+    },
+    {
+      "path": "source/src/lib/seo.ts",
+      "bytes": 8898,
+      "sha256": "f080f6c225875ea5cb5caaeabe0e136d61eb54cc3c1d68f80c89d28bda21da39"
+    },
+    {
+      "path": "source/src/lib/site-url.ts",
+      "bytes": 1250,
+      "sha256": "2b72a8561e0a445a029f3016664af898fa4894f8ddee81f3f247d3dbb3cfb952"
+    },
+    {
+      "path": "source/src/lib/store.ts",
+      "bytes": 30440,
+      "sha256": "ba64c5ffc146da5ce3bf9681678f7412eb50adb4d8fa62ddea62a4b8f8a141f0"
+    },
+    {
+      "path": "source/src/lib/supabase/client.ts",
+      "bytes": 562,
+      "sha256": "7c6a23c5751f8fc1c52abd306bd005e20d25857193d936d827a561c7f55f577e"
+    },
+    {
+      "path": "source/src/lib/supabase/keys.ts",
+      "bytes": 1449,
+      "sha256": "516bfff7155a5c49d58fac3ee9becf63ccf4dda8e83d3cd958780e005bface96"
+    },
+    {
+      "path": "source/src/lib/supabase/public.ts",
+      "bytes": 802,
+      "sha256": "fff94f98544e66f9895cab27705070159de2a0cad51d6e45f24f9fdc608c98f2"
+    },
+    {
+      "path": "source/src/lib/supabase/service.ts",
+      "bytes": 788,
+      "sha256": "fcec033e4226221706d8adef9198c44a94e4c1da6ab388c4542acc0432cef2e3"
+    },
+    {
+      "path": "source/src/lib/types.ts",
+      "bytes": 6779,
+      "sha256": "6db10da688fc4c9ab4f527c66272de652a6a71cd640d69f09842af2fa0d8bf36"
+    },
+    {
+      "path": "source/src/lib/utils.ts",
+      "bytes": 269,
+      "sha256": "faf5d0ab34e0fbde0f956f15a2cf6eef63bcc6d191bcd43616317678259db8b2"
+    },
+    {
+      "path": "source/src/lib/wishlist.tsx",
+      "bytes": 2981,
+      "sha256": "256072cc8d3572fc75c393351699e2fb606c02db12766fc373005cd023e60ee0"
+    },
+    {
+      "path": "source/src/messages/ar.json",
+      "bytes": 25354,
+      "sha256": "8c1fc08bd19267895bf21fb140bd75ba065814bdca247373ab73facb5c61709d"
+    },
+    {
+      "path": "source/src/messages/en.json",
+      "bytes": 20022,
+      "sha256": "b01a358e2deb06e1ef0649755adcac69b9cddf45564f09829ae124ce0fbd5a2d"
+    },
+    {
+      "path": "source/supabase/migration_add_glyphs.sql",
+      "bytes": 79,
+      "sha256": "16c85450b7fecbed784e5eea9a3fc1b2120618b4a683f99774ca8f9223de5c39"
+    },
+    {
+      "path": "source/supabase/migration_notes_active.sql",
+      "bytes": 277,
+      "sha256": "6cfc6d70a3e5ac25536efcf536f8dce67a1076b794dffd48a0f7599ee451a15b"
+    },
+    {
+      "path": "source/supabase/migration_optional_stock.sql",
+      "bytes": 1287,
+      "sha256": "43844d944f0e3a0244df2c95c58c6faabb0baa5151ab57ee06e2a09f65d6b8bc"
+    },
+    {
+      "path": "source/supabase/migration_product_experience.sql",
+      "bytes": 13948,
+      "sha256": "d1684011a630d3225e46c95975c7a1e24c2336d98f9638500ff881b6c32d1e39"
+    },
+    {
+      "path": "source/supabase/migration_product_options.sql",
+      "bytes": 2452,
+      "sha256": "5cadd9633188966f605df44388984b900ced29ec25fd4015cdebdf506d4d7173"
+    },
+    {
+      "path": "source/supabase/schema.sql",
+      "bytes": 13820,
+      "sha256": "f2f5ea34c0b8a9656abed4f3ecfb8601fb2650a122aeb811c223269ebd3adb1d"
+    },
+    {
+      "path": "source/tests/scent-matching.test.cjs",
+      "bytes": 2606,
+      "sha256": "f00db17272475a11c3e4e77f5b6996baa004474e472cb788cbbf573650b5254c"
+    },
+    {
+      "path": "source/tsconfig.json",
+      "bytes": 704,
+      "sha256": "dbacf04aa5f38c1ce4b0f030fbb84e5adff19306fb785b2e4aafef9c58705658"
+    },
+    {
+      "path": "verify-archive.mjs",
+      "bytes": 978,
+      "sha256": "e76e1731ef335bfb47288e8ecc066751b509db2d9039b9abe0a5f162959cf8ae"
+    }
+  ]
+}

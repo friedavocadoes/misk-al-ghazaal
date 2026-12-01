@@ -22,7 +22,7 @@ export function PromoEditor({
 
   const doc = useMemo(
     () =>
-      `<!doctype html><html><body style="margin:0;background:#faf7f1;font-family:Georgia,serif;color:#1c1917"><div style="max-width:560px;margin:0 auto;padding:32px 24px"><p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8a6d2f;margin:0">Misk Al Ghazaal</p><h1 style="font-size:28px;font-weight:400;margin:12px 0 4px">${escapeHtml(subject) || "Your subject"}</h1><p style="font-size:13px;color:#78716c;margin:0 0 20px">${escapeHtml(preheader)}</p><div style="border-top:1px solid #e9e1d2;padding-top:20px;font-size:15px;line-height:1.7">${html}</div><p style="margin-top:28px;font-size:12px;color:#78716c">Misk Al Ghazaal Perfumes · Mamzar Centre, Dubai · <a href="#" style="color:#8a6d2f">Unsubscribe</a></p></div></body></html>`,
+      `<!doctype html><html><body style="margin:0;background:#faf7f1;font-family:Georgia,serif;color:#1c1917"><div style="max-width:560px;margin:0 auto;padding:32px 24px"><p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8a6d2f;margin:0">Misk Al Gazaal</p><h1 style="font-size:28px;font-weight:400;margin:12px 0 4px">${escapeHtml(subject) || "Your subject"}</h1><p style="font-size:13px;color:#78716c;margin:0 0 20px">${escapeHtml(preheader)}</p><div style="border-top:1px solid #e9e1d2;padding-top:20px;font-size:15px;line-height:1.7">${html}</div><p style="margin-top:28px;font-size:12px;color:#78716c">Misk Al Gazaal Perfumes · Mamzar Centre, Dubai · <a href="#" style="color:#8a6d2f">Unsubscribe</a></p></div></body></html>`,
     [subject, preheader, html],
   );
 

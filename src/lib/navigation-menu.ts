@@ -3,7 +3,7 @@ import { getLineups, getRituals, getNotes, getNoteUsage } from "@/lib/store";
 import { getShopMenu, type ShopMenuColumn } from "@/lib/site";
 import { tx } from "@/lib/i18n";
 import type { Locale } from "@/i18n/routing";
-import { ORIGINALES_ENABLED, ORIGINALES_SLUG } from "@/features/originales/config";
+import { ORIGINALES_ENABLED, ORIGINALES_SLUG } from "@/lib/product-path";
 
 export const getNavigationMenu = cache(async (locale: Locale): Promise<ShopMenuColumn[]> => {
   const [lineups, rituals, notes, counts] = await Promise.all([getLineups(), getRituals(), getNotes(), getNoteUsage()]);

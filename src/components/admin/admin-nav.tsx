@@ -26,7 +26,7 @@ interface NavGroup {
 }
 
 const GROUPS: NavGroup[] = [
-  { label:"Setup", items:[{href:"/admin/settings/notifications",label:"Notifications & master email controls"}] },
+  { label:"Setup", items:[{href:"/admin/settings/storefront",label:"Storefront pricing, features & content"},{href:"/admin/settings/notifications",label:"Notifications & master email controls"}] },
   {
     label: "Analytics",
     items: [

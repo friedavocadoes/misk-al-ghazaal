@@ -64,8 +64,13 @@ export function OriginalesChrome({
   useAtelierMotion(root, path, atelierScroll);
   useLayoutEffect(() => {
     document.body.dataset.originales = "true";
+    const keys = ["--font-originales-body", "--font-arabic"];
+    const previous = keys.map(key => document.body.style.getPropertyValue(key));
+    const typography = root.current && getComputedStyle(root.current);
+    keys.forEach(key => {const value=typography?.getPropertyValue(key);if(value)document.body.style.setProperty(key,value);});
     return () => {
       delete document.body.dataset.originales;
+      keys.forEach((key,index)=>{if(previous[index])document.body.style.setProperty(key,previous[index]);else document.body.style.removeProperty(key);});
     };
   }, []);
   const selectedEdition = products.find(
@@ -118,7 +123,7 @@ export function OriginalesChrome({
       <span>
         {ar ? "العودة إلى" : "Return to"}
         <br />
-        <strong>Misk Al Ghazaal</strong>
+        <strong>Misk Al Gazaal</strong>
       </span>
     </a>
   );
@@ -216,10 +221,10 @@ export function OriginalesChrome({
           <a
             href={returnTo}
             className={s.collectionReturn}
-            aria-label="Misk Al Ghazaal"
+            aria-label="Misk Al Gazaal"
           >
             <ArrowLeft aria-hidden="true" />
-            <span aria-hidden="true">Misk Al Ghazaal</span>
+            <span aria-hidden="true">Misk Al Gazaal</span>
           </a>
           <button
             type="button"

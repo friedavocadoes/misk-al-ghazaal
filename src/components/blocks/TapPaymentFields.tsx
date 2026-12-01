@@ -141,7 +141,7 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
     };
   }, [loaded, config.publicKey, config.merchantId, method, total, locale, ar, name, email, phone, id]);
 
-  return <div className="border border-ink/10 bg-white p-5" aria-busy={!ready && !error}>
+  return <div className="checkout-panel checkout-secure-fields" aria-busy={!ready && !error}>
     <Script src={method === "card" ? "https://tap-sdks.b-cdn.net/card/1.0.2/index.js" : "https://tap-sdks.b-cdn.net/apple-pay/build-1.2.0/main.js"}
       onReady={() => setLoaded(true)} onError={() => { setError(true); report.current("unavailable"); }} />
     {method === "apple_pay" && <link rel="stylesheet" href="https://tap-sdks.b-cdn.net/apple-pay/build-1.2.0/main.css" />}

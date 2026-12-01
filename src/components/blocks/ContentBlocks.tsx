@@ -175,7 +175,7 @@ export function InstagramFeed({
           >
             <Image
               src={src}
-              alt="Misk Al Ghazaal ritual"
+              alt="Misk Al Gazaal ritual"
               fill
               sizes="(min-width:768px) 16vw, 50vw"
               className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"

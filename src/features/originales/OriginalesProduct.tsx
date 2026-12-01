@@ -18,7 +18,7 @@ import { formatAED } from "@/lib/utils";
 import { useCart } from "@/lib/cart";
 import { defaultVariant } from "@/lib/product-options";
 import { flyToBag } from "@/lib/fly-to-bag";
-import { VariantPicker } from "@/components/product/VariantPicker";
+import { VariantPicker } from "./VariantPicker";
 import { NoteGlyph } from "@/components/ui/note-glyphs";
 import { NoteTooltip } from "@/components/product/NoteTooltip";
 import { SamplePicker } from "@/components/blocks/SamplePicker";
@@ -67,7 +67,7 @@ export function OriginalesProduct({
   const variant =
       product.variants.find((v) => v.id === variantId) ??
       defaultVariant(product),
-    stock = product.outOfStock ? 0 : (variant?.stock ?? Infinity),
+    stock = product.outOfStock ? 0 : Infinity,
     safeQty = Math.min(qty, Math.max(1, Math.min(20, stock))),
     price = variant?.price ?? product.price,
     bottle = edition.bottle ?? product.images[0] ?? "/mag.webp";

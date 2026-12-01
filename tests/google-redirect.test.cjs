@@ -58,7 +58,7 @@ test('invalid credential returns localized actionable login error without bootst
 });
 test('redirect targets reject external URLs and backslash bypasses',()=>{
  for(const path of ['https://evil.test','//evil.test','/\\evil.test','/\n/evil.test']){
-  assert.equal(shared.safeAuthNext(path),'/account');
+  assert.equal(shared.safeAuthNext(path),'/');
  }
  assert.equal(shared.safeAuthNext('/checkout?coupon=TEST'),'/checkout?coupon=TEST');
 });
@@ -69,7 +69,7 @@ test('start requires same-origin POST and issues independent nonce cookies for c
  const first=await route.POST(make('https://shop.test')),second=await route.POST(make('https://shop.test'));
  assert.notEqual(first.written[0][0],second.written[0][0]);
  const [name,value,opts]=first.written[0],attempt=JSON.parse(value),data=await first.json();
- assert.equal(attempt.next,'/ar/account');
+ assert.equal(attempt.next,'/ar');
  assert.equal(name,shared.GOOGLE_ATTEMPT_PREFIX+data.state);
  assert.equal(data.nonce,require('node:crypto').createHash('sha256').update(attempt.nonce).digest('hex'));
  assert.ok(opts.httpOnly&&opts.secure&&opts.sameSite==='none');

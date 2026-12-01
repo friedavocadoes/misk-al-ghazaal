@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { PRIVACY_COOKIE, privacyChoice } from "@/lib/analytics/consent";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/service";
-import { storefrontProductPath } from "@/features/originales/config";
+import { storefrontProductPath } from "@/lib/product-path";
 export async function POST(req: Request) {
   if (req.headers.get("origin") !== new URL(req.url).origin)
     return Response.json({}, { status: 403 });

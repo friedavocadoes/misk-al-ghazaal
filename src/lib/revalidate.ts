@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ORIGINALES_ENABLED } from "@/features/originales/config";
+import { ORIGINALES_ENABLED } from "@/lib/product-path";
 
 /**
  * On-demand revalidation that actually busts the production cache.
@@ -22,7 +22,9 @@ import { ORIGINALES_ENABLED } from "@/features/originales/config";
 /** Any storefront path (unprefixed, e.g. `/blog/x`) as a locale triple. */
 export function revalidatePagePaths(path: string) {
   const clean = path.startsWith("/") ? path : `/${path}`;
-  for (const p of [clean, `/en${clean}`, `/ar${clean}`]) revalidatePath(p, "page");
+  const aliases:Record<string,string[]>={"/find-your-scent":["/scent-finder"],"/locate-us":["/stores"],"/posts":["/journal"],"/pages/about":["/our-house"],"/pages/contact":["/contact"],"/collection/all":["/shop"],"/cart":["/bag"],"/account/login":["/account/sign-in"]};
+  const extra=aliases[clean]??[];
+  for(const target of [clean,...extra])for(const p of [target,`/en${target}`,`/ar${target}`])revalidatePath(p,"page");
 }
 
 export function revalidateHome() {
@@ -34,6 +36,7 @@ export function revalidateHome() {
 }
 
 export function revalidateProductPaths(slug: string) {
+  revalidateTag("catalog-search",{expire:0});
   if (ORIGINALES_ENABLED) revalidatePagePaths(`/originales/${slug}`);
   for (const p of [`/product/${slug}`, `/en/product/${slug}`, `/ar/product/${slug}`]) {
     revalidatePath(p, "page");
@@ -41,6 +44,7 @@ export function revalidateProductPaths(slug: string) {
 }
 
 export function revalidateCollectionPaths(slugs: Iterable<string>) {
+  revalidateTag("catalog-search",{expire:0});
   for (const c of new Set(slugs)) {
     if (!c) continue;
     for (const p of [`/collection/${c}`, `/en/collection/${c}`, `/ar/collection/${c}`]) {
@@ -82,5 +86,6 @@ export function productsBucketPath(url: string): string | null {
 
 /** Header content appears on every storefront route. */
 export function revalidateNavigation() {
+  revalidateTag("storefront-chrome",{expire:0});
   for (const path of ["/", "/en", "/ar"]) revalidatePath(path, "layout");
 }

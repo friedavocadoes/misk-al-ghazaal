@@ -59,7 +59,7 @@ export default function AdminLogin() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6">
-      <p className="eyebrow">Misk Al Ghazaal · Admin</p>
+      <p className="eyebrow">Misk Al Gazaal · Admin</p>
       <h1 className="font-display text-3xl">Sign in</h1>
       <p className="mt-2 text-sm text-ink/60">
         Orders staff and super admins use their Supabase Auth account here. No

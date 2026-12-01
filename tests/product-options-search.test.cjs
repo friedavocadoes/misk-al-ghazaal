@@ -8,11 +8,11 @@ const options=load('src/lib/product-options.ts');
 const search=load('src/lib/search-index.ts',{'./product-options':options});
 const variants=[{id:'edp50',concentration:'Eau de Parfum',capacityMl:50,title:'EDP 50',stock:0,price:100},{id:'edp100',concentration:'Eau de Parfum',capacityMl:100,title:'EDP 100',stock:5,price:180},{id:'edt100',concentration:'Eau de Toilette',capacityMl:100,title:'EDT 100',stock:2,price:150,images:['edt.webp'],useProductImages:false}];
 const product={id:'oud',slug:'oud',title:'Abukhalid Oud',titleAr:'عود أبو خالد',price:100,images:['main.webp'],variants,notes:[{name:'Sandalwood',nameAr:'خشب الصندل',kind:'base'}],categorySlugs:['arabic-fragrance'],rating:0,reviewCount:0};
-test('availability respects manual override, all exhausted options and partial stock',()=>{
+test('availability is manual and legacy inventory counts are ignored',()=>{
  assert.equal(options.productAvailable(product),true);
- assert.equal(options.defaultVariant(product).id,'edp100');
+ assert.equal(options.defaultVariant(product).id,'edp50');
  assert.equal(options.productAvailable({...product,outOfStock:true}),false);
- assert.equal(options.productAvailable({...product,variants:variants.map(v=>({...v,stock:0}))}),false);
+ assert.equal(options.productAvailable({...product,variants:variants.map(v=>({...v,stock:0}))}),true);
  assert.equal(options.productAvailable({...product,variants:[]}),true);
  assert.equal(options.variantImages(product,variants[2])[0],'edt.webp');
  assert.equal(options.variantImages(product,variants[1])[0],'main.webp');
@@ -23,7 +23,7 @@ test('dependent sizes never invent a missing concentration/size combination',()=
  const edt=renderToStaticMarkup(React.createElement(VariantPicker,{product,variant:variants[2],onSelect:()=>{}}));
  assert.match(edt,/100 ml/);assert.doesNotMatch(edt,/50 ml/);
  const edp=renderToStaticMarkup(React.createElement(VariantPicker,{product,variant:variants[1],onSelect:()=>{}}));
- assert.match(edp,/50 ml/);assert.match(edp,/100 ml/);assert.match(edp,/Out of stock/);
+ assert.match(edp,/50 ml/);assert.match(edp,/100 ml/);assert.doesNotMatch(edp,/Out of stock/);
 });
 test('index searches English, Arabic, notes, prefixes and spelling mistakes',()=>{
  const engine=search.createSearchIndex([search.searchDocument(product),search.searchDocument({...product,id:'rose',slug:'rose',title:'Rose Essence',titleAr:'ورد',notes:[],categorySlugs:[]})]);
@@ -36,7 +36,7 @@ test('index searches English, Arabic, notes, prefixes and spelling mistakes',()=
  assert.equal(replacement.search('new')[0].slug,'oud');
 });
 
-test('blank stock is unlimited while explicit zero and manual override remain unavailable',()=>{
+test('legacy stock values are unlimited while manual override remains unavailable',()=>{
  const unlimited={...product,variants:[{...variants[0],stock:null}]};
  assert.equal(options.productAvailable(unlimited),true);
  assert.equal(options.defaultVariant(unlimited).id,'edp50');

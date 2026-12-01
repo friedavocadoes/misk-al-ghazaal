@@ -13,10 +13,10 @@ export function surveyEligible(now:number,history:SurveyHistory,seenSession:bool
  if(history.checkoutAttemptAt&&now-history.checkoutAttemptAt<86400000)return false;
  return true;
 }
-export function isShoppingPath(path:string){return /^\/(?:ar\/)?(?:checkout|cart)\/?$/.test(path);}
-export function productSlug(path:string){return path.match(/^\/(?:ar\/)?product\/([^/]+)\/?$/)?.[1]??null;}
+export function isShoppingPath(path:string){return /^\/(?:ar\/)?(?:checkout|cart|bag)\/?$/.test(path);}
+export function productSlug(path:string){return path.match(/^\/(?:ar\/)?(?:product|originales)\/([^/]+)\/?$/)?.[1]??null;}
 export function surveyRouteAllowed(path:string){
  const clean=path.replace(/^\/ar(?=\/|$)/,"")||"/";
- return clean==="/"||/^\/(?:product|collection)\/[^/]+\/?$/.test(clean)||/^\/(?:search)\/?$/.test(clean);
+ return clean==="/"||/^\/(?:product|originales|collection|collections|shop)\/[^/]+\/?$/.test(clean)||/^\/(?:search|shop)\/?$/.test(clean);
 }
 export const SURVEY_TRIGGER_LABELS:Record<SurveyTrigger,string>={cart_return:"Returned to an unfinished bag",checkout_abandonment:"Left checkout",cart_removal:"Removed a scent",cart_exit:"Exit intent",cart_idle:"Idle on bag / checkout",product_dwell:"Product interest, no cart add"};

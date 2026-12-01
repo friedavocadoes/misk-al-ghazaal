@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createClient } from "@/lib/supabase/server";
-import { revalidateNavigation } from "@/lib/revalidate";
+import { revalidateNavigation,revalidatePagePaths } from "@/lib/revalidate";
 import { cleanBlog } from "@/lib/blogs";
 import { logAdmin } from "@/lib/audit";
 async function auth() {
@@ -35,7 +35,7 @@ export async function saveCategory(f: FormData) {
     entity: "blog_category",
     summary: `Created blog category ${name}`,
   });
-  revalidatePath("/admin/blogs");
+  revalidatePath("/admin/blogs");revalidatePagePaths("/journal");
   revalidateNavigation();
 }
 export async function saveBlog(f: FormData) {
@@ -62,7 +62,7 @@ export async function saveBlog(f: FormData) {
     mobile_image:
       f.get("separate") === "on" ? String(f.get("mobile_image") || "") : "",
     image_alt: String(f.get("image_alt") || ""),
-    author: String(f.get("author") || "Misk Al Ghazaal"),
+    author: String(f.get("author") || "Misk Al Gazaal"),
     published: f.get("published") === "on",
     meta_title: String(f.get("meta_title") || ""),
     meta_description: String(f.get("meta_description") || ""),
@@ -88,7 +88,7 @@ export async function saveBlog(f: FormData) {
   });
   revalidateNavigation();
   revalidatePath("/sitemap.xml");
-  revalidatePath("/admin/blogs");
+  revalidatePath("/admin/blogs");revalidatePagePaths("/journal");
   redirect(`/admin/blogs/${data.id}`);
 }
 
@@ -150,6 +150,6 @@ export async function deleteBlog(f: FormData) {
   });
   revalidateNavigation();
   revalidatePath("/sitemap.xml");
-  revalidatePath("/admin/blogs");
+  revalidatePath("/admin/blogs");revalidatePagePaths("/journal");
   redirect("/admin/blogs");
 }

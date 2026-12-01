@@ -74,13 +74,13 @@ export async function NotesBrief({
           {productHeading(product, "composition", locale, t("notesTitle"))}
         </h2>
       </div>
-      <div className="mt-10 grid grid-cols-3 divide-x divide-ink/10 rtl:divide-x-reverse">
+      <div className="composition-tiers mt-10 grid grid-cols-3 divide-x divide-ink/10 rtl:divide-x-reverse">
         {order.map((kind) => {
           const items = product.notes.filter((n) => n.kind === kind);
           return (
             <div
               key={kind}
-              className="min-w-0 px-2 py-7 text-center sm:px-5 md:py-10"
+              className="composition-tier min-w-0 px-2 py-7 text-center sm:px-5 md:py-10"
             >
               <h3 className="mt-3 text-[9px] font-medium uppercase tracking-[0.14em] text-espresso sm:text-[11px] sm:tracking-[0.24em]">
                 {kindLabel(kind)}
@@ -129,36 +129,6 @@ export async function NotesBrief({
           </Link>
         </div>
       )}
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 7. About: short editorial blurb.
-// ---------------------------------------------------------------------------
-export async function AboutShort({
-  product,
-  locale,
-}: {
-  product: Product;
-  locale: Locale;
-}) {
-  const t = await getTranslations({ locale, namespace: "Product" });
-  const text =
-    tx(product.shortDesc ?? "", product.shortDescAr, locale) ||
-    tx(product.descriptionHtml, product.descriptionAr, locale)
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  if (!text) return null;
-  return (
-    <section id="fragrance-story" className="pdp-section pdp-story text-center">
-      <h2 className="pdp-heading">
-        {productHeading(product, "story", locale, t("aboutEyebrow"))}
-      </h2>
-      <p className="mx-auto mt-7 max-w-2xl whitespace-pre-line text-[15px] font-light leading-[1.95] text-espresso md:text-lg">
-        {text}
-      </p>
     </section>
   );
 }

@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { TapBrowserConfig } from "./TapPaymentFields";
-import { Banknote } from "lucide-react";
+import { Banknote, CreditCard, Wallet, LockKeyhole, Info } from "lucide-react";
 import { TAP_METHODS, type CheckoutMethod, type PaymentLimits, type PaymentOptions, type PaymentRestriction } from "@/lib/checkout-payment";
-import { cn, formatAED } from "@/lib/utils";
+import { formatAED } from "@/lib/utils";
 
 export function useCheckoutPaymentOptions(active: boolean) {
   const [methods, setMethods] = useState<PaymentOptions | null>(null);
@@ -55,22 +55,25 @@ const onlineMethods = {
   tamara: { en: "Pay later with Tamara", ar: "ادفع لاحقاً مع تمارا", images: ["tamara"] },
 } as const;
 
-export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describe, sandbox }: {
+export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describe, sandbox, loading = false }: {
   ar: boolean;
   selected: CheckoutMethod;
   choose: (method: CheckoutMethod) => void;
   disabled: boolean;
   describe: (method: typeof TAP_METHODS[number]) => string | undefined;
   sandbox: boolean;
+  loading?: boolean;
 }) {
   return (
-    <fieldset disabled={disabled} className="space-y-3 border border-ink/10 bg-white p-5 md:p-8">
-      <legend className="px-2 text-sm font-semibold text-ink">{ar ? "طريقة الدفع" : "Payment method"}</legend>
-      {sandbox && <p className="border border-gold/40 bg-gold-wash/40 p-3 text-xs leading-5 text-ink">
+    <fieldset disabled={disabled} aria-busy={loading} className="checkout-panel checkout-payment-methods">
+      <legend className="sr-only">{ar ? "طريقة الدفع" : "Payment method"}</legend>
+      <div className="checkout-section-heading"><span className="checkout-section-icon"><Wallet size={20}/></span><div><h3>{ar?"طريقة الدفع":"Payment method"}</h3><p>{ar?"اختر الخيار الأنسب لك.":"Select the option that suits you."}</p></div></div>
+      {loading&&<p className="checkout-method-loading" role="status">{ar?"جارٍ تحميل خيارات الدفع…":"Checking payment options…"}</p>}
+      {sandbox && <p className="checkout-payment-notice"><Info size={17} aria-hidden/> <span>
         {ar ? "وضع اختبار Tap المحلي. اختر طريقة دفع إلكترونية لإجراء دفعة تجريبية. الدفع عند الاستلام ينشئ طلباً فعلياً."
           : "Local test mode. Online methods use Tap sandbox payments. Cash on delivery places a real order."}
-      </p>}
-      {(["cod", ...TAP_METHODS] as const).map(method => {
+      </span></p>}
+      <div className="checkout-method-list">{(["cod", ...TAP_METHODS] as const).map(method => {
         const online = method === "cod" ? null : onlineMethods[method];
         const reason = method === "cod" ? undefined : describe(method);
         const label = online ? (ar ? online.ar : online.en) : (ar ? "الدفع عند الاستلام" : "Cash on delivery");
@@ -78,27 +81,25 @@ export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describ
           ? (ar ? "يحدد مزود التقسيط الأهلية النهائية عند الدفع." : "The installment provider confirms eligibility at payment.")
           : undefined);
         return (
-          <label key={method} className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 border p-4 text-sm", reason
-            ? "cursor-not-allowed border-ink/10 bg-ink/[0.04] text-fog"
-            : selected === method ? "cursor-pointer border-gold bg-gold-wash/40 text-ink" : "cursor-pointer border-ink/15 text-ink")}>
+          <label key={method} className="checkout-method-option" data-selected={selected===method} data-disabled={!!reason}>
             <input type="radio" name="payment" value={method} checked={selected === method} disabled={Boolean(reason)}
               onChange={() => choose(method)} aria-labelledby={`payment-${method}-label`}
-              aria-describedby={detail ? `payment-${method}-detail` : undefined} className="mt-1 accent-gold" />
-            {method === "cod" && <Banknote aria-hidden className="size-5 text-gold" />}
-            <span className="min-w-36 flex-1">
-              <span id={`payment-${method}-label`} className="block font-medium">{label}</span>
-              {detail && <span id={`payment-${method}-detail`} className="mt-1 block text-xs leading-5 text-fog">{detail}</span>}
+              aria-describedby={detail ? `payment-${method}-detail` : undefined} className="checkout-method-radio" />
+            <span className="checkout-method-icon">{method==="cod"?<Banknote size={21}/>:method==="card"?<CreditCard size={21}/>:<Wallet size={21}/>}</span>
+            <span className="checkout-method-copy">
+              <span id={`payment-${method}-label`} className="checkout-method-label">{label}</span>
+              {detail && <span id={`payment-${method}-detail`} className="checkout-method-detail">{detail}</span>}
             </span>
-            {online && <span className={cn("flex gap-1.5", reason && "opacity-50 grayscale")} aria-hidden>
-              {online.images.map(file => <span key={file} className="grid h-7 w-11 place-items-center rounded-sm border border-ink/10 bg-white p-1">
+            {online && <span className="checkout-method-brands" aria-hidden>
+              {online.images.map(file => <span key={file} className="checkout-method-brand">
                 <Image src={`/payment/${file}.svg`} alt="" width={40} height={20} unoptimized className="h-full w-full object-contain" />
               </span>)}
             </span>}
           </label>
         );
-      })}
+      })}</div>
       {sandbox && selected === "card" && !describe("card") && (
-        <div className="border border-ink/10 p-3 text-xs leading-6 text-espresso">
+        <div className="checkout-payment-test-card">
           <p className="font-medium text-ink">{ar ? "بطاقة Visa لاختبار الدفع" : "Visa test card"}</p>
           <p dir="ltr" className="select-all text-start tabular-nums">4508 7500 1574 1019</p>
           <p>{ar ? "الانتهاء 01/39 · رمز الأمان 100. اختر نجاح المصادقة في شاشة الاختبار أو أدخل 1234 إذا طُلب رمز." : "Expiry 01/39 · CVV 100. Choose successful authentication in the simulator, or enter 1234 if prompted for a code."}</p>
@@ -107,7 +108,7 @@ export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describ
           </a>
         </div>
       )}
-      <p className="text-xs leading-5 text-fog">{ar ? "تُستكمل المدفوعات الإلكترونية عبر Tap Payments." : "Payments are secured by Tap Payments."}</p>
+      <p className="checkout-payment-security"><LockKeyhole size={15} aria-hidden/>{selected==="cod"?(ar?"ادفع عند وصول طلبك.":"Pay when your order arrives."):(ar?"تُستكمل المدفوعات الإلكترونية عبر Tap Payments.":"Payments are secured by Tap Payments.")}</p>
     </fieldset>
   );
 }

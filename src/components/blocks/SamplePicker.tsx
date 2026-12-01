@@ -25,7 +25,7 @@ type Sample = {
   notes: string;
   noteDetails?: Note[];
   image: string;
-  stock: number;
+  active?: boolean;
   category_id: string;
 };
 export function SamplePicker({
@@ -98,7 +98,7 @@ export function SamplePicker({
     <>
       {compact ? (
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" data-ios-haptic="on"
-          className={`flex w-full cursor-pointer items-center gap-3 border px-3 py-2.5 text-start transition-colors hover:border-gold ${selected.length ? "border-gold bg-gold-wash/40" : count && data.samples.some((sample) => sample.stock > 0) ? "border-dashed border-gold/70 bg-gold-wash/20" : "border-ink/15"}`}>
+          className={`flex w-full cursor-pointer items-center gap-3 border px-3 py-2.5 text-start transition-colors hover:border-gold ${selected.length ? "border-gold bg-gold-wash/40" : count && data.samples.some((sample) => sample.active !== false) ? "border-dashed border-gold/70 bg-gold-wash/20" : "border-ink/15"}`}>
           {selected.length ? <Check className="size-4 shrink-0 text-gold" /> : <Sparkles className="size-4 shrink-0 text-gold" />}
           <span className="min-w-0 flex-1">
             <strong className="block text-xs text-ink">{locale === "ar" ? "عينات مجانية" : "Complimentary samples"}</strong>
@@ -305,7 +305,7 @@ export function SamplePicker({
                         type="button"
                         aria-pressed={picked}
                         disabled={
-                          !picked && (s.stock < 1 || selected.length >= count)
+                          !picked && (s.active === false || selected.length >= count)
                         }
                         onClick={() => toggle(s.id)}
                         className="sample-add"
@@ -313,7 +313,7 @@ export function SamplePicker({
                         <span>
                           {picked
                             ? "Selected"
-                            : s.stock < 1
+                            : s.active === false
                               ? "Unavailable"
                               : selected.length >= count
                                 ? count

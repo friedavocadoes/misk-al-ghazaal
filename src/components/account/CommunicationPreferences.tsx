@@ -51,7 +51,7 @@ export function CommunicationPreferences({
         }
       }}
     >
-      <p className="eyebrow text-gold">Misk Al Ghazaal</p>
+      <p className="eyebrow text-gold">Misk Al Gazaal</p>
       <h1 className="mt-4 text-3xl font-light">
         {ar ? "كما تفضل" : "On your terms."}
       </h1>

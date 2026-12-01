@@ -73,7 +73,7 @@ export default async function ContactMessage({
               {message.data.message}
             </p>
             <a
-              href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.reference} · Misk Al Ghazaal`)}`}
+              href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.reference} · Misk Al Gazaal`)}`}
               className="admin-action mt-8"
             >
               <Mail size={14} />

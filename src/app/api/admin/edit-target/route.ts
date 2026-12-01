@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     label,
   });
 
-  let m = path.match(/^\/product\/([^/]+)$/);
+  let m = path.match(/^\/(?:product|originales)\/([^/]+)$/);
   if (m) {
     const slug = decodeURIComponent(m[1]);
     const { data } = await supabase.from("products").select("id, title").eq("slug", slug).single();
@@ -41,10 +41,15 @@ export async function GET(req: Request) {
     const slug = decodeURIComponent(m[1]);
     return NextResponse.json(seo("info", slug, `Page · ${slug}`));
   }
+  if(/^\/(?:shop|collections)(?:\/|$)/.test(path))return NextResponse.json({href:"/admin/settings/storefront",label:"Storefront layout & content"});
   const staticSeo: Record<string, { type: string; slug: string; label: string }> = {
     "/": { type: "home", slug: "", label: "Homepage" },
     "/collections": { type: "collections", slug: "", label: "Collections index" },
     "/blog": { type: "blog", slug: "", label: "Journal index" },
+    "/scent-finder": {type:"find-your-scent",slug:"",label:"Scent finder"},
+    "/journal": {type:"blog",slug:"",label:"Journal"},
+    "/stores": {type:"locate-us",slug:"",label:"Stores"},
+    "/our-house": {type:"info",slug:"about",label:"Our House"},
     "/search": { type: "search", slug: "", label: "Search" },
     "/private-label": { type: "private-label", slug: "", label: "Private label" },
     "/locate-us": { type: "locate-us", slug: "", label: "Locate us" },

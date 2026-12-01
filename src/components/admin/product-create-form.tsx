@@ -198,16 +198,7 @@ export function ProductCreateForm({
                 className={field}
               />
             </label>
-            <label className="block">
-              Stock (blank = unlimited)
-              <input
-                name="v_stock"
-                type="number"
-                min={0}
-                placeholder="Unlimited"
-                className={field}
-              />
-            </label>
+
             <label className="block">
               SKU
               <input name="v_sku" className={field} />

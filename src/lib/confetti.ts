@@ -2,9 +2,9 @@
 
 import confetti from "canvas-confetti";
 
-const MAISON = ["#8a6d2f", "#b3924a", "#1c1917", "#faf7f1", "#9c2b2e"];
+const MAISON = ["#095e66", "#f3d7a5", "#16a0a3", "#fbf7ef"];
 
-/** Little maison celebration: gold/ink confetti, short + light.
+/** Little maison celebration: teal/champagne confetti, short + light.
     Skips entirely under reduced-motion (and SSR). */
 export function celebrate(from?: HTMLElement | null) {
   if (typeof window === "undefined") return;

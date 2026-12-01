@@ -13,12 +13,11 @@ test('responsive SafeImage follows a changed source and scopes failures to the o
  const base={src:'/desktop.webp',fallback:'/desktop-fallback.webp',alt:'Art'};
  let rendered=SafeImage(base);assert.equal(rendered.props.src,'/desktop.webp');rendered.props.onError();assert.equal(SafeImage(base).props.src,'/desktop-fallback.webp');assert.equal(SafeImage({...base,src:'/mobile.webp',fallback:'/mobile-fallback.webp'}).props.src,'/mobile.webp');
 });
-test('empty hero renders no media and announces availability for the solid header fallback',async()=>{
- const effects=[],events=[];const {HeroSlider}=load('src/components/sections/HeroSlider.tsx',{
-  'react':{useState:value=>[value,()=>{}],useRef:value=>({current:value}),useEffect:effect=>effects.push(effect)},
-  'next-intl':{useLocale:()=> 'en',useTranslations:()=>key=>key},'@/i18n/navigation':{Link:()=>{}},'@/components/ui/safe-image':{SafeImage:()=>{}},'@/lib/i18n':{tx:text=>text},
- },{window:{dispatchEvent:event=>events.push(event.type)},Event,queueMicrotask});
- const result=HeroSlider({slides:[]});assert.equal(result.type,'span');assert.equal(result.props.hidden,true);assert.equal(result.props['data-home-no-hero'],true);const cleanup=effects[0]();assert.deepEqual(events,['home-hero-availability']);cleanup();await Promise.resolve();assert.deepEqual(events,['home-hero-availability','home-hero-availability']);
+test('hero adapter preserves enabled database media/copy and never invents slides',()=>{
+ const {bannerSlides}=load('src/features/design/lib/banners.ts',{'@/lib/banner-config':config});
+ assert.equal(bannerSlides([]).length,0);
+ const [slide]=bannerSlides([{id:'hero',src:'/film.mp4',fallback:'/poster.webp',mobileSrc:'/mobile.webp',title:'Real title',titleAr:'العنوان',href:'/shop',cta:'Discover',align:'center'}]);
+ assert.equal(slide.video,'/film.mp4');assert.equal(slide.image,'/poster.webp');assert.equal(slide.mobileImage,'/mobile.webp');assert.equal(slide.title.en,'Real title');assert.equal(slide.cta.href,'/shop');assert.equal(slide.align,'center');
 });
 test('banner placements stay explicit and video classification handles URL suffixes',()=>{
  assert.equal(config.isBannerPlacement('hero'),true);assert.equal(config.isBannerPlacement('brand'),true);assert.equal(config.isBannerPlacement('navigation'),true);

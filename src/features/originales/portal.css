@@ -297,3 +297,24 @@ body[data-originales="true"] [data-originales-drawer] > :first-child {
   height: 93px;
   object-fit: contain;
 }
+
+
+
+/* Product viewing lens: Aceternity mask, no per-frame React updates. */
+.product-lens { position: absolute; inset: 0; --lens-x: 50%; --lens-y: 50%; }
+
+.product-lens-window { position: absolute; inset: 0; pointer-events: none; mask-image: radial-gradient(circle 100px at var(--lens-x) var(--lens-y), #000 98%, transparent 100%); animation: lens-reveal .35s cubic-bezier(.22,1,.36,1); }
+
+.product-lens-magnified { position: absolute; inset: 0; transform: scale(2); transform-origin: var(--lens-x) var(--lens-y); }
+
+.product-lens-hint { position: absolute; bottom: 20px; left: 20px; pointer-events: none; padding: 8px 12px; border: 1px solid #302d2712; border-radius: 30px; background: #fffdf8dd; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: 0; transition: opacity .4s; }
+
+.product-lens[data-active=true] .product-lens-hint { opacity: 1; }
+@media (hover:none) {.product-lens-hint {display:none;}}
+@media(prefers-reduced-motion:reduce){.product-lens *{transition:none !important;animation:none !important;}}
+@keyframes lens-reveal { from {opacity:0;transform:scale(.98)} to {opacity:1;transform:scale(1)} }
+
+body[data-originales="true"] {font-size:16px;--fs-min-desktop:0px;}
+body[data-originales="true"] input:not([type="checkbox"]) {border-radius:2px;font-size:14px;}
+
+body[data-originales="true"] {--font-sans:var(--font-originales-body);font-family:var(--font-originales-body),sans-serif;}

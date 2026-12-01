@@ -324,7 +324,7 @@ export default async function OrderDetail(props: {
     ]),
   );
   const delivery = deliveryDetails(order);
-  const waHref = `https://wa.me/${String(order.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${order.customer_name}, this is Misk Al Ghazaal about order ${order.order_no}.`)}`;
+  const waHref = `https://wa.me/${String(order.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${order.customer_name}, this is Misk Al Gazaal about order ${order.order_no}.`)}`;
   const canOpenCustomer =
     customer &&
     (session.role === "super_admin" || customer.role === "customer");

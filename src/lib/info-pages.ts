@@ -14,7 +14,7 @@ export const PAGES: Record<
     titleAr: "الجملة",
     eyebrow: "Trade",
     eyebrowAr: "تجارة",
-    html: "<p><strong>Bulk orders accepting.</strong> Partner with Misk Al Ghazaal for retail and distribution of fine perfumes, dukhoon and bakhoor.</p><p>Write to <a href='mailto:support@miskalghazaalperfumes.com'>support@miskalghazaalperfumes.com</a> or visit our Mamzar Centre store in Dubai, UAE.</p>",
+    html: "<p><strong>Bulk orders accepting.</strong> Partner with Misk Al Gazaal for retail and distribution of fine perfumes, dukhoon and bakhoor.</p><p>Write to <a href='mailto:support@miskalghazaalperfumes.com'>support@miskalghazaalperfumes.com</a> or visit our Mamzar Centre store in Dubai, UAE.</p>",
   },
   contact: {
     title: "Write to the Maison",
@@ -38,16 +38,16 @@ export const PAGES: Record<
   about: {
     title: "Our Story",
     titleAr: "قصتنا",
-    eyebrow: "Maison Misk Al Ghazaal",
+    eyebrow: "Maison Misk Al Gazaal",
     eyebrowAr: "دار مسك الغزال",
-    html: "<p>Misk Al Ghazaal perfumes and dukhoon — crafted for the UAE. Direct from manufacturer: authentic, sealed at origin, and long-lasting.</p><p>Every order carries complimentary samples, 2–3 day delivery within the Emirates, and cash on delivery.</p>",
+    html: "<p>Misk Al Gazaal perfumes and dukhoon — crafted for the UAE. Direct from manufacturer: authentic, sealed at origin, and long-lasting.</p><p>Every order carries complimentary samples, 2–3 day delivery within the Emirates, and cash on delivery.</p>",
   },
   brands: {
     title: "Our Brands",
     titleAr: "علاماتنا",
     eyebrow: "Maisons",
     eyebrowAr: "العلامات",
-    html: "<p>Misk Al Ghazaal · Noorjes · plus our maison exclusive blends.</p>",
+    html: "<p>Misk Al Gazaal · Noorjes · plus our maison exclusive blends.</p>",
   },
   women: {
     title: "The Women's Edit",
@@ -89,7 +89,7 @@ export const PAGES: Record<
     titleAr: "عرض رمضان",
     eyebrow: "Season",
     eyebrowAr: "الموسم",
-    html: "<p>Festive bundles on Misk Al Ghazaal perfumes and bakhoors with complimentary UAE delivery.</p>",
+    html: "<p>Festive bundles on Misk Al Gazaal perfumes and bakhoors with complimentary UAE delivery.</p>",
   },
 };
 

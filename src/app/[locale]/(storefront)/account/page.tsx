@@ -89,29 +89,26 @@ export default async function AccountPage(
       : `Orders ${orderMailOn ? "on" : "off"} · Offers ${promoOn ? "on" : "off"}` },
     ...(provider === "email" ? [{ href: "/account/password", icon: KeyRound, label: t("changePassword"), description: ar ? "إدارة كلمة مرور حسابك" : "Manage your account password" }] : []),
   ];
-  const row = "group flex min-h-20 min-w-0 items-center gap-3.5 bg-white p-4 text-start transition-colors hover:bg-gold-wash/35 focus-visible:z-10 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-gold sm:p-5";
-  const icon = "grid size-10 shrink-0 place-items-center rounded-full border border-gold/25 bg-gold-wash/40 text-gold";
-  const arrow = <ChevronRight aria-hidden className="ms-auto size-4 shrink-0 text-gold rtl:rotate-180" />;
+  const row = "account-action";
+  const icon = "account-action-icon";
+  const arrow = <ChevronRight aria-hidden className="account-action-arrow rtl:rotate-180" />;
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-10 md:px-8 md:py-16">
-      <header className="relative isolate overflow-hidden border border-gold/25 bg-gradient-to-br from-white via-white to-gold-wash/60 px-5 py-8 sm:px-9">
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 end-2 -z-10 select-none font-display text-[13rem] leading-none text-gold/[0.08]">
-          {name.trim().charAt(0).toUpperCase()}
-        </span>
+    <section className="account-overview">
+      <header className="account-identity">
+        <div className="account-identity-top"><p className="eyebrow text-gold">{t("title")}</p><ShopperSignOut className="account-signout" /></div>
         <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-7 sm:text-start">
-          <ShopperAvatar url={avatar} name={name} className="size-24 shrink-0 text-4xl ring-1 ring-gold/60 ring-offset-4 ring-offset-white md:size-28" />
+          <ShopperAvatar url={avatar} name={name} className="account-avatar shrink-0" />
           <div className="min-w-0">
-            <p className="eyebrow text-gold">{t("title")}</p>
-            <h1 className="mt-2 break-words font-display text-3xl text-ink md:text-5xl">{name || t("welcome")}</h1>
+            <h1 className="account-display-name">{name || t("welcome")}</h1>
             {user.email && <p className="mt-2 break-all text-sm text-espresso"><bdi>{user.email}</bdi></p>}
             {storedPhone && <p className="mt-1 text-sm text-fog"><bdi>{storedPhone}</bdi></p>}
           </div>
         </div>
       </header>
 
-      <nav aria-label={ar ? "خيارات الحساب" : "Account options"} className="mt-5 overflow-hidden border border-ink/10 bg-ink/10">
-        <div className="grid gap-px sm:grid-cols-2">
+      <nav aria-label={ar ? "خيارات الحساب" : "Account options"} className="account-action-grid">
+        <div className="account-action-items">
           {actions.map(({ href, icon: Icon, label, description }) => (
             <Link key={href} href={href} className={row}>
               <span className={icon}><Icon aria-hidden className="size-[18px]" strokeWidth={1.5} /></span>
@@ -142,7 +139,7 @@ export default async function AccountPage(
               {arrow}
             </NextLink>
           )}
-          <details className="group/referral bg-white sm:col-span-2">
+          <details className="group/referral account-referral sm:col-span-2">
             <summary className={`${row} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
               <span className={icon}><Gift aria-hidden className="size-[18px]" strokeWidth={1.5} /></span>
               <span className="text-sm font-semibold text-ink">{t("referralTitle")}</span>
@@ -159,9 +156,8 @@ export default async function AccountPage(
               )}
             </div>
           </details>
-          <ShopperSignOut className="sm:col-span-2" />
         </div>
       </nav>
-    </main>
+    </section>
   );
 }
