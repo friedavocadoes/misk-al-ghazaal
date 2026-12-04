@@ -26,7 +26,7 @@ export function PrivacySettingsButton() {
   return (
     <button
       type="button"
-      className="cursor-pointer underline underline-offset-4"
+      className="cursor-pointer self-start"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
     >
       {t("settings")}
