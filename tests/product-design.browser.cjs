@@ -23,7 +23,7 @@ async function main() {
       await page.goto(base + (locale === 'ar' ? '/ar' : '') + '/product/' + products[0].slug);
       await page.locator('#reviews .rating-stars:visible').waitFor();
       assert.equal(await page.locator('#fragrance-story').count(), 0, 'Product story is not duplicated below details');
-      const note = page.locator('.pdp-note-preview li button').first();
+      const note = page.locator('.pdp-note-preview li > span').first();
       await note.scrollIntoViewIfNeeded();
       const before = await note.boundingBox();
       const bg = await note.evaluate(e => getComputedStyle(e).backgroundColor);
@@ -32,7 +32,10 @@ async function main() {
       const after = await note.boundingBox();
       assert.ok(Math.abs(before.x - after.x) < 1 && Math.abs(before.width - after.width) < 1, 'Notes highlight without shifting');
       assert.notEqual(await note.evaluate(e => getComputedStyle(e).backgroundColor), bg);
-      await page.keyboard.press('Escape');
+      await page.locator('.pdp-note-preview .link').click();
+      assert.equal(await page.locator('details#detailed-notes').evaluate(e=>e.open),true);
+      assert.equal(await page.locator('.note-tooltip-card').count(),0);
+      assert.ok(await page.locator('.pdp-metadata').textContent());
       const review = page.locator('#reviews');
       assert.ok(await review.evaluate(e => parseFloat(getComputedStyle(e).marginTop) <= 32));
       assert.ok(await review.evaluate(e => parseFloat(getComputedStyle(e).borderRadius) >= 18));

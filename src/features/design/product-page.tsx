@@ -1,3 +1,5 @@
+import {NotesLink} from "@/components/product/NotesLink";
+import {ProductMetadata} from "@/components/product/ProductMetadata";
 import { storefrontProductPath } from "@/lib/product-path";
 import { publicProduct } from "@/lib/public-catalog";
 import { cleanBlog } from "@/lib/blogs";
@@ -24,7 +26,6 @@ import {
   LineupRow,
 } from "@/components/blocks/ProductSections";
 import { NoteGlyph } from "@/components/ui/note-glyphs";
-import { NoteTooltip } from "@/components/product/NoteTooltip";
 import { tx } from "@/lib/i18n";
 import { toDesignProduct } from "./lib/catalog";
 import { getDict } from "./lib/i18n";
@@ -96,17 +97,14 @@ export async function DesignProductPage({
                   locale,
                 )}
               </h1>
-              <p className="muted" style={{ margin: "10px 0 0" }}>
-                {p.concentration}
-                {p.size ? ` · ${p.size}` : ""}
-              </p>
+              <ProductMetadata product={product} locale={locale}/>
             </div>
             {!!product.notes.length && <div className="pdp-note-preview">
               <ul>{(["top", "heart", "base"] as const).map(kind => {
                 const note = product.notes.find(n => n.kind === kind);
-                return note ? <li key={kind}><NoteTooltip note={note} locale={locale}><NoteGlyph glyph={note.glyph} className="size-6" /><span>{tx(note.name,note.nameAr,locale)}</span></NoteTooltip></li> : null;
+                return note ? <li key={kind}><span><NoteGlyph glyph={note.glyph} className="size-6" /><span>{tx(note.name,note.nameAr,locale)}</span></span></li> : null;
               })}</ul>
-              <a className="link" href="#detailed-notes">{locale === "ar" ? "استكشف النوتات بالتفصيل" : "Explore the detailed notes"} <span aria-hidden>↘</span></a>
+              <NotesLink label={locale === "ar" ? "استكشف النوتات بالتفصيل" : "Explore the detailed notes"}/>
             </div>}
             <BuyBox product={p} coupons={coupons} />
             {p.description && (
@@ -115,6 +113,8 @@ export async function DesignProductPage({
               </p>
             )}
             <div className="accordion">
+              {(!!product.notes.length || product.notesImageDesktop || product.notesImageMobile) && <details id="detailed-notes"><summary>{locale==="ar"?"النوتات العطرية":"Fragrance notes"}</summary><div className="acc-body pdp-notes-accordion"><NotesBrief product={product} locale={locale} compact/>{(product.notesImageDesktop || product.notesImageMobile) && <DetailedNotes product={product} locale={locale} id="notes-artwork"/>}</div></details>}
+              <Suspense fallback={null}><FindInStore productId={product.id} locale={locale} accordion/></Suspense>
               <details>
                 <summary>{t.product.details}</summary>
                 <div
@@ -148,10 +148,6 @@ export async function DesignProductPage({
       </ProductSelection>
       <ProductExtras product={p} />
       <div className="pdp-detail-sections">
-        {product.notesImageDesktop || product.notesImageMobile ? <DetailedNotes product={product} locale={locale} /> : !!product.notes.length && <section id="detailed-notes"><NotesBrief product={product} locale={locale} /></section>}
-        <Suspense fallback={null}>
-          <FindInStore productId={product.id} locale={locale} />
-        </Suspense>
         <Suspense fallback={null}>
           <RitualSection product={product} locale={locale} />
         </Suspense>

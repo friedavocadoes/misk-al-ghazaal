@@ -1,4 +1,5 @@
 "use client";
+import {variantSize} from "@/lib/product-metadata";
 import type { Product, Variant } from "@/lib/types";
 
 import { cn } from "@/lib/utils";
@@ -43,7 +44,7 @@ export function VariantPicker({
                   );
                   const next =
                     matching.find(
-                      (v) => v.capacityMl === variant?.capacityMl,
+                      (v) => (v.quantityValue ?? v.capacityMl) === (variant?.quantityValue ?? variant?.capacityMl) && v.quantityUnit === variant?.quantityUnit,
                     ) ?? matching[0];
                   if (next) onSelect(next.id);
                 }}
@@ -72,7 +73,7 @@ export function VariantPicker({
                 product.outOfStock && "text-ink/45",
               )}
             >
-              <span>{v.capacityMl ? `${v.capacityMl} ml` : v.title}</span>
+              <span>{variantSize(v) || v.title}</span>
               {product.outOfStock && (
                 <span className="mt-1 block text-[9px] text-red-700">
                   {ar ? "نفد المخزون" : "Out of stock"}

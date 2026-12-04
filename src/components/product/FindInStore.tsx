@@ -112,13 +112,18 @@ export function RetailStoresSection({
 export async function FindInStore({
   productId,
   locale,
+  accordion = false,
 }: {
   productId: string;
   locale: string;
+  accordion?: boolean;
 }) {
+  const stores=await getProductRetailStores(productId);
+  const ar=locale==="ar";
+  if(accordion) return stores.length ? <details id="find-in-store"><summary>{ar?"اكتشفه في المتجر":"Find in store"}</summary><div className="acc-body pdp-store-list">{stores.map(store=><article key={store.id}><h3>{ar&&store.name_ar?store.name_ar:store.name}</h3><p>{ar&&store.address_ar?store.address_ar:store.address}</p>{store.hours&&<p>{ar&&store.hours_ar?store.hours_ar:store.hours}</p>}<a href={storeMapUrl(store)} target="_blank" rel="noopener noreferrer">{ar?"الاتجاهات":"Get directions"} ↗</a>{store.phone&&<a href={`tel:${store.phone.replace(/[^+\d]/g,"")}`}>{ar?"اتصل بالمتجر":"Call store"}</a>}</article>)}</div></details>:null;
   return (
     <RetailStoresSection
-      stores={await getProductRetailStores(productId)}
+      stores={stores}
       ar={locale === "ar"}
     />
   );

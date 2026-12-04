@@ -43,6 +43,7 @@ function requireConfigured(): void {
 }
 
 interface DbProduct {
+  gender?: "unisex" | "female" | "male" | null;
   out_of_stock?: boolean;
   demand_score?: number;
   auto_best_seller?: boolean;
@@ -75,6 +76,8 @@ interface DbProduct {
 }
 
 interface DbVariant {
+  quantity_value?: number | null;
+  quantity_unit?: "ml" | "gm";
   concentration?: string | null;
   capacity_ml?: number | null;
   name_override?: string | null;
@@ -101,8 +104,6 @@ interface DbProductNote {
     name_ar: string | null;
     color: string;
     glyph?: string | null;
-    description: string | null;
-    description_ar: string | null;
   } | null;
 }
 
@@ -115,10 +116,6 @@ function toProductNote(r: DbProductNote): ProductNote | null {
     ...(r.notes.name_ar ? { nameAr: r.notes.name_ar } : {}),
     color: r.notes.color ?? "#8a6d2f",
     glyph: r.notes.glyph ?? "droplet",
-    ...(r.notes.description ? { description: r.notes.description } : {}),
-    ...(r.notes.description_ar
-      ? { descriptionAr: r.notes.description_ar }
-      : {}),
     kind: r.kind,
   };
 }
@@ -134,6 +131,7 @@ function toProduct(
     id: p.id,
     slug: p.slug,
     title: p.title,
+    gender: p.gender ?? undefined,
     ...(p.title_ar ? { titleAr: p.title_ar } : {}),
     descriptionHtml: p.description_html.replace(/, cash on delivery available\./gi, "."),
     pdpContent: p.pdp_content ?? {},
@@ -171,6 +169,7 @@ function toProduct(
         title: v.title,
         price: Number(v.price),
         stock: null,
+        quantityValue: v.quantity_value == null ? undefined : Number(v.quantity_value), quantityUnit: v.quantity_unit,
         concentration: v.concentration ?? undefined, capacityMl: v.capacity_ml == null ? undefined : Number(v.capacity_ml),
         nameOverride: v.name_override ?? undefined, images: v.images ?? [], useProductImages: v.use_product_images ?? true,
         ...(v.sku ? { sku: v.sku } : {}),
@@ -209,7 +208,7 @@ async function fetchProductsWithRelationsUncached(filter?: {
   const relations = ids.length ? await Promise.all([
     supabase.from("variants").select("*").in("product_id",ids),
     supabase.from("product_collections").select("product_id, collections!inner(slug)").in("product_id",ids),
-    supabase.from("product_notes").select("product_id, kind, position, notes(*)").in("product_id",ids).order("position"),
+    supabase.from("product_notes").select("product_id, kind, position, notes(id,slug,name,name_ar,color,glyph,is_active)").in("product_id",ids).order("position"),
     lineupIds.length ? supabase.from("lineups").select("id, slug, title, title_ar").in("id",lineupIds) : Promise.resolve({data:[],error:null}),
   ]) : [];
   for(const result of relations)if(result.error)throw result.error;
@@ -834,7 +833,7 @@ export async function getNotes(): Promise<Note[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notes")
-    .select("*")
+    .select("id,slug,name,name_ar,color,glyph,is_active")
     .order("name");
   if (error || !data) throw error ?? new Error("notes failed");
   return (data ?? []).filter((n: {is_active?:boolean})=>n.is_active !== false).map(
@@ -845,8 +844,6 @@ export async function getNotes(): Promise<Note[]> {
       name_ar: string | null;
       color: string;
       glyph?: string | null;
-      description: string | null;
-      description_ar: string | null;
     }) => ({
       id: n.id,
       slug: n.slug,
@@ -854,8 +851,6 @@ export async function getNotes(): Promise<Note[]> {
       ...(n.name_ar ? { nameAr: n.name_ar } : {}),
       color: n.color ?? "#8a6d2f",
       glyph: n.glyph ?? "droplet",
-      ...(n.description ? { description: n.description } : {}),
-      ...(n.description_ar ? { descriptionAr: n.description_ar } : {}),
     }),
   );
 }

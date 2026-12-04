@@ -23,8 +23,6 @@ type NoteRow = {
   name_ar: string | null;
   color: string;
   glyph: string | null;
-  description: string | null;
-  description_ar: string | null;
 };
 
 function artwork(value: FormDataEntryValue | null): string {
@@ -91,8 +89,6 @@ function fields(fd: FormData) {
     name_ar: String(fd.get("name_ar") || "").trim() || null,
     color,
     glyph: artwork(fd.get("glyph")),
-    description: String(fd.get("description") || "").trim(),
-    description_ar: String(fd.get("description_ar") || "").trim() || null,
   };
 }
 async function createNote(fd: FormData) {
@@ -319,25 +315,6 @@ function NoteFields({ note }: { note?: NoteRow }) {
       <div className="md:col-span-4">
         <NoteGlyphField initial={note?.glyph} noteId={note?.id} />
       </div>
-      <label className="text-xs md:col-span-2">
-        Definition · English
-        <textarea
-          name="description"
-          defaultValue={note?.description ?? ""}
-          rows={2}
-          className={inputClass}
-        />
-      </label>
-      <label className="text-xs md:col-span-2">
-        Definition · Arabic
-        <textarea
-          name="description_ar"
-          defaultValue={note?.description_ar ?? ""}
-          dir="rtl"
-          rows={2}
-          className={inputClass}
-        />
-      </label>
     </>
   );
 }
@@ -358,7 +335,7 @@ export default async function NotesPage() {
   if (!session) redirect("/admin/login");
   if (session.role !== "super_admin") redirect("/admin/orders");
   const sb = await createClient();
-  const { data, error } = await sb.from("notes").select("*").order("name");
+  const { data, error } = await sb.from("notes").select("id,slug,name,name_ar,color,glyph,is_active").order("name");
   if (error) throw new Error(error.message);
   const notes = (data ?? []) as NoteRow[];
   return (

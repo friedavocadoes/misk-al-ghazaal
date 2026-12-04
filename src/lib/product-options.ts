@@ -12,6 +12,6 @@ export function defaultVariant(product: Pick<Product, "variants">): Variant | un
 export function variantImages(product: Pick<Product, "images">, variant?: Variant): string[] {
   return variant?.useProductImages === false && variant.images?.length ? variant.images : product.images;
 }
-export function variantLabel(concentration: string, capacity: number | null, custom: string): string {
-  return [concentration, capacity ? `${capacity} ml` : ""].filter(Boolean).join(" · ") || custom.trim() || "Standard";
+export function variantLabel(concentration: string, capacity: number | null, custom: string, unit: string = "ml"): string {
+  return [concentration, capacity ? `${capacity} ${unit}` : ""].filter(Boolean).join(" · ") || custom.trim() || "Standard";
 }

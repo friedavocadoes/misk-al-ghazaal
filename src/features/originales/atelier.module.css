@@ -692,72 +692,13 @@
   filter: invert(0.85) sepia(0.1);
   opacity: 0.85;
 }
-.discoveryPanel .panelCopy {
-  width: 57%;
-  margin-left: 0;
-}
-.discoveryPanel .orbitArt {
-  right: -22%;
-  opacity: 0.7;
-}
-.offersPanel:not(:has(:global(.pdp-offers))),
-.discoveryPanel:not(:has(:global(.sample-invitation))) {
+
+
+.offersPanel:not(:has(:global(.pdp-offers))){
   display: none;
 }
-.world :global(.sample-invitation) {
-  border: 1px solid #d2c6a536;
-  background: linear-gradient(120deg, #ffffff08, #ffffff02);
-  box-shadow: inset 0 1px 0 #fff1;
-  border-radius: 2px;
-  padding: 22px;
-  margin-top: 35px;
-  color: inherit;
-}
-.world :global(.sample-invitation-trigger) {
-  background: none;
-  color: inherit;
-  padding: 0;
-  gap: 16px;
-}
-.world :global(.sample-kicker) {
-  display: none;
-}
-.world :global(.sample-invitation-trigger strong) {
-  font-size: 23px;
-  line-height: 1.3;
-  font-weight: 400;
-  letter-spacing: -0.03em;
-}
-.world :global(.sample-invitation-caption) {
-  font-size: 10px;
-  color: inherit;
-  opacity: 0.7;
-  margin-top: 12px;
-}
-.world :global(.sample-seal) {
-  background: #d7c89d10;
-  border: 1px solid #cdbf9844;
-  color: #d3c19a;
-  border-radius: 2px;
-}
-.world :global(.sample-invitation-progress) {
-  background: #ffffff12;
-  margin-top: 24px;
-}
-.world :global(.sample-invitation-progress > span) {
-  background: linear-gradient(90deg, #777f60, #d3c49a);
-}
-.world :global(.sample-incentive) {
-  font-size: 10px;
-  color: inherit;
-  margin-top: 13px;
-}
-.world :global(.sample-mini) {
-  background: #ffffff08;
-  border: 1px solid var(--line);
-  color: inherit;
-  border-radius: 2px;
-}
+
+
 .world :global(.pdp-offers) {
   background: none;
   border: 0;
@@ -1371,7 +1312,6 @@
     align-items: end;
   }
   .panelCopy,
-  .discoveryPanel .panelCopy,
   .offersPanel .panelCopy {
     width: 100%;
     max-width: none;
@@ -1430,23 +1370,8 @@
     width: 65px;
     height: 76px;
   }
-  .discoveryPanel .orbitArt {
-    right: -35%;
-    top: -10%;
-    height: 65%;
-    width: 110%;
-    opacity: 0.65;
-  }
-  .world :global(.sample-invitation) {
-    padding: 18px;
-    margin-top: 25px;
-  }
-  .world :global(.sample-invitation-trigger strong) {
-    font-size: 20px;
-  }
-  .world :global(.sample-seal) {
-    display: none;
-  }
+
+
   .world :global(.offer-pass) {
     min-height: 100px;
   }
@@ -3472,8 +3397,7 @@
   outline: 2px solid var(--studio-rim);
   outline-offset: 3px;
 }
-.stickyProduct :global(.rating-primary),
-.stickyProduct :global(.sample-invitation) {
+.stickyProduct :global(.rating-primary){
   background: linear-gradient(
     145deg,
     var(--studio-card-light),

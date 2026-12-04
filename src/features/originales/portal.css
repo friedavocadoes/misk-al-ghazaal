@@ -13,77 +13,18 @@ body[data-originales="true"] [role="dialog"] {
   color: #efeee4;
   border-color: #ded2ab33;
 }
-body[data-originales="true"] .sample-drawer {
-  background:
-    radial-gradient(ellipse at 95% 8%, #77603d24, transparent 65%), #191e14;
-  color: #efeee4;
-}
-body[data-originales="true"] .sample-discovery-card {
-  background: #ffffff04;
-  border: 1px solid #d3c29d30;
-  border-radius: 2px;
-  color: inherit;
-}
-body[data-originales="true"] .sample-artwork {
-  background: radial-gradient(ellipse, #a6a87514, transparent 70%);
-}
-body[data-originales="true"] .sample-artwork-halo {
-  background: #9da76e15;
-}
-body[data-originales="true"] .sample-categories button {
-  border-radius: 2px;
-  background: #ffffff06;
-  border-color: #d3c29d2b;
-  color: inherit;
-}
-body[data-originales="true"] .sample-categories button[aria-pressed="true"] {
-  background: #b6a77a20;
-  border-color: #d3c29d66;
-}
-body[data-originales="true"] .sample-drawer .bg-white {
-  background: #23291c;
-}
+
 body[data-originales="true"] [role="dialog"] .bg-white {
   background: #23291c;
 }
-body[data-originales="true"] .note-tooltip-inner {
-  background:
-    radial-gradient(
-      ellipse at 0 0,
-      color-mix(in srgb, var(--note-tint, #887767) 18%, transparent),
-      transparent 75%
-    ),
-    var(--note-fill);
-  color: #efeee4;
-  border: 1px solid color-mix(in srgb, var(--note-tint, #887767) 36%, #ded4c025);
-}
-body[data-originales="true"] .note-tooltip-glyph {
-  background: color-mix(in srgb, var(--note-tint, #887767) 15%, #ece8e0);
-}
-body[data-originales="true"] .note-tooltip-inner .text-gold {
-  color: color-mix(in srgb, var(--note-tint, #887767) 28%, #f2e8db);
-}
+
 body[data-originales="true"] [data-fly-to-bag] {
   background: #252b1c !important;
   border-color: #d3bd8566 !important;
   border-radius: 2px !important;
   box-shadow: 0 12px 28px -10px #000b !important;
 }
-/* Popover.Content is also a dialog: keep its outer rounded surface transparent. */
-body[data-originales="true"] .note-tooltip-card {
-  --note-fill: color-mix(in srgb, var(--note-tint, #887767) 20%, #17161a);
-  background: transparent;
-  border: 0;
-  border-radius: 14px;
-}
-body[data-originales="true"] .note-tooltip-surface {
-  border-radius: 14px;
-  overflow: hidden;
-  isolation: isolate;
-}
-body[data-originales="true"] .note-tooltip-arrow {
-  fill: var(--note-fill);
-}
+
 
 @keyframes originales-menu-in {
   from {

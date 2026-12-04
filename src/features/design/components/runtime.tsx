@@ -1,4 +1,5 @@
 "use client";
+import {SampleExperience} from "@/components/blocks/SampleExperience";
 import {
   createContext,
   useContext,
@@ -93,7 +94,7 @@ export function DesignRuntime({
       }}
     >
       <LocaleProvider locale={locale} t={t}>
-        {children}
+        <SampleExperience>{children}</SampleExperience>
       </LocaleProvider>
     </Runtime.Provider>
   );

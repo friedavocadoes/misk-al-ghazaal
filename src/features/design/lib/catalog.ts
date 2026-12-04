@@ -1,3 +1,4 @@
+import {productGender,variantSize} from "@/lib/product-metadata";
 import type { Product as SourceProduct } from "@/lib/types";
 import { publicProduct } from "@/lib/public-catalog";
 import type { Product } from "./commerce/types";
@@ -29,8 +30,6 @@ export function toDesignProduct(
     (["originales", "noorjes", "gazaal"] as const).find(
       (k) => source.lineupSlug === k,
     ) ?? null;
-  const him = source.categorySlugs.includes("for-him"),
-    her = source.categorySlugs.includes("for-her");
   const profile = source.pdpContent;
   const longevity = Number(profile?.longevity),
     projection = Number(profile?.projection);
@@ -41,11 +40,9 @@ export function toDesignProduct(
     name: variant?.nameOverride ?? tx(source.title, source.titleAr, locale),
     category,
     line,
-    gender: him && !her ? "men" : her && !him ? "women" : "unisex",
+    gender: productGender(source)==="male"?"men":productGender(source)==="female"?"women":"unisex",
     concentration: variant?.concentration ?? "",
-    size: variant?.capacityMl
-      ? `${variant.capacityMl} ml`
-      : (variant?.title ?? null),
+    size: variantSize(variant) || null,
     price: variant?.price ?? source.price,
     originalPrice: source.compareAtPrice ?? null,
     currency: "AED",

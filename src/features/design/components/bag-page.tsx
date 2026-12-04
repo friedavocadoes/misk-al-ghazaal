@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import {useBrowserReady} from "@/lib/use-browser-ready";
 import { useCart, cartTotals } from "@/features/design/lib/cart";
 import { useBagQuote } from "../lib/use-bag-quote";
-import { SamplePicker } from "@/components/blocks/SamplePicker";
 import { PdpOffers } from "@/components/blocks/PdpOffers";
 import { useCatalog } from "@/features/design/components/runtime";
 import { money } from "@/features/design/lib/format";
@@ -120,7 +119,7 @@ export function BagPage() {
             })}
           </div>
           <div className="summary-box order-summary">
-            <SamplePicker subtotal={pricing.quote?.subtotal ?? 0} />
+
             <PdpOffers
               slug=""
               price={pricing.quote?.subtotal ?? 0}

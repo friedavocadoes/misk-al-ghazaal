@@ -1,4 +1,5 @@
-import { CONCENTRATIONS, variantLabel } from "@/lib/product-options";
+import { normalizeConcentration, readProductQuantity, readProductGender } from "@/lib/product-metadata";
+import { variantLabel } from "@/lib/product-options";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -21,10 +22,10 @@ async function createProduct(formData: FormData): Promise<{ ok: boolean; id?: st
   const price = Number(formData.get("price") || 0);
   if (!(price > 0)) return { ok: false, error: "Price must be above zero." };
 
-  const concentration=String(formData.get("concentration")||"");
-  const capacity=formData.get("capacity_ml")?Number(formData.get("capacity_ml")):null;
+  const concentration=normalizeConcentration(formData.get("concentration"));
+  const {value:capacity,unit}=readProductQuantity(formData);
   const vPrice=Number(formData.get("v_price")||price),stock=null;
-  if((concentration&&!CONCENTRATIONS.some(c=>c===concentration)) || (concentration&&!capacity) || (capacity!==null && (!Number.isFinite(capacity)||capacity<=0)) || !Number.isFinite(vPrice)||vPrice<=0)return {ok:false,error:"Check concentration, capacity, price."};
+  if((concentration&&!capacity) || (capacity!==null && (!Number.isFinite(capacity)||capacity<=0)) || !Number.isFinite(vPrice)||vPrice<=0)return {ok:false,error:"Check concentration, capacity, price."};
   const { data: existing } = await supabase.from("products").select("id").eq("slug", slug).single();
   if (existing) return { ok: false, error: "That slug is already taken." };
 
@@ -36,11 +37,13 @@ async function createProduct(formData: FormData): Promise<{ ok: boolean; id?: st
     images = [];
   }
 
+  if(concentration){const {error}=await supabase.from("product_concentrations").upsert({name:concentration},{onConflict:"name"});if(error)throw new Error("Could not save concentration. Apply migration_product_metadata_20261204.sql.");}
   const { data: product, error: pErr } = await supabase
     .from("products")
     .insert({
       slug,
       title,
+      gender: readProductGender(formData.get("gender")),
       title_ar: String(formData.get("title_ar") || "") || null,
       price:vPrice,
       bestseller_mode:formData.get("is_best_seller")==="on"?"pinned":"auto",
@@ -60,8 +63,8 @@ async function createProduct(formData: FormData): Promise<{ ok: boolean; id?: st
 
   const {error:vErr}=await supabase.from("variants").insert({
     product_id: productId,
-    title: variantLabel(concentration,capacity,String(formData.get("v_title")||"")),
-    concentration:concentration||null,capacity_ml:capacity,
+    title: variantLabel(concentration,capacity,String(formData.get("v_title")||""),unit),
+    concentration:concentration||null,capacity_ml:unit==="ml"?capacity:null,quantity_value:capacity,quantity_unit:unit,
     price: vPrice > 0 ? vPrice : price,
     stock,
     sku: String(formData.get("v_sku") || "") || null,
@@ -101,6 +104,7 @@ export default async function NewProductPage() {
     supabase.from("collections").select("id,title").is("deleted_at", null).order("sort"),
   ]);
 
+  const {data:strengths}=await supabase.from("product_concentrations").select("name").order("name");
   return (
     <>
       <AdminNav email={session.email} role={session.role} />
@@ -110,6 +114,7 @@ export default async function NewProductPage() {
         </p>
         <h1 className="font-display text-3xl">New product</h1>
         <ProductCreateForm
+          concentrations={(strengths??[]).map(s=>s.name)}
           lists={{
             lineups: (lineups as { id: string; title: string }[] | null) ?? [],
             rituals: (rituals as { id: string; title: string }[] | null) ?? [],

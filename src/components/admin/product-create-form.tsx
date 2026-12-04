@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { CONCENTRATIONS } from "@/lib/product-options";
+import { ConcentrationField } from "./concentration-field";
 import { MultiImageUploader } from "./multi-image-uploader";
 import { toast } from "./admin-form";
 
@@ -17,8 +17,10 @@ export interface CreateLists {
     collection links in one pass (no Supabase dashboard detours). */
 export function ProductCreateForm({
   lists,
+  concentrations=[],
   create,
 }: {
+  concentrations?: string[];
   lists: CreateLists;
   create: (
     formData: FormData,
@@ -27,6 +29,8 @@ export function ProductCreateForm({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [concentration,setConcentration]=useState("");
+  const [unit,setUnit]=useState("ml");
+  const [unitEdited,setUnitEdited]=useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [slugTouched, setSlugTouched] = useState(false);
   const [prefix] = useState(() => `new-${Date.now()}`);
@@ -114,6 +118,7 @@ export function ProductCreateForm({
             />
           </label>
         </div>
+        <label className="block text-sm">Audience<select name="gender" className={field}><option value="unisex">Unisex</option><option value="female">Female</option><option value="male">Male</option></select></label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm">
             Lineup
@@ -161,7 +166,7 @@ export function ProductCreateForm({
                 key={c.id}
                 className="flex cursor-pointer items-center gap-2 py-0.5"
               >
-                <input type="checkbox" name="collections" value={c.id} />
+                <input type="checkbox" name="collections" value={c.id} onChange={e=>{if(!unitEdited){const chosen=new FormData(e.currentTarget.form!).getAll("collections");setUnit(lists.collections.some(c=>chosen.includes(c.id)&&/bakhoor|dukhoon|dukhoor|incense/i.test(c.title))?"gm":"ml");}}} />
                 {c.title}
               </label>
             ))}
@@ -187,8 +192,9 @@ export function ProductCreateForm({
 
         <section className="space-y-3 border border-ink/10 bg-white p-6">
           <h2 className="font-display text-xl">First option</h2>
-          <label className="block text-sm">Concentration<select name="concentration" value={concentration} onChange={e=>setConcentration(e.target.value)} className={field}><option value="">Other product / no concentration</option>{CONCENTRATIONS.map(c=><option key={c}>{c}</option>)}</select></label>
-          <label className="block text-sm">Capacity (ml)<input name="capacity_ml" type="number" min="0.1" step="0.1" required={!!concentration} placeholder="e.g. 100" className={field}/></label>
+          <label className="block text-sm">Concentration<ConcentrationField value={concentration} onChange={setConcentration} options={concentrations} className={field}/></label>
+          <label className="block text-sm">Quantity<input name="quantity_value" type="number" min="0.1" step="0.1" required={!!concentration} placeholder="e.g. 100" className={field}/></label>
+          <label className="block text-sm">Unit<select name="quantity_unit" className={field} value={unit} onChange={e=>{setUnit(e.target.value);setUnitEdited(true);}}><option value="ml">ml — liquid / perfume</option><option value="gm">gm — bakhoor / dukhoon</option></select></label>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <label className="block">
               Custom label (other products)

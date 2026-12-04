@@ -20,8 +20,6 @@ import { defaultVariant } from "@/lib/product-options";
 import { flyToBag } from "@/lib/fly-to-bag";
 import { VariantPicker } from "./VariantPicker";
 import { NoteGlyph } from "@/components/ui/note-glyphs";
-import { NoteTooltip } from "@/components/product/NoteTooltip";
-import { SamplePicker } from "@/components/blocks/SamplePicker";
 import { atelierGsap } from "./atelier-gsap";
 import { PRODUCT_FRAMES } from "./motion-config";
 import { editionFor, originalesPath } from "./config";
@@ -693,7 +691,7 @@ export function OriginalesProduct({
               )}
               <a
                 href={
-                  product.notes.length ? "#fragrance-notes" : "#the-discovery"
+                  product.notes.length ? "#fragrance-notes" : "#originales-purchase"
                 }
                 className={s.textLink}
               >
@@ -732,19 +730,13 @@ export function OriginalesProduct({
                       </header>
                       <div className={s.noteTiles}>
                         {notes.map((note) => (
-                          <NoteTooltip
-                            key={note.id}
-                            note={note}
-                              tint={edition.accent}
-                            locale={locale}
-                            className={s.noteTile}
-                          >
+                          <span key={note.id} className={s.noteTile}>
                             <NoteGlyph
                               glyph={note.glyph}
                               className={s.noteGlyph}
                             />
                             <span>{tx(note.name, note.nameAr, locale)}</span>
-                          </NoteTooltip>
+                          </span>
                         ))}
                       </div>
                     </section>
@@ -753,21 +745,6 @@ export function OriginalesProduct({
               </div>
             </AtelierPanel>
           )}
-          <AtelierPanel
-            id="the-discovery"
-            art="orbit"
-            className={s.discoveryPanel}
-          >
-            <div className={s.panelCopy}>
-              <p className={s.kicker}>THE DISCOVERY / ORIGINALES</p>
-              <h2>
-                {ar
-                  ? "مساحة لاكتشاف آخر."
-                  : "There is always more to discover."}
-              </h2>
-              <SamplePicker subtotal={price * safeQty} product />
-            </div>
-          </AtelierPanel>
           <AtelierPanel art="orbit" className={s.storePanel}>
             <div className={s.sharedContent}>{stores}</div>
           </AtelierPanel>

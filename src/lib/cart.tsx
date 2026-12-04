@@ -1,4 +1,5 @@
 "use client";
+import {guardedCartChange} from "./cart-change-guard";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { haptic,cartFeedbackKind } from "./haptics";
@@ -177,13 +178,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const remove = useCallback((slug: string, variantId?: string) => {
+    const before=analyticsLines.current;
+    guardedCartChange(before.filter(l=>!same(l,slug,variantId)),()=>{
     const old=analyticsLines.current.find(l=>same(l,slug,variantId));
     if(old){haptic("close");trackEvent("remove_from_cart",{product_id:slug,quantity:old.qty,variant_id:variantId});cartSignal(analyticsLines.current.length===1,"remove",slug);}
     setLines((prev) => prev.filter((l) => !same(l, slug, variantId)));
+    });
   }, []);
 
   const setQty = useCallback((slug: string, variantId: string | undefined, qty: number) => {
     const old=analyticsLines.current.find(l=>same(l,slug,variantId));
+    const next=analyticsLines.current.flatMap(l=>same(l,slug,variantId)?qty<=0?[]:[{...l,qty:Math.min(20,qty)}]:[l]);
+    const apply=()=>{
     const delta=Math.min(20,Math.max(0,qty))-(old?.qty ?? 0);
     if(old && delta)haptic("step");
     if(old && delta) trackEvent(delta>0?"add_to_cart":"remove_from_cart",{product_id:slug,quantity:Math.abs(delta),variant_id:variantId});
@@ -193,6 +199,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ? prev.filter((l) => !same(l, slug, variantId))
         : prev.map((l) => (same(l, slug, variantId) ? { ...l, qty: Math.min(20, qty) } : l)),
     );
+    };
+    if(old && qty<old.qty)guardedCartChange(next,apply);else apply();
   }, []);
 
   const clear = useCallback(() => {

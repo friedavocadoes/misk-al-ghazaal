@@ -18,7 +18,7 @@ import { formatAED } from "@/lib/utils";
 import { useCart } from "@/lib/cart";
 import { useCartMeta, cartVariantMeta } from "@/lib/cart-meta";
 import { DeliveryAddress } from "@/components/blocks/DeliveryAddress";
-import {SamplePicker} from "@/components/blocks/SamplePicker";
+import {SelectedSampleRows,EditSamples} from "@/components/blocks/SampleExperience";
 import {readSamples} from "@/lib/sample-tiers";
 import { CheckoutOffers } from "@/components/blocks/CheckoutOffers";
 import { celebrate } from "@/lib/confetti";
@@ -721,8 +721,9 @@ export default function CheckoutPage() {
                 </li>
               );
             })}
+            <SelectedSampleRows/>
           </CheckoutItems>
-          <div className="shrink-0 border-t border-ink/10 pt-3"><SamplePicker subtotal={quote?.subtotal ?? 0} compact /></div>
+          <div className="shrink-0 border-t border-ink/10 pt-3"><EditSamples/></div>
           <dl className="shrink-0 space-y-1.5 border-t border-ink/10 pt-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-fog">{ar ? "المجموع الفرعي" : "Subtotal"}</dt>

@@ -229,15 +229,7 @@ html.storefront-design[lang="ar"] .font-display {
 .storefront-design .contact-page .letter-envelope {
   color: var(--color-primary);
 }
-.storefront-design .order-passport,
-.storefront-design .sample-invitation {
-  background: var(--color-card);
-  border-radius: var(--r-md);
-  border: 0;
-}
-.storefront-design .sample-invitation-trigger {
-  border-radius: var(--r-md);
-}
+
 .storefront-design .legal-copy {
   font-family: var(--font-serif-stack);
 }
@@ -644,7 +636,7 @@ body.storefront-design:not([data-originales]) .coupon-info-popover{border-radius
 
 .storefront-design .checkout-referral-applied{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #095e6633;border-radius:14px;background:#edf5f2;}
 .storefront-design .checkout-surface aside{scrollbar-color:#82a8a3 transparent;}
-.storefront-design .checkout-surface .sample-invitation>button{padding:14px;border:1px solid #095e6626;border-radius:14px;background:var(--color-bg);}
+
 body.storefront-design:not([data-originales]) .maison-button[class*=" bg-red-"]{background:var(--color-error);color:var(--color-bg);}
 
 .storefront-design .checkout-code-success{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;line-height:1.5;color:var(--color-primary);}

@@ -1,4 +1,20 @@
 /* Main-store product details. Originales retains its independent presentation. */
+.maison-product-page .pdp-metadata { margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: var(--color-muted); }
+.maison-product-page .pdp-notes-accordion .pdp-composition { padding: 0; margin: 0; border: 0; background: none; }
+.maison-product-page .pdp-notes-accordion .pdp-composition > .text-center { display: none; }
+.maison-product-page .pdp-notes-accordion .composition-tiers { margin-top: 0; gap: 12px; }
+.maison-product-page .pdp-notes-accordion .composition-tier { padding: 8px 0; }
+.maison-product-page .pdp-notes-accordion .composition-tier h3 { margin-top: 0; font-size: 10px; }
+.maison-product-page .pdp-notes-accordion .composition-tier ul { margin-top: 12px; gap: 12px; }
+.maison-product-page .pdp-notes-accordion .pyramid-note { width: 100%; gap: 6px; }
+.maison-product-page .pdp-notes-accordion .composition-note-trigger { display: flex; flex-direction: column; gap: 4px; padding: 0; cursor: default; background: none; }
+.maison-product-page .pdp-notes-accordion .composition-note-trigger svg { width: 44px; height: 44px; }
+.maison-product-page .pdp-notes-accordion .pdp-section { margin-block: 16px 0; padding: 0; }
+.maison-product-page .pdp-store-list { display: grid; gap: 20px; }
+.maison-product-page .pdp-store-list article + article { padding-top: 16px; border-top: 1px solid var(--pdp-line); }
+.maison-product-page .pdp-store-list h3 { font-size: 16px; font-weight: 500; margin: 0 0 6px; }
+.maison-product-page .pdp-store-list p { margin: 4px 0; font-size: 13px; color: var(--color-muted); }
+.maison-product-page .pdp-store-list a { display: inline-block; margin-top: 10px; margin-inline-end: 18px; font-size: 12px; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
 .maison-product-page {
   --pdp-line: rgb(var(--color-primary-rgb) / .12);
   --pdp-section-gap: clamp(28px, 4vw, 48px);
@@ -9,7 +25,7 @@
   color: var(--color-muted);
   transition: none;
 }
-.maison-product-page .pdp-note-preview li button {
+.maison-product-page .pdp-note-preview li > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -18,7 +34,7 @@
   background: rgb(var(--color-primary-rgb) / .04);
   transition: background-color .2s, color .2s;
 }
-.maison-product-page .pdp-note-preview li button:is(:hover, :focus-visible, [data-state="open"]) {
+.maison-product-page .pdp-note-preview li > span:is(:hover, :focus-visible, [data-state="open"]) {
   background: rgb(var(--color-primary-rgb) / .12);
   color: var(--color-primary);
 }
@@ -129,8 +145,6 @@
 .maison-product-page .rating-stars button:is(:hover, [aria-pressed="true"]) { background: var(--color-secondary); border-color: transparent; }
 .maison-product-page .rating-primary { display: inline-flex; padding: 12px 20px; border-radius: var(--r-pill); background: var(--color-primary); color: var(--color-bg); font-size: 15px; }
 .maison-product-page .rating-stage textarea { width: 100%; padding: 14px 16px; border: 1px solid var(--pdp-line); background: var(--color-bg); border-radius: var(--r-sm); color: var(--color-ink); }
-body.storefront-design:not([data-originales]) .note-tooltip-inner { background: var(--color-card, #fff); border: 1px solid rgb(var(--color-primary-rgb) / .15); color: var(--color-ink); }
-body.storefront-design:not([data-originales]) .note-tooltip-arrow { fill: var(--color-card, #fff); }
 @media (min-width: 768px) {
   .maison-product-page .review-workspace:not(.has-reviews) .rating-glass { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: center; }
   .maison-product-page .review-workspace:not(.has-reviews) .rating-glass > :not(.rating-stars) { grid-column: 1; }
@@ -143,3 +157,5 @@ body.storefront-design:not([data-originales]) .note-tooltip-arrow { fill: var(--
   .maison-product-page .composition-note-trigger > [aria-hidden="true"] { width: 44px; height: 44px; }
   .maison-product-page .review-workspace .rating-glass { padding: 20px 16px; }
 }
+
+.maison-product-page .pdp-notes-accordion .composition-note-trigger > [aria-hidden="true"] { width: 44px; height: 44px; }

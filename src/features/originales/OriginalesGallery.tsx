@@ -10,7 +10,6 @@ import { flyToBag } from "@/lib/fly-to-bag";
 import type { Product } from "@/lib/types";
 import { tx } from "@/lib/i18n";
 import { NoteGlyph } from "@/components/ui/note-glyphs";
-import { NoteTooltip } from "@/components/product/NoteTooltip";
 import { editionFor, originalesPath } from "./config";
 import { COLLECTION_STORY, editionStory } from "./story";
 import { AtelierBagButton } from "./AtelierControls";
@@ -883,13 +882,7 @@ export function OriginalesGallery({
                                     {product.notes
                                       .filter((n) => n.kind === kind)
                                       .map((note) => (
-                                        <NoteTooltip
-                                          key={`${note.id}-${note.kind}`}
-                                          note={note}
-                                          tint={edition.accent}
-                                          locale={ar ? "ar" : "en"}
-                                          className={s.galleryNote}
-                                        >
+                                        <span key={`${note.id}-${note.kind}`} className={s.galleryNote}>
                                           <NoteGlyph
                                             glyph={note.glyph}
                                             className={s.galleryNoteGlyph}
@@ -901,7 +894,7 @@ export function OriginalesGallery({
                                               ar ? "ar" : "en",
                                             )}
                                           </span>
-                                        </NoteTooltip>
+                                        </span>
                                       ))}
                                   </div>
                                 </section>

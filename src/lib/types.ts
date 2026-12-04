@@ -10,12 +10,15 @@ export interface Variant {
   sku?: string;
   concentration?: string;
   capacityMl?: number;
+  quantityValue?: number;
+  quantityUnit?: "ml" | "gm";
   nameOverride?: string;
   images?: string[];
   useProductImages?: boolean;
 }
 
 export interface Product {
+  gender?: "unisex" | "female" | "male";
   id: string;
   slug: string;
   title: string;

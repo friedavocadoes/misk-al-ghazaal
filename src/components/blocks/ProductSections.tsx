@@ -12,7 +12,6 @@ import { L } from "@/lib/site";
 import { pick, tx } from "@/lib/i18n";
 import type { Locale } from "@/i18n/routing";
 import type { Product, Review } from "@/lib/types";
-import { NoteTooltip } from "@/components/product/NoteTooltip";
 import { NoteGlyph } from "@/components/ui/note-glyphs";
 import { SafeImage } from "@/components/ui/safe-image";
 import { ReviewForm } from "@/components/blocks/ReviewForm";
@@ -55,9 +54,11 @@ function Stars({
 export async function NotesBrief({
   product,
   locale,
+  compact = false,
 }: {
   product: Product;
   locale: Locale;
+  compact?: boolean;
 }) {
   if (!product.notes.length) return null;
   const t = await getTranslations({ locale, namespace: "Product" });
@@ -92,11 +93,7 @@ export async function NotesBrief({
                     key={n.id}
                     className="pyramid-note flex w-full flex-col items-center gap-3 sm:w-20 md:w-24"
                   >
-                    <NoteTooltip
-                      note={n}
-                      locale={locale}
-                      className="composition-note-trigger"
-                    >
+                    <span className="composition-note-trigger">
                       <NoteGlyph
                         glyph={n.glyph}
                         className="size-16 sm:size-20 md:size-24"
@@ -104,7 +101,7 @@ export async function NotesBrief({
                       <span className="text-[10px] leading-snug text-espresso sm:text-[11px]">
                         {tx(n.name, n.nameAr, locale)}
                       </span>
-                    </NoteTooltip>
+                    </span>
                   </li>
                 ))}
                 {!items.length && (
@@ -120,7 +117,7 @@ export async function NotesBrief({
           );
         })}
       </div>
-      {(product.notesImageDesktop || product.notesImageMobile) && (
+      {!compact && (product.notesImageDesktop || product.notesImageMobile) && (
         <div className="mt-6 text-center">
           <Link
             href="#detailed-notes"
@@ -208,14 +205,16 @@ export async function RitualSection({
 export function DetailedNotes({
   product,
   locale,
+  id = "detailed-notes",
 }: {
   product: Product;
   locale: Locale;
+  id?: string;
 }) {
   if (!product.notesImageDesktop && !product.notesImageMobile) return null;
   const alt = pick(L("Fragrance notes", "النوتات العطرية"), locale);
   return (
-    <section id="detailed-notes" className="pdp-artwork scroll-mt-24">
+    <section id={id} className="pdp-artwork scroll-mt-24">
       {product.notesImageDesktop && (
         // eslint-disable-next-line @next/next/no-img-element
         <img

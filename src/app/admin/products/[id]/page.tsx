@@ -1,3 +1,4 @@
+import {readProductGender} from "@/lib/product-metadata";
 import { ProductNotesField } from "@/components/admin/product-notes-field";
 import { assertAdminWrite } from "@/lib/admin-write";
 import Link from "next/link";
@@ -84,6 +85,7 @@ async function saveProduct(formData: FormData) {
     .from("products")
     .update({
       title: String(formData.get("title")),
+      gender: readProductGender(formData.get("gender")),
       title_ar: String(formData.get("title_ar") || "") || null,
       price: Number(formData.get("price")),
       compare_at: formData.get("compare_at")
@@ -139,6 +141,7 @@ async function saveProduct(formData: FormData) {
     summary: `Updated product details for “${String(formData.get("title"))}”`,
     details: {
       title: String(formData.get("title")),
+      gender: readProductGender(formData.get("gender")),
       price: Number(formData.get("price")),
       compare_at: formData.get("compare_at")
         ? Number(formData.get("compare_at"))
@@ -466,7 +469,7 @@ export default async function ProductDetail(props: {
   ] = await Promise.all([
     supabase.from("lineups").select("id, title").order("sort"),
     supabase.from("rituals").select("id, title").order("title"),
-    supabase.from("notes").select("*").order("name"),
+    supabase.from("notes").select("id,slug,name,name_ar,color,glyph,is_active").order("name"),
     supabase
       .from("product_notes")
       .select("note_id, kind, position")
@@ -567,6 +570,7 @@ export default async function ProductDetail(props: {
             </a>
             <form action={moveToBin}>
               <input type="hidden" name="id" value={p.id} />
+                <label className="block text-sm">Audience<select name="gender" defaultValue={p.gender??""} className="mt-1 w-full border border-ink/20 bg-white p-3"><option value="">Use existing collections</option><option value="unisex">Unisex</option><option value="female">Female</option><option value="male">Male</option></select></label>
               <ActionButton danger>Delete</ActionButton>
             </form>
           </div>
@@ -939,6 +943,8 @@ export default async function ProductDetail(props: {
                 </ActionButton>
               </AdminForm>
               <ProductVariantsEditor
+                defaultUnit={/bakhoor|dukhoon|dukhoor|incense/i.test(p.title)?"gm":"ml"}
+                concentrations={(await supabase.from("product_concentrations").select("name").order("name")).data?.map(s=>s.name)??[]}
                 productId={p.id}
                 variants={variants ?? []}
                 price={p.price}

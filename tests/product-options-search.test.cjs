@@ -19,11 +19,11 @@ test('availability is manual and legacy inventory counts are ignored',()=>{
 });
 test('dependent sizes never invent a missing concentration/size combination',()=>{
  const React=require('react');const {renderToStaticMarkup}=require('react-dom/server');
- const {VariantPicker}=load('src/components/product/VariantPicker.tsx',{'@/lib/product-options':options,'@/lib/utils':{cn:(...s)=>s.filter(Boolean).join(' ')}});
+ const {VariantPicker}=load('src/components/product/VariantPicker.tsx',{'@/lib/product-metadata':load('src/lib/product-metadata.ts'),'@/lib/product-options':options,'@/lib/utils':{cn:(...s)=>s.filter(Boolean).join(' ')}});
  const edt=renderToStaticMarkup(React.createElement(VariantPicker,{product,variant:variants[2],onSelect:()=>{}}));
- assert.match(edt,/100 ml/);assert.doesNotMatch(edt,/50 ml/);
+ assert.match(edt,/100ml/);assert.doesNotMatch(edt,/50ml/);
  const edp=renderToStaticMarkup(React.createElement(VariantPicker,{product,variant:variants[1],onSelect:()=>{}}));
- assert.match(edp,/50 ml/);assert.match(edp,/100 ml/);assert.doesNotMatch(edp,/Out of stock/);
+ assert.match(edp,/50ml/);assert.match(edp,/100ml/);assert.doesNotMatch(edp,/Out of stock/);
 });
 test('index searches English, Arabic, notes, prefixes and spelling mistakes',()=>{
  const engine=search.createSearchIndex([search.searchDocument(product),search.searchDocument({...product,id:'rose',slug:'rose',title:'Rose Essence',titleAr:'ورد',notes:[],categorySlugs:[]})]);

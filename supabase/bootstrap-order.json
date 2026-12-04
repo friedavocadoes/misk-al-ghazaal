@@ -59,7 +59,8 @@
     "migration_tap_failure_details.sql",
     "migration_hero_video_direct_upload.sql",
     "migration_storefront_redesign.sql",
-    "migration_access_hardening_20261204.sql"
+    "migration_access_hardening_20261204.sql",
+    "migration_product_metadata_20261204.sql"
   ],
   "catalogData": [
     "migration_catalog_perfume_notes_20261109.sql"

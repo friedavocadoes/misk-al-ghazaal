@@ -7,6 +7,7 @@ function toCard(p: Product) {
     id: p.id,
     slug: p.slug,
     title: p.title,
+    gender: p.gender,
     ...(p.titleAr ? { titleAr: p.titleAr } : {}),
     descriptionHtml: "",
     price: p.price,
