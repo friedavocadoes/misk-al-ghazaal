@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "@/i18n/navigation";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCatalog } from "@/features/design/components/runtime";
@@ -21,7 +21,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   useEffect(() => input.current?.focus(), []);
   const results = useMemo(
     () => (q.trim() ? searchProducts(q) : getBestSellers(6)),
-    [q],
+    [q,searchProducts,getBestSellers],
   );
   const popular = [t.nav.oud, t.nav.bakhoor, t.nav.perfumes, t.nav.gifts];
 

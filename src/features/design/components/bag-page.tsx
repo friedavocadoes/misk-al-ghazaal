@@ -1,7 +1,7 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
 import { Link } from "@/i18n/navigation";
-import { useEffect, useState } from "react";
+import {useBrowserReady} from "@/lib/use-browser-ready";
 import { useCart, cartTotals } from "@/features/design/lib/cart";
 import { useBagQuote } from "../lib/use-bag-quote";
 import { SamplePicker } from "@/components/blocks/SamplePicker";
@@ -20,8 +20,7 @@ export function BagPage() {
   const { getProduct, getBestSellers } = useCatalog();
   const { t, locale, href } = useLocale();
   const { lines, setQty, remove, giftWrap } = useCart();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted=useBrowserReady();
   if (!mounted) return <div className="section" />;
   const totals = cartTotals(lines, giftWrap);
   return (

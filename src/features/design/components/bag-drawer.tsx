@@ -1,14 +1,13 @@
 "use client";
 import {useScrollLock} from "../lib/use-scroll-lock";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
+import {useBrowserReady} from "@/lib/use-browser-ready";
 import { Link } from "@/i18n/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useDialog } from "@/features/design/lib/use-dialog";
 import { EmptyState } from "./ui/empty-state";
 import { useCart, cartTotals } from "@/features/design/lib/cart";
 import { useBagQuote } from "../lib/use-bag-quote";
-import { SamplePicker } from "@/components/blocks/SamplePicker";
-import { PdpOffers } from "@/components/blocks/PdpOffers";
 import { useCatalog } from "@/features/design/components/runtime";
 import { money } from "@/features/design/lib/format";
 import { gsap, MOTION } from "@/features/design/lib/gsap";
@@ -60,8 +59,7 @@ export function BagDrawer() {
   const { lines, open, setOpen, setQty, remove, giftWrap, add } = useCart();
   const panel = useRef<HTMLDivElement>(null);
   useDialog(panel, open, () => setOpen(false));
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted=useBrowserReady();
 
   useScrollLock(open);
   useEffect(() => {

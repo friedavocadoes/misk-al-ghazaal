@@ -1,7 +1,7 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
 import { Link } from "@/i18n/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/features/design/lib/commerce/types";
 import { productHref } from "@/features/design/lib/commerce/href";
 import { useCart, useWishlist } from "@/features/design/lib/cart";
@@ -9,7 +9,6 @@ import { useLocale } from "./providers";
 import { Price, Rating } from "./ui/price";
 import { IconHeart, IconPlus } from "./ui/icons";
 import { ImageFallback } from "./ui/empty-state";
-import { fmt } from "./providers";
 
 export { productHref };
 
@@ -28,6 +27,17 @@ export function ProductCard({
   const [main, alt] = p.images;
   const [altRequested, setAltRequested] = useState(false);
   const [altLoaded, setAltLoaded] = useState(false);
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cancelPreview = () => { clearTimeout(previewTimer.current); previewTimer.current = undefined; };
+  const requestPreview = () => {
+    if (!alt || altRequested || previewTimer.current) return;
+    previewTimer.current = setTimeout(() => {
+      previewTimer.current = undefined;
+      // Cards passing beneath a stationary cursor during inertia aren't hover intent.
+      if (!document.documentElement.classList.contains("lenis-scrolling")) setAltRequested(true);
+    }, 180);
+  };
+  useEffect(() => () => clearTimeout(previewTimer.current), []);
 
   return (
     <article
@@ -37,7 +47,9 @@ export function ProductCard({
     >
       <div className="card-media-wrap">
         <Link href={href(productHref(p))} prefetch={false} aria-label={p.name}
-          onPointerEnter={e => { if (e.pointerType === "mouse") setAltRequested(true); }}
+          onPointerEnter={e => { if (e.pointerType === "mouse") requestPreview(); }}
+          onPointerMove={e => { if (e.pointerType === "mouse") requestPreview(); }}
+          onPointerLeave={cancelPreview}
           onFocus={() => setAltRequested(true)}>
           <div className="card-media" ref={media}>
             {!main && <ImageFallback label={t.ux.noImage} />}

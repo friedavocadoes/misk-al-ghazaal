@@ -1,5 +1,6 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
+import OriginalImage from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { gsap, MOTION } from "@/features/design/lib/gsap";
 import { useDialog } from "@/features/design/lib/use-dialog";
@@ -115,7 +116,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
           aria-label={name}
         >
           <div className="zoom-frame">
-            <Image
+            <OriginalImage
               src={images[i]}
               alt={name}
               fill

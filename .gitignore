@@ -20,6 +20,7 @@
 # production
 /build
 /bootstrap.sql
+/public/media-derived/
 
 # misc
 .DS_Store

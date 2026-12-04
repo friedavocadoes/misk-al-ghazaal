@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "media:build": "node scripts/build-media-variants.mjs",
+    "prebuild": "node scripts/build-media-variants.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

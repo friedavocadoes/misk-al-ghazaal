@@ -33,7 +33,7 @@ export function Reveal({
         );
         if (!items.length) ref.current!.dataset.revealRoot = "self";
         const targets = (items.length ? items : [ref.current!]).filter(
-          (el) => !inView(el),
+          (el) => !el.closest("[inert]") && !inView(el),
         );
         if (!targets.length) return;
         gsap.set(targets, { autoAlpha: 0, y: MOTION.distance });

@@ -1,11 +1,10 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
 import { Link } from "@/i18n/navigation";
-import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useCatalog } from "./runtime";
-import { useLocale, fmt } from "./providers";
+import { useLocale } from "./providers";
 import { money } from "../lib/format";
 import type { Product } from "../lib/commerce/types";
 import { EmptyState } from "./ui/empty-state";

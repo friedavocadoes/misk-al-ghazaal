@@ -1,5 +1,6 @@
 "use client";
 import { DesignImage as Image } from "@/features/design/components/media";
+import {useBrowserReady,useBrowserMedia} from "@/lib/use-browser-ready";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -15,6 +16,7 @@ import { useLocale } from "../providers";
  *   when the tab is hidden, or when the visitor presses pause.
  * - Swipe on touch, arrow keys on desktop; directions flip in Arabic.
  * - Videos play only on the visible slide; reduced-motion visitors get still images and no autoplay.
+ * - The responsive image is also the video poster; do not fetch the full-size original as a second poster.
  */
 export function HeroSlides({
   slides: heroSlides = [],
@@ -28,8 +30,8 @@ export function HeroSlides({
   const [onScreen, setOnScreen] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
-  const [reduce, setReduce] = useState(false);
-  const [mediaReady, setMediaReady] = useState(false);
+  const reduce=useBrowserMedia("(prefers-reduced-motion: reduce)");
+  const mediaReady=useBrowserReady();
   const progress = useRef<gsap.core.Tween | null>(null);
   const mediaZoom = useRef<gsap.core.Tween | null>(null);
   const prev = useRef(0);
@@ -47,10 +49,6 @@ export function HeroSlides({
 
   const go = useCallback((i: number) => setIndex(((i % n) + n) % n), [n]);
 
-  useEffect(() => {
-    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    setMediaReady(true);
-  }, []);
 
   // Slide transition: crossfade + slow push-in on media, words rise on the new slide's text.
   useGSAP(
@@ -217,7 +215,6 @@ export function HeroSlides({
                 data-i={i}
                 className="hs-video"
                 src={mobile ? s.mobileVideo || s.video : s.video}
-                poster={mobile && s.mobileImage ? s.mobileImage : s.image}
                 muted
                 loop
                 playsInline

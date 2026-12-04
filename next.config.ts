@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
+    "/*": ["./public/media-derived/manifest.json"],
     "/api/admin/hero-video": ["./node_modules/ffmpeg-static/**/*"],
   },
   async headers() {
@@ -24,6 +25,7 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "private, no-store" },
     ];
     return [
+      { source: "/media-derived/:file.webp", headers: [{key:"Cache-Control",value:"public, max-age=31536000, immutable"}] },
       { source: "/preferences/:path*", headers },
       { source: "/:locale(en|ar)/preferences/:path*", headers },
       { source: "/orders/:path*", headers },

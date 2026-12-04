@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
 import { Link } from "@/i18n/navigation";
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/features/design/lib/gsap";

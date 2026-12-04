@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image, { type ImageProps } from "next/image";
+import Image from "./storefront-image";
+import type { ImageProps } from "next/image";
 
 interface SafeImageProps extends Omit<ImageProps, "src"> {
   src: string;

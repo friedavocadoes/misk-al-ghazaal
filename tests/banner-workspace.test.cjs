@@ -9,7 +9,7 @@ test('storefront banner query selects only enabled placement rows and bounds men
  calls=[];const previous=config.BANNER_PLACEMENTS.brand.enabled;config.BANNER_PLACEMENTS.brand.enabled=false;try{await exports.read('brand');assert.equal(calls.length,0);}finally{config.BANNER_PLACEMENTS.brand.enabled=previous;}
 });
 test('responsive SafeImage follows a changed source and scopes failures to the old source',()=>{
- let failed=null;const {SafeImage}=load('src/components/ui/safe-image.tsx',{'react':{useState:()=>[failed,value=>{failed=value}]},'next/image':()=>{}});
+ let failed=null;const {SafeImage}=load('src/components/ui/safe-image.tsx',{'react':{useState:()=>[failed,value=>{failed=value}]},'./storefront-image':{default:()=>null}});
  const base={src:'/desktop.webp',fallback:'/desktop-fallback.webp',alt:'Art'};
  let rendered=SafeImage(base);assert.equal(rendered.props.src,'/desktop.webp');rendered.props.onError();assert.equal(SafeImage(base).props.src,'/desktop-fallback.webp');assert.equal(SafeImage({...base,src:'/mobile.webp',fallback:'/mobile-fallback.webp'}).props.src,'/mobile.webp');
 });

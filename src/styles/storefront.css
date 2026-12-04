@@ -2062,7 +2062,8 @@ textarea.input {
     "slnt" 0;
   background: var(--color-secondary);
 }
-.cat-tile > img {
+.cat-tile > img,
+.cat-tile > picture > img {
   display: none;
 }
 .header.on-dark .link,

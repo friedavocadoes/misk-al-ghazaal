@@ -23,7 +23,7 @@ async function main() {
   const story=await page.locator('.musk-story .word').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));assert.ok(story>=36,'large source story typography survives');
   assert.ok(await page.locator('.hs').evaluate(e=>e.getBoundingClientRect().top<60),'hero sits under transparent navbar');
   await bottom();
-  // Native scrolling must reach content added after hydration.
+  // Smooth scrolling must reach content added after hydration.
   await page.evaluate(()=>{const extra=document.createElement('div');extra.style.height='1200px';extra.id='qa-late-content';document.querySelector('main').append(extra);});
   await page.waitForTimeout(550);await bottom();
   await visit('/account/login');
@@ -39,7 +39,7 @@ async function main() {
   assert.equal(await page.evaluate(()=>document.body.dataset.originales),'true');assert.equal(await page.evaluate(()=>!!window.__lenis),false);assert.equal(await page.locator('.design-main').count(),0);
   await visit('/originales');assert.equal(await page.evaluate(()=>document.body.dataset.originales),'true');
   await page.goto(base+'/collections/originales');await page.waitForURL(url=>url.pathname==='/originales');
-  await visit('/shop');assert.equal(await page.evaluate(()=>document.body.dataset.originales),undefined);assert.equal(await page.evaluate(()=>!!window.__lenis),false);await bottom();
+  await visit('/shop');assert.equal(await page.evaluate(()=>document.body.dataset.originales),undefined);assert.equal(await page.evaluate(()=>!!window.__lenis),true);await bottom();
   const catalog=await (await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();
   const product=catalog.products.find(p=>!/^originales-/.test(p.slug)&&p.notes.length);
   assert.ok(product);await visit('/product/'+product.slug);

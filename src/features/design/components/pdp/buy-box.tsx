@@ -1,6 +1,6 @@
 "use client";
 import { VariantPicker } from "@/components/product/VariantPicker";
-import Image from "next/image";
+import Image from "@/components/ui/storefront-image";
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "../../lib/commerce/types";
 import type { Coupon } from "@/lib/types";

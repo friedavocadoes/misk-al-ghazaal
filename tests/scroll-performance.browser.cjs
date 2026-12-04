@@ -12,12 +12,14 @@ async function main(){
   const data=await(await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();const product=data.products.find(p=>!p.slug.startsWith('originales-'));
   for(const path of ['/','/shop','/product/'+product.slug]){
    await page.goto(base+path);await page.waitForFunction(()=>!document.documentElement.dataset.loading);await page.waitForTimeout(500);
-   assert.equal(await page.evaluate(()=>!!window.__lenis),false,'Desktop wheel scrolling stays native');
+   assert.equal(await page.evaluate(()=>!!window.__lenis),true,'Reference smooth wheel scrolling is enabled');
+   const easing=await page.evaluate(()=>({lerp:window.__lenis.options.lerp,multiplier:window.__lenis.options.wheelMultiplier}));
+   assert.deepEqual(easing,{lerp:.12,multiplier:.9});
    const cdp=await context.newCDPSession(page);
    for(const expression of ['window','document']){
     const {result}=await cdp.send('Runtime.evaluate',{expression});
     const {listeners}=await cdp.send('DOMDebugger.getEventListeners',{objectId:result.objectId});
-    assert.deepEqual(listeners.filter(l=>['wheel','touchmove'].includes(l.type)&&!l.passive).map(l=>l.type),[],`No blocking scroll listener on ${expression}`);
+    for(const type of ['wheel','touchmove'])assert.ok(listeners.filter(l=>l.type===type&&!l.passive).length<=1,`No duplicate ${type} loops on ${expression}`);
    }
    await cdp.detach();
    await page.evaluate(()=>window.__themeHitTests=0);

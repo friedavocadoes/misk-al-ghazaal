@@ -2,6 +2,7 @@
    storefront.css: main presentation; storefront-surfaces.css: connected forms/PDP.
    legacy.css: compatibility styles still required by admin/shared UI/Originales. */
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 @import "../styles/legacy.css";
 @import "../styles/storefront.css";
 @import "../styles/storefront-surfaces.css";
