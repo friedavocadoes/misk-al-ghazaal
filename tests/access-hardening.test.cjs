@@ -5,7 +5,7 @@ test('analytics cookie refresh is bounded, follows consent and detects session c
  const jar=new Map([['_as_id',id],['_av_id',id],['_utm_first','first'],['_utm_last','last']]);
  const document={get cookie(){return [...jar].map(([k,v])=>`${k}=${v}`).join('; ')},set cookie(value){writes++;const [pair]=value.split(';');const at=pair.indexOf('=');jar.set(pair.slice(0,at),pair.slice(at+1))}};
  const shared=load('src/lib/analytics/shared.ts');
- const client=load('src/lib/analytics/client.ts',{'./shared':shared,'./consent-client':{browserPrivacyChoice:()=>choice},'./survey-memory':{}},{document,Date:{now:()=>now},location:{protocol:'https:'},crypto:require('node:crypto').webcrypto});
+ const client=load('src/lib/analytics/client.ts',{'./shared':shared,'./consent-client':{browserPrivacyChoice:()=>choice},'./survey-memory':{},'./product-engagement':load('src/lib/analytics/product-engagement.ts')},{document,Date:{now:()=>now},location:{protocol:'https:'},crypto:require('node:crypto').webcrypto});
  assert.equal(client.ensureAnalyticsIdentity(),id);assert.equal(writes,1);
  assert.equal(client.ensureAnalyticsIdentity(),id);assert.equal(writes,1);
  now=60001;assert.equal(client.ensureAnalyticsIdentity(),id);assert.equal(writes,2);

@@ -12,7 +12,7 @@ test('purchase suppression survives denied storage and still broadcasts closure'
  const globals={document,location:{href:'https://store.test/checkout',pathname:'/checkout',protocol:'https:'},localStorage:{getItem:()=>{throw Error('denied')},setItem:()=>{throw Error('denied')}},sessionStorage:{getItem:()=>{throw Error('denied')},setItem:()=>{throw Error('denied')}},window:{dispatchEvent:e=>events.push(e.type)}};
  const consent={'./consent-client':{browserPrivacyChoice:()=> 'allow'}};
  const memory=load('src/lib/analytics/survey-memory.ts',consent,globals);
- const client=load('src/lib/analytics/client.ts',{'./shared':load('src/lib/analytics/shared.ts'),'./survey-memory':memory,...consent},globals);
+ const client=load('src/lib/analytics/client.ts',{'./shared':load('src/lib/analytics/shared.ts'),'./survey-memory':memory,'./product-engagement':load('src/lib/analytics/product-engagement.ts'),...consent},globals);
  client.markPurchase('MG-TEST');assert.ok(jar.has('misk-feedback-purchase'));assert.ok(memory.feedbackHistory().purchasedAt>0);assert.deepEqual(events,['analytics-purchased']);
 });
 test('haptic motifs are restrained, varied, flight-aligned and optional',()=>{

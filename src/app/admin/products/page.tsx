@@ -1,3 +1,4 @@
+import {ADMIN_PRODUCT_SORTS,sortAdminProducts} from "@/lib/product-ranking";
 import { assertAdminWrite } from "@/lib/admin-write";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -63,6 +64,7 @@ export default async function ProductsPage(props: {
     collection?: string;
     lineup?: string;
     status?: string;
+    sort?: string;
   }>;
 }) {
   const session = await getAdminSession();
@@ -74,6 +76,7 @@ export default async function ProductsPage(props: {
   const collectionFilter = sp.collection ?? "";
   const lineupFilter = sp.lineup ?? "";
   const statusFilter = sp.status ?? "all";
+  const sortFilter = ADMIN_PRODUCT_SORTS.some(([key])=>key===sp.sort)?sp.sort!:"rank";
 
   const supabase = await createClient();
   // select("*"): never breaks on pending migrations (missing columns read
@@ -112,6 +115,8 @@ export default async function ProductsPage(props: {
     out_of_stock?: boolean;
     demand_score?: number;
     auto_best_seller?: boolean;
+    is_best_seller?: boolean;
+    created_at?: string;
     variants?: { stock: number | null; is_active?: boolean }[];
   };
   let rows = ((prods as Row[] | null) ?? []).map((p) => ({
@@ -126,12 +131,7 @@ export default async function ProductsPage(props: {
         (v) => v.is_active !== false,
       ));
   const outOfStockCount = rows.filter(outOfStock).length;
-  // Console default: maison rank (manual weight → sales lift → newest).
-  rows = [...rows].sort(
-    (a, b) =>
-      (a.sort ?? 0) - (b.sort ?? 0) ||
-      (b.sales_count ?? 0) - (a.sales_count ?? 0),
-  );
+  rows = sortAdminProducts(rows,sortFilter);
   if (query)
     rows = rows.filter(
       (p) =>
@@ -214,6 +214,7 @@ export default async function ProductsPage(props: {
           className="mt-2 flex flex-wrap items-center gap-2"
         >
           {query && <input type="hidden" name="q" value={query} />}
+          <select name="sort" defaultValue={sortFilter} className={selectCls} aria-label="Sort products">{ADMIN_PRODUCT_SORTS.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
           <select
             name="collection"
             defaultValue={collectionFilter}
@@ -264,7 +265,7 @@ export default async function ProductsPage(props: {
           {(query ||
             collectionFilter ||
             lineupFilter ||
-            statusFilter !== "all") && (
+            statusFilter !== "all" || sortFilter !== "rank") && (
             <Link
               href="/admin/products"
               className="px-2 text-xs text-fog hover:text-ink"
@@ -275,6 +276,7 @@ export default async function ProductsPage(props: {
           )}
         </form>
 
+        <p className="mt-3 text-xs leading-5 text-ink/55">Demand uses consented customer interest and eligible orders, with a small active-reading boost. Scores refresh at most every five minutes when activity arrives, and fade over time. Storefront ranking also includes bestseller priority and manual adjustments.</p>
         {rows.length === 0 ? (
           <p className="mt-6 border border-ink/10 bg-white p-6 text-center text-sm text-ink/60">
             No products match —{" "}
@@ -358,7 +360,7 @@ export default async function ProductsPage(props: {
                       {p.lineup_id && lineupName.get(p.lineup_id)
                         ? ` · ${lineupName.get(p.lineup_id)}`
                         : ""}
-                      {` · rank ${p.sort ?? 0} · demand ${Number(p.demand_score ?? 0).toFixed(1)} · ${p.sales_count ?? 0} sold`}
+                      {` · adjustment ${p.sort ?? 0} · demand ${Number(p.demand_score ?? 0).toFixed(2)} · ${p.sales_count ?? 0} sold`}
                       {p.auto_best_seller && " · auto bestseller"}
                     </p>
                   </Link>

@@ -31,7 +31,7 @@ test('collector rejects client purchase events, ignores failures, and schedules 
   '@/lib/demand-ranking':{refreshDemandRanking:async()=>{}},
   'next/server':{NextResponse:Response,after:fn=>pending.push(fn)},
   '@/lib/supabase/service':{createAdminClient:()=>({rpc:async()=>{called++;return {error:null}}})},
-  '@/lib/analytics/shared':shared,
+  '@/lib/analytics/shared':shared,'@/lib/analytics/product-engagement':load('src/lib/analytics/product-engagement.ts'),
   '@/lib/analytics/server':{sameOrigin:()=>true,readSmallBody:r=>r.json(),analyticsSession:async()=>({id:'session',visitor_id:'visitor'})},
  });
  const post=body=>route.POST(new Request('https://store.test/api/analytics/collect',{method:'POST',body:JSON.stringify(body)}));
@@ -42,7 +42,7 @@ test('collector rejects client purchase events, ignores failures, and schedules 
 test('customer analytics and exports reject content editors before service access',async()=>{
  const route=load('src/app/api/admin/analytics/route.ts',{'next/server':{NextResponse:class extends Response{static json(value,init){return Response.json(value,init)}}},'@/lib/admin-auth':{getAdminSession:async()=>({role:'content_editor'})},'@/lib/supabase/service':{createAdminClient:()=>({})},'@/lib/analytics/dashboard':load('src/lib/analytics/dashboard.ts')});
  assert.equal((await route.GET(new Request('https://store.test/api/admin/analytics?kind=customers'))).status,403);
- const exporter=load('src/app/api/admin/analytics/export/route.ts',{'@/lib/admin-auth':{getAdminSession:async()=>({role:'content_editor'})},'@/lib/supabase/service':{createAdminClient:()=>{throw Error('must not access data')}},'@/lib/analytics/dashboard':{},'@/lib/analytics/shared':shared,'@/lib/audit':{}});
+ const exporter=load('src/app/api/admin/analytics/export/route.ts',{'@/lib/admin-auth':{getAdminSession:async()=>({role:'content_editor'})},'@/lib/supabase/service':{createAdminClient:()=>{throw Error('must not access data')}},'@/lib/analytics/dashboard':{},'@/lib/analytics/shared':shared,'@/lib/analytics/product-engagement':load('src/lib/analytics/product-engagement.ts'),'@/lib/audit':{}});
  assert.equal((await exporter.GET(new Request('https://store.test/api/admin/analytics/export'))).status,403);
 });
 
@@ -53,7 +53,7 @@ test('campaign cookies remain under browser size limits for non-Latin names',()=
 test('proxy runs without a saved choice and retains visitor and first touch',()=>{
  const id='11111111-1111-4111-8111-111111111111';
  const values={_av_id:id,_as_id:id,_utm_first:'original',_utm_last:'old'};const written={};
- const {analyticsCookies}=load('src/lib/analytics/proxy.ts',{'./shared':shared,'./consent':consent,...production});
+ const {analyticsCookies}=load('src/lib/analytics/proxy.ts',{'./shared':shared,'./product-engagement':load('src/lib/analytics/product-engagement.ts'),'./consent':consent,...production});
  const req={nextUrl:new URL('https://store.test/?utm_source=tiktok'),headers:new Headers({'user-agent':'Googlebot'}),cookies:{get:k=>values[k]?{value:values[k]}:undefined,has:k=>k in values}};
  const response={cookies:{set:(key,value,options)=>{written[key]={value,...options};}}};
  analyticsCookies(req,response);
@@ -63,7 +63,7 @@ test('proxy runs without a saved choice and retains visitor and first touch',()=
 });
 
 test('proxy expires analytics identifiers after an essential-only choice', () => {
- const {analyticsCookies}=load('src/lib/analytics/proxy.ts',{'./shared':shared,'./consent':consent,...production});
+ const {analyticsCookies}=load('src/lib/analytics/proxy.ts',{'./shared':shared,'./product-engagement':load('src/lib/analytics/product-engagement.ts'),'./consent':consent,...production});
  for(const choice of ['essential']){
   const values={_av_id:'legacy',_utm_first:'legacy',[consent.PRIVACY_COOKIE]:choice};
   const req={nextUrl:new URL('https://store.test/?utm_source=campaign'),headers:new Headers(),cookies:{get:key=>({value:values[key]}),has:key=>values[key]!==undefined}};
@@ -79,7 +79,7 @@ test('essential-only choice blocks attribution and location lookup even with ana
  const values={_av_id:id,_as_id:id};
  const unexpected=()=>assert.fail('Essential-only choice must block analytics');
  const {analyticsSession}=load('src/lib/analytics/server.ts',{
-  'server-only':{},'./consent':consent,'./shared':shared,...production,
+  'server-only':{},'./consent':consent,'./shared':shared,'./product-engagement':load('src/lib/analytics/product-engagement.ts'),...production,
   '@/lib/demand-ranking':{},'@/lib/supabase/service':{},
   'next/headers':{cookies:async()=>({get:key=>({value:values[key]})})},
   '@/lib/supabase/server':{createClient:unexpected},'./ip-location':{resolveAnalyticsLocation:unexpected},
@@ -94,7 +94,7 @@ test('declined client analytics neither creates an identity nor sends a beacon',
  const unexpected=()=>assert.fail('Analytics is disabled');
  const {trackEvent,ensureAnalyticsIdentity,markPurchase}=load('src/lib/analytics/client.ts',{
   './consent-client':{browserPrivacyChoice:()=> 'essential'},
-  './shared':shared,'./survey-memory':{rememberPurchase:unexpected},
+  './shared':shared,'./product-engagement':load('src/lib/analytics/product-engagement.ts'),'./survey-memory':{rememberPurchase:unexpected},
  });
  assert.equal(ensureAnalyticsIdentity(),'');
  assert.doesNotThrow(()=>trackEvent('page_view'));
@@ -117,7 +117,7 @@ test('staff traffic is excluded and an old bot cookie cannot classify a shopper'
  let role='super_admin', lookups=0;
  const profile={select:()=>profile,eq:()=>profile,maybeSingle:async()=>({data:{role}})};
  const {analyticsSession}=load('src/lib/analytics/server.ts',{
-  'server-only':{},'./consent':consent,'./shared':shared,...production,
+  'server-only':{},'./consent':consent,'./shared':shared,'./product-engagement':load('src/lib/analytics/product-engagement.ts'),...production,
   '@/lib/demand-ranking':{},'@/lib/supabase/service':{},
   'next/headers':{cookies:async()=>({get:key=>({value:{_av_id:id,_as_id:id,_is_bot:'1'}[key]})})},
   '@/lib/supabase/server':{createClient:async()=>({auth:{getUser:async()=>({data:{user:{id}}})},from:()=>profile})},

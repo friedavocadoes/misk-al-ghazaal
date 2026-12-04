@@ -497,13 +497,13 @@ export default async function ProductDetail(props: {
   );
 
   const visible = p.is_active ?? true;
-  const sectionCls = "scroll-mt-24 border border-ink/10 bg-white p-6 md:p-8";
+  const sectionCls = "product-editor-section scroll-mt-24 border border-ink/10 bg-white p-5 md:p-6";
   const sectionHead = (n: string, title: string, hint?: string) => (
-    <div className="mb-5 flex items-baseline gap-3">
+    <div className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <span className="font-display text-lg italic text-gold">{n}</span>
-      <h2 className="font-display text-2xl text-ink">{title}</h2>
+      <h2 className="text-xl font-semibold text-ink">{title}</h2>
       {hint && (
-        <span className="ms-auto hidden text-xs text-ink/50 md:block">
+        <span className="w-full text-sm text-ink/55">
           {hint}
         </span>
       )}
@@ -513,7 +513,7 @@ export default async function ProductDetail(props: {
   return (
     <>
       <AdminNav email={session.email} role={session.role} />
-      <div className="mx-auto max-w-6xl px-6 py-10">
+      <div className="product-editor mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {/* Header: breadcrumb + title + live status + store link + delete */}
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
           <div className="min-w-0">
@@ -570,32 +570,33 @@ export default async function ProductDetail(props: {
             </a>
             <form action={moveToBin}>
               <input type="hidden" name="id" value={p.id} />
-                <label className="block text-sm">Audience<select name="gender" defaultValue={p.gender??""} className="mt-1 w-full border border-ink/20 bg-white p-3"><option value="">Use existing collections</option><option value="unisex">Unisex</option><option value="female">Female</option><option value="male">Male</option></select></label>
               <ActionButton danger>Delete</ActionButton>
             </form>
           </div>
         </div>
 
-        <div className="mt-8 grid items-start gap-6 xl:grid-cols-[220px_1fr]">
+        <p className="mt-5 text-sm text-ink/60">Work through the sections below. Each section has its own save button; image uploads save separately.</p>
+        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[200px_1fr]">
           {/* Sticky section nav */}
           <nav
             aria-label="Sections"
-            className="hidden xl:sticky xl:top-24 xl:block"
+            className="product-editor-nav xl:sticky xl:top-24"
           >
-            <ul className="space-y-1 border-s border-ink/10 ps-4 text-sm">
+            <ul className="flex flex-wrap gap-1 text-sm xl:flex-col">
               {[
-                ["details", "01 · Details"],
-                ["gallery", "02 · Gallery"],
-                ["notes-art", "03 · Notes artwork"],
-                ["fragrance", "04 · Fragrance notes"],
-                ["collections", "05 · Collections"],
-                ["variants", "06 · Variants & availability"],
-                ["seo", "07 · SEO"],
+                ["details", "01 · Product details"],
+                ["variants", "02 · Options & availability"],
+                ["collections", "03 · Collections"],
+                ["gallery", "04 · Photography"],
+                ["fragrance", "05 · Fragrance notes"],
+                ["notes-art", "06 · Notes artwork"],
+                ["content", "07 · Page content"],
+                ["seo", "08 · SEO"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <a
                     href={`#${href}`}
-                    className="block py-1.5 text-espresso transition hover:text-gold"
+                    className="block rounded-md border border-ink/10 bg-white px-3 py-2 text-espresso transition hover:border-ink/30"
                   >
                     {label}
                   </a>
@@ -605,89 +606,29 @@ export default async function ProductDetail(props: {
           </nav>
 
           <div className="grid min-w-0 gap-6">
-            {/* 01 — Details */}
             <section id="details" className={sectionCls}>
               {sectionHead(
                 "01",
-                "Details",
-                "Title, pricing, copy, lineup, flags",
+                "Product details",
+                "Identity, classification, copy and merchandising",
               )}
-              <AdminForm
-                action={saveProduct}
-                success="Details saved"
-                className="grid gap-4 text-sm md:grid-cols-2"
-              >
-                <input type="hidden" name="id" value={p.id} />
-                <label className="block">
+              <AdminForm action={saveProduct} success="Product details saved" className="grid gap-5 text-sm md:grid-cols-2">
+                <input type="hidden" name="id" value={p.id}/>
+<fieldset className="product-editor-fieldset md:col-span-2"><legend>Identity</legend><div className="grid gap-4 md:grid-cols-2"><label className="block">
                   Title (EN)
                   <input
                     name="title"
                     defaultValue={p.title}
                     className="mt-1 w-full border border-ink/20 px-3 py-2"
                   />
-                </label>
-                <label className="block">
+                </label><label className="block">
                   Title (AR transliteration)
                   <input
                     name="title_ar"
                     defaultValue={p.title_ar ?? ""}
                     className="mt-1 w-full border border-ink/20 px-3 py-2"
                   />
-                </label>
-                <label className="block">
-                  Price AED · option prices are managed under variants
-                  <input
-                    name="price"
-                    readOnly={!!variants?.some((v) => v.is_active !== false)}
-                    type="number"
-                    step="0.01"
-                    defaultValue={p.price}
-                    className="mt-1 w-full border border-ink/20 px-3 py-2"
-                  />
-                </label>
-                <label className="block">
-                  Compare-at
-                  <input
-                    name="compare_at"
-                    type="number"
-                    step="0.01"
-                    defaultValue={p.compare_at ?? ""}
-                    className="mt-1 w-full border border-ink/20 px-3 py-2"
-                  />
-                </label>
-                <label className="block md:col-span-2">
-                  Rank weight
-                  <input
-                    name="sort"
-                    type="number"
-                    step="1"
-                    defaultValue={p.sort ?? 0}
-                    className="mt-1 w-full border border-ink/20 px-3 py-2"
-                  />
-                  <span className="mt-1 block text-xs text-ink/50">
-                    0 = automatic (newest first) · negative pins to top · 9999
-                    sinks to bottom · best sellers + sales lift on top
-                  </span>
-                </label>
-                <label className="block md:col-span-2">
-                  Fragrance story (centred below product)
-                  <textarea
-                    name="short_desc"
-                    rows={2}
-                    defaultValue={p.short_desc ?? ""}
-                    className="mt-1 w-full border border-ink/20 px-3 py-2"
-                  />
-                </label>
-                <label className="block md:col-span-2">
-                  Fragrance story — Arabic
-                  <textarea
-                    name="short_desc_ar"
-                    rows={2}
-                    defaultValue={p.short_desc_ar ?? ""}
-                    className="mt-1 w-full border border-ink/20 px-3 py-2"
-                  />
-                </label>
-                <label className="block">
+                </label></div></fieldset><fieldset className="product-editor-fieldset md:col-span-2"><legend>Classification</legend><div className="grid gap-4 md:grid-cols-2"><label className="block">Audience<select name="gender" defaultValue={p.gender??""} className="mt-1 w-full border border-ink/20 px-3 py-2"><option value="">Use existing collections</option><option value="unisex">Unisex</option><option value="female">Female</option><option value="male">Male</option></select></label><label className="block">
                   Lineup
                   <select
                     name="lineup_id"
@@ -703,8 +644,7 @@ export default async function ProductDetail(props: {
                       </option>
                     ))}
                   </select>
-                </label>
-                <label className="block">
+                </label><label className="block">
                   How-to-use guide
                   <select
                     name="ritual_id"
@@ -720,8 +660,42 @@ export default async function ProductDetail(props: {
                       </option>
                     ))}
                   </select>
-                </label>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-2">
+                </label></div></fieldset><fieldset className="product-editor-fieldset md:col-span-2"><legend>Base pricing</legend><div className="grid gap-4 md:grid-cols-2"><label className="block">
+                  Price AED · option prices are managed under variants
+                  <input
+                    name="price"
+                    readOnly={!!variants?.some((v) => v.is_active !== false)}
+                    type="number"
+                    step="0.01"
+                    defaultValue={p.price}
+                    className="mt-1 w-full border border-ink/20 px-3 py-2"
+                  />
+                </label><label className="block">
+                  Compare-at
+                  <input
+                    name="compare_at"
+                    type="number"
+                    step="0.01"
+                    defaultValue={p.compare_at ?? ""}
+                    className="mt-1 w-full border border-ink/20 px-3 py-2"
+                  />
+                </label></div></fieldset><fieldset className="product-editor-fieldset md:col-span-2"><legend>Product copy</legend><div className="grid gap-4 md:grid-cols-2"><label className="block md:col-span-2">
+                  Short product description
+                  <textarea
+                    name="short_desc"
+                    rows={2}
+                    defaultValue={p.short_desc ?? ""}
+                    className="mt-1 w-full border border-ink/20 px-3 py-2"
+                  />
+                </label><label className="block md:col-span-2">
+                  Short description — Arabic
+                  <textarea
+                    name="short_desc_ar"
+                    rows={2}
+                    defaultValue={p.short_desc_ar ?? ""}
+                    className="mt-1 w-full border border-ink/20 px-3 py-2"
+                  />
+                </label></div></fieldset><fieldset className="product-editor-fieldset md:col-span-2"><legend>Visibility & merchandising</legend><div className="grid gap-4 md:grid-cols-2"><div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-2">
                   <label className="flex cursor-pointer items-center gap-2 border border-gold/50 bg-gold-wash/60 px-3 py-1.5 font-medium">
                     <input
                       type="checkbox"
@@ -759,122 +733,66 @@ export default async function ProductDetail(props: {
                     automatic={p.auto_best_seller ?? false}
                     score={Number(p.demand_score ?? 0)}
                   />
-                </div>
-                <SaveButton className="md:col-span-2">Save details</SaveButton>
+                </div><label className="block md:col-span-2">
+                  Manual ranking adjustment
+                  <input
+                    name="sort"
+                    type="number"
+                    step="1"
+                    defaultValue={p.sort ?? 0}
+                    className="mt-1 w-full border border-ink/20 px-3 py-2"
+                  />
+                  <span className="mt-1 block text-xs text-ink/50">
+                    Lower values appear earlier. Zero adds no manual adjustment; bestseller priority, customer demand and sales also affect the order.
+                  </span>
+                </label></div></fieldset><div className="product-editor-save md:col-span-2"><SaveButton>Save product details</SaveButton></div>
               </AdminForm>
             </section>
 
-            {/* 02 — Gallery */}
-            <section className={sectionCls}>
-              <h2 className="text-lg font-medium">Storefront page headings</h2>
-              <p className="mt-2 mb-5 text-sm text-ink/60">
-                Optional per-product wording. Leave blank for defaults. Edit the
-                story above; composition in Fragrance notes; artwork below;
-                ritual content in Catalog → Rituals.
-              </p>
-              <AdminForm
-                action={savePageContent}
-                className="grid gap-4 md:grid-cols-2"
-              >
-                <input type="hidden" name="id" value={id} />
-                {[
-                  ["story", "The story"],
-                  ["composition", "The composition"],
-                  ["reviews", "Reviews"],
-                  ["recommendations", "You may also adore"],
-                ].flatMap(([key, label]) =>
-                  ["", "_ar"].map((suffix) => (
-                    <label key={key + suffix} className="text-sm">
-                      {label}
-                      {suffix ? " — Arabic" : ""}
-                      <input
-                        name={key + suffix}
-                        maxLength={100}
-                        dir={suffix ? "rtl" : undefined}
-                        defaultValue={p.pdp_content?.[key + suffix] ?? ""}
-                        placeholder={suffix ? "Default Arabic heading" : label}
-                        className="mt-1 w-full border border-ink/20 px-3 py-2"
-                      />
-                    </label>
-                  )),
-                )}
-                {["longevity","projection"].map(key=><label key={key} className="text-sm">{key} · 1–5 (blank = hide)<input name={key} min="1" max="5" step="1" type="number" defaultValue={p.pdp_content?.[key]??""} className="mt-2 w-full border border-ink/20 p-3"/></label>)}<label className="text-sm md:col-span-2">Layering / pairing products (comma-separated slugs)<input name="pairs_with" defaultValue={p.pdp_content?.pairs_with??""} className="mt-2 w-full border border-ink/20 p-3"/></label><SaveButton>Save page content</SaveButton>
-              </AdminForm>
-            </section>
-
-            <section id="gallery" className={sectionCls}>
+            <section id="variants" className={sectionCls}>
               {sectionHead(
                 "02",
-                "Gallery",
-                "Drag-drop · arrows reorder · first is primary",
+                "Options & availability",
+                "Concentration, quantity, option prices and manual availability",
               )}
-              <ProductImagesEditor
+              <AdminForm
+                action={setProductStock}
+                success="Availability updated"
+                className={`mb-5 flex flex-wrap items-center justify-between gap-4 rounded-md border p-4 ${p.out_of_stock?"border-red-200 bg-red-50/40":"border-ink/10 bg-cream/50"}`}
+              >
+                <input type="hidden" name="product_id" value={p.id} />
+                <input
+                  type="hidden"
+                  name="out_of_stock"
+                  value={p.out_of_stock ? "false" : "true"}
+                />
+                <div>
+                  <p className="text-sm font-medium">
+                    {p.out_of_stock
+                      ? "Manually marked out of stock"
+                      : "Available"}
+                  </p>
+                  <p className="mt-1 text-xs text-ink/55">
+                    Mark the product unavailable without tracking inventory quantities.
+                  </p>
+                </div>
+                <ActionButton>
+                  {p.out_of_stock
+                    ? "Mark available"
+                    : "Mark product out of stock"}
+                </ActionButton>
+              </AdminForm>
+              <ProductVariantsEditor
+                defaultUnit={/bakhoor|dukhoon|dukhoor|incense/i.test(p.title)?"gm":"ml"}
+                concentrations={(await supabase.from("product_concentrations").select("name").order("name")).data?.map(s=>s.name)??[]}
                 productId={p.id}
-                slug={p.slug}
-                initial={p.images ?? []}
-                save={saveGallery}
+                variants={variants ?? []}
+                price={p.price}
               />
             </section>
 
-            {/* 03 — Notes artwork */}
-            <section id="notes-art" className={sectionCls}>
-              {sectionHead(
-                "03",
-                "Detailed-notes artwork",
-                "Desktop + mobile pair",
-              )}
-              <div className="grid gap-4 md:grid-cols-2">
-                <NotesArtworkField
-                  productId={p.id}
-                  slug={p.slug}
-                  field="notes_image_desktop"
-                  label="Desktop"
-                  initial={p.notes_image_desktop ?? ""}
-                  save={saveNotesArtwork}
-                />
-                <NotesArtworkField
-                  productId={p.id}
-                  slug={p.slug}
-                  field="notes_image_mobile"
-                  label="Mobile"
-                  initial={p.notes_image_mobile ?? ""}
-                  save={saveNotesArtwork}
-                />
-              </div>
-            </section>
-
-            {/* 04 — Fragrance notes */}
-            <section id="fragrance" className={sectionCls}>
-              {sectionHead(
-                "04",
-                "Fragrance notes",
-                "Search, select and assign notes to a stage",
-              )}
-              <AdminForm
-                action={saveProductNotes}
-                success="Notes saved"
-                className="text-sm"
-              >
-                <input type="hidden" name="product_id" value={p.id} />
-                <ProductNotesField
-                  key={JSON.stringify(Array.from(assignedMap.values()))}
-                  notes={
-                    (allNotes ?? []) as {
-                      id: string;
-                      name: string;
-                      color: string;
-                      is_active?: boolean;
-                    }[]
-                  }
-                  initial={Array.from(assignedMap.values())}
-                />
-                <SaveButton className="mt-4 w-full">Save notes</SaveButton>
-              </AdminForm>
-            </section>
-
-            {/* 05 — Collections */}
             <section id="collections" className={sectionCls}>
-              {sectionHead("05", "Collections", "Where this product is listed")}
+              {sectionHead("03", "Collections", "Where this product is listed")}
               <AdminForm
                 action={saveProductCollections}
                 success="Collections saved"
@@ -907,58 +825,118 @@ export default async function ProductDetail(props: {
               </AdminForm>
             </section>
 
-            {/* 06 — Variants */}
-            <section id="variants" className={sectionCls}>
+            <section id="gallery" className={sectionCls}>
               {sectionHead(
-                "06",
-                "Variants & availability",
-                "Concentration · capacity · photography · inventory",
+                "04",
+                "Photography",
+                "Drag-drop · arrows reorder · first is primary",
               )}
-              <AdminForm
-                action={setProductStock}
-                success="Availability updated"
-                className="mb-5 flex flex-wrap items-center justify-between gap-4 border border-red-200 bg-red-50/40 p-4"
-              >
-                <input type="hidden" name="product_id" value={p.id} />
-                <input
-                  type="hidden"
-                  name="out_of_stock"
-                  value={p.out_of_stock ? "false" : "true"}
-                />
-                <div>
-                  <p className="text-sm font-medium">
-                    {p.out_of_stock
-                      ? "Manually marked out of stock"
-                      : "Available"}
-                  </p>
-                  <p className="mt-1 text-xs text-ink/55">
-                    The manual override stops sales without changing inventory
-                    counts.
-                  </p>
-                </div>
-                <ActionButton>
-                  {p.out_of_stock
-                    ? "Mark available"
-                    : "Mark product out of stock"}
-                </ActionButton>
-              </AdminForm>
-              <ProductVariantsEditor
-                defaultUnit={/bakhoor|dukhoon|dukhoor|incense/i.test(p.title)?"gm":"ml"}
-                concentrations={(await supabase.from("product_concentrations").select("name").order("name")).data?.map(s=>s.name)??[]}
+              <ProductImagesEditor
                 productId={p.id}
-                variants={variants ?? []}
-                price={p.price}
+                slug={p.slug}
+                initial={p.images ?? []}
+                save={saveGallery}
               />
             </section>
 
-            {/* 07 — SEO (invisible crawler layer) */}
+            <section id="fragrance" className={sectionCls}>
+              {sectionHead(
+                "05",
+                "Fragrance notes",
+                "Search, select and assign notes to a stage",
+              )}
+              <AdminForm
+                action={saveProductNotes}
+                success="Notes saved"
+                className="text-sm"
+              >
+                <input type="hidden" name="product_id" value={p.id} />
+                <ProductNotesField
+                  key={JSON.stringify(Array.from(assignedMap.values()))}
+                  notes={
+                    (allNotes ?? []) as {
+                      id: string;
+                      name: string;
+                      color: string;
+                      is_active?: boolean;
+                    }[]
+                  }
+                  initial={Array.from(assignedMap.values())}
+                />
+                <SaveButton className="mt-4 w-full">Save notes</SaveButton>
+              </AdminForm>
+            </section>
+
+            <section id="notes-art" className={sectionCls}>
+              {sectionHead(
+                "06",
+                "Detailed-notes artwork",
+                "Desktop + mobile pair",
+              )}
+              <div className="grid gap-4 md:grid-cols-2">
+                <NotesArtworkField
+                  productId={p.id}
+                  slug={p.slug}
+                  field="notes_image_desktop"
+                  label="Desktop"
+                  initial={p.notes_image_desktop ?? ""}
+                  save={saveNotesArtwork}
+                />
+                <NotesArtworkField
+                  productId={p.id}
+                  slug={p.slug}
+                  field="notes_image_mobile"
+                  label="Mobile"
+                  initial={p.notes_image_mobile ?? ""}
+                  save={saveNotesArtwork}
+                />
+              </div>
+            </section>
+
+            <section id="content" className={sectionCls}>
+              {sectionHead("07", "Page content", "Optional headings, scent profile and product pairings")}
+              <p className="mt-2 mb-5 text-sm text-ink/60">
+                Optional per-product wording. Leave blank for defaults. Edit the
+                descriptions in Product details; composition in Fragrance notes; artwork in Notes artwork;
+                ritual content in Catalog → Rituals.
+              </p>
+              <details className="product-editor-advanced"><summary>Show page content settings</summary><AdminForm
+                action={savePageContent}
+                className="grid gap-4 md:grid-cols-2"
+              >
+                <input type="hidden" name="id" value={id} />
+                {[
+                  ["story", "The story"],
+                  ["composition", "The composition"],
+                  ["reviews", "Reviews"],
+                  ["recommendations", "You may also adore"],
+                ].flatMap(([key, label]) =>
+                  ["", "_ar"].map((suffix) => (
+                    <label key={key + suffix} className="text-sm">
+                      {label}
+                      {suffix ? " — Arabic" : ""}
+                      <input
+                        name={key + suffix}
+                        maxLength={100}
+                        dir={suffix ? "rtl" : undefined}
+                        defaultValue={p.pdp_content?.[key + suffix] ?? ""}
+                        placeholder={suffix ? "Default Arabic heading" : label}
+                        className="mt-1 w-full border border-ink/20 px-3 py-2"
+                      />
+                    </label>
+                  )),
+                )}
+                {["longevity","projection"].map(key=><label key={key} className="text-sm">{key} · 1–5 (blank = hide)<input name={key} min="1" max="5" step="1" type="number" defaultValue={p.pdp_content?.[key]??""} className="mt-2 w-full border border-ink/20 p-3"/></label>)}<label className="text-sm md:col-span-2">Layering / pairing products (comma-separated slugs)<input name="pairs_with" defaultValue={p.pdp_content?.pairs_with??""} className="mt-2 w-full border border-ink/20 p-3"/></label><SaveButton>Save page content</SaveButton>
+              </AdminForm>
+            </details></section>
+
             <section id="seo" className={sectionCls}>
               {sectionHead(
-                "07",
+                "08",
                 "SEO",
                 "H1 · meta · schema — never visible on page",
               )}
-              <AdminForm
+              <details className="product-editor-advanced"><summary>Show search engine settings</summary><AdminForm
                 action={saveSeo}
                 success="SEO saved"
                 className="grid gap-4 text-sm md:grid-cols-2"
@@ -970,7 +948,7 @@ export default async function ProductDetail(props: {
                 />
                 <SaveButton className="md:col-span-2">Save SEO</SaveButton>
               </AdminForm>
-            </section>
+            </details></section>
           </div>
         </div>
       </div>

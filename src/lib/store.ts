@@ -1,3 +1,4 @@
+import {productRankWeight,compareProductRank} from "./product-ranking";
 import { BANNER_PLACEMENTS } from "@/lib/banner-config";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -295,15 +296,11 @@ async function fetchProductsWithRelationsUncached(filter?: {
 }
 
 export function rankScore(p: Product): number {
-  return (p.sortRank ?? 0) - (p.isBestSeller ? 5000 : 0) - (p.demandScore ?? 0) * 10 - (p.salesCount ?? 0);
+  return productRankWeight(p);
 }
 
 export function rankProducts<T extends Product>(list: T[]): T[] {
-  return [...list].sort((a, b) => {
-    const d = rankScore(a) - rankScore(b);
-    if (d !== 0) return d;
-    return (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
-  });
+  return [...list].sort(compareProductRank);
 }
 
 export async function getProducts(): Promise<Product[]> {

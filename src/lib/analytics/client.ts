@@ -3,6 +3,7 @@
 import { privateOrderPath, attributionCookie, attributionFromUrl, uuid, type AnalyticsEventType, type EventInput } from "./shared";
 import { browserPrivacyChoice } from "./consent-client";
 import { rememberPurchase } from "./survey-memory";
+import {beginProductEngagement} from "./product-engagement";
 
 let lastRoute = "";
 let recentEvent = "";
@@ -40,7 +41,7 @@ export function ensureAnalyticsIdentity(): string {
   return sid;
 }
 function clientBot() { return navigator.webdriver === true; }
-export function trackEvent(type: AnalyticsEventType | "heartbeat",data: EventInput & {active_seconds?:number} = {}) {
+export function trackEvent(type: AnalyticsEventType | "heartbeat",data: EventInput & {active_seconds?:number;product_active_seconds?:number} = {}) {
   try {
     if(privateOrderPath(location.pathname))return;
     if (/^\/(admin|auth|api)(\/|$)/.test(location.pathname)) return;
@@ -65,6 +66,7 @@ export function trackRoute(path: string) {
 export function trackProduct(data: EventInput) {
   if (browserPrivacyChoice() === "essential") return;
   viewedProduct=data;
+  if(data.product_id)beginProductEngagement(data.product_id,location.pathname);
   const key = `${cookieValue("_as_id")}:${location.pathname}:${data.product_id}`;
   if (key === recentEvent && Date.now()-recentAt<1000) return;
   recentEvent=key; recentAt=Date.now(); trackEvent("product_view",data);

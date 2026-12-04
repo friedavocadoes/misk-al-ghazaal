@@ -3,6 +3,7 @@ import { after, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/service";
 import { analyticsSession, readSmallBody, sameOrigin } from "@/lib/analytics/server";
 import { privateOrderPath, EVENT_TYPES, safePath, uuid } from "@/lib/analytics/shared";
+import {heartbeatProduct} from "@/lib/analytics/product-engagement";
 
 export async function POST(req: Request) {
   try {
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
         quantity:typeof body.quantity === "number" ? Math.min(20,Math.max(1,Math.floor(body.quantity))) : 1,
         metadata:{survey_type:typeof body.survey_type==="string"?body.survey_type.slice(0,30):null,trigger:typeof body.trigger==="string"?body.trigger.slice(0,40):null,variant_id:typeof body.variant_id === "string" ? body.variant_id.slice(0,100) : null},
       };
+      const engagement=heartbeatProduct(body);
       after(async () => { try {
         const session = await analyticsSession(req,body.client_bot_detected === true,typeof body.active_seconds === "number" ? body.active_seconds : 0);
         if(!session)return;
@@ -35,7 +37,13 @@ export async function POST(req: Request) {
           }
         }
         const {error}=await db.rpc("ingest_analytics_event",{p_session:session,p_event:event});
-        if(!error && !session.is_bot && event && ["page_view","product_view","add_to_cart","checkout_started"].includes(String(event.event_type)))await refreshDemandRanking();
+        let engagementProcessed=false;
+        if(!error && !session.is_bot && engagement){
+          const result=await db.rpc("record_product_engagement",{p_session:session.id,p_slug:engagement.slug,p_seconds:engagement.seconds});
+          // Keep the five-minute refresh ticking even after this visit reaches its cap.
+          engagementProcessed=!result.error;
+        }
+        if(!error && !session.is_bot && (engagementProcessed || event && ["page_view","product_view","add_to_cart","checkout_started"].includes(String(event.event_type))))await refreshDemandRanking();
       } catch { /* non-blocking */ } });
     }
   } catch { /* best effort */ }

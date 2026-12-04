@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { privateOrderPath, attributionCookie, attributionFromUrl } from "@/lib/analytics/shared";
 import { trackEvent, trackRoute } from "@/lib/analytics/client";
+import {productEngagementHeartbeat} from "@/lib/analytics/product-engagement";
 
 import { browserPrivacyChoice, usePrivacyChoice } from "@/lib/analytics/consent-client";
 
@@ -30,7 +31,10 @@ function ActiveAnalytics() {
     const activity=()=>{activeAt=Date.now();};
     const beat=()=>{
       const now=Date.now();
-      if (document.visibilityState==="visible" && now-activeAt<60000) trackEvent("heartbeat",{active_seconds:Math.min(30,Math.round((now-last)/1000))});
+      if (document.visibilityState==="visible" && now-activeAt<60000) {
+        const seconds=Math.min(30,Math.floor((now-last)/1000));
+        trackEvent("heartbeat",{active_seconds:seconds,...productEngagementHeartbeat(location.pathname,seconds,now)});
+      }
       last=now;
     };
     const visibility=()=>{last=Date.now();if(document.visibilityState==="visible"){activeAt=last;trackEvent("heartbeat");}};

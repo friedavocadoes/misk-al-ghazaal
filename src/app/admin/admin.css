@@ -1,6 +1,19 @@
 /* Admin-only affordances. Scoped under .admin (see app/admin/layout.tsx)
    so the storefront is untouched. */
 
+/* Product editor: conventional sections, grouped fields and explicit local saves. */
+.product-editor-section { border-radius: 8px; }
+.product-editor-fieldset { min-width: 0; margin: 0; padding: 18px; border: 1px solid rgb(15 42 45 / .12); border-radius: 6px; }
+.product-editor-fieldset legend { padding-inline: 6px; font-size: 14px; font-weight: 600; color: #0f2a2d; }
+.product-editor-fieldset label { min-width: 0; line-height: 1.5; }
+.product-editor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),select,textarea) { border-radius: 5px; background-color: white; }
+.product-editor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),select) { min-height: 40px; }
+.product-editor input[readonly] { background-color: #f4f5f4; color: #4a6264; }
+.product-editor-fieldset > div > .flex { grid-column: 1 / -1; }
+.product-editor-save { position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: flex-end; padding: 12px; border: 1px solid rgb(15 42 45 / .12); border-radius: 6px; background: white; box-shadow: 0 3px 14px rgb(15 42 45 / .06); }
+.product-editor-advanced > summary { cursor: pointer; padding: 12px 14px; border: 1px solid rgb(15 42 45 / .15); border-radius: 5px; font-size: 14px; background: #f8f9f8; }
+.product-editor-advanced[open] > summary { margin-bottom: 20px; }
+
 /* Every clickable thing shows the hand. */
 .admin a,
 .admin button,
