@@ -16,7 +16,7 @@ function toCard(p: Product) {
     tags: [],
     rating: p.rating,
     reviewCount: p.reviewCount,
-    variants: p.variants,
+    variants: p.variants.map(({sku,...variant}) => { void sku; return variant; }),
     notes: p.notes,
     outOfStock: p.outOfStock,
     isNew: p.isNew,
@@ -62,9 +62,9 @@ export async function GET(req: Request) {
       total: all.length,
       hasMore: offset + limit < all.length,
     });
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "catalog failed" },
+      { error: "Catalog temporarily unavailable" },
       { status: 500 },
     );
   }

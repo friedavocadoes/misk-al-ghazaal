@@ -1,3 +1,4 @@
+import { privateViewer, ownsPrivateOrder } from "@/lib/private-access";
 import "server-only";
 import { createHash } from "node:crypto";
 import { after } from "next/server";
@@ -219,10 +220,12 @@ export async function reconcilePendingTapPayments(origin?: string) {
 export async function checkoutPaymentReceipt(orderId: string) {
   const db = createAdminClient();
   const { data: order, error } = await db.from("orders")
-    .select("order_no,total,customer_name,address,city,state_name,user_id,order_items(product_slug,title,qty,unit_price)")
+    .select("order_no,total,customer_name,address,city,state_name,user_id,email,order_items(product_slug,title,qty,unit_price)")
     .eq("id", orderId).is("deleted_at", null).maybeSingle();
   if (error) throw new Error("Could not load paid order");
   if (!order) return null;
+  const viewer = await privateViewer();
+  if (!viewer || !ownsPrivateOrder(viewer, order)) return null;
   const orderUrl = await getOrderAccessPath(db, orderId);
   await rememberOrderAccess(orderUrl.split("/").at(-1)!).catch(() => {});
   const shopper = await createClient().then(client => client.auth.getUser()).catch(() => null);

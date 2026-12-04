@@ -1,3 +1,4 @@
+import { privateViewer, ownsPrivateOrder } from "@/lib/private-access";
 import { CHECKOUT_TERMS_VERSION } from "@/lib/checkout-terms";
 import { processTelegramQueue } from "@/lib/telegram";
 import { whatsappPhone } from "@/lib/whatsapp-shared";
@@ -13,6 +14,8 @@ import { createAdminClient } from "@/lib/supabase/service";
 import { quoteBag, type BagLine } from "@/lib/pricing";
 
 export async function POST(req: Request) {
+  if (req.headers.get("sec-fetch-site") === "cross-site" || (req.headers.get("origin") && req.headers.get("origin") !== new URL(req.url).origin)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (Number(req.headers.get("content-length")) > 64000) return NextResponse.json({ error: "Request too large" }, { status: 413 });
   try {
     const body = (await req.json()) as CheckoutProfileInput & {
       checkout_terms_version?: string;
@@ -50,6 +53,9 @@ export async function POST(req: Request) {
       }
       const existing = await findCheckoutAttempt(proof);
       if (existing) {
+        const viewer = await privateViewer();
+        if (!viewer) return NextResponse.json({ error: "login" }, { status: 401 });
+        if (!ownsPrivateOrder(viewer, existing.order_data)) return NextResponse.json({ error: "payment:unavailable" }, { status: 404 });
         if (Boolean(existing.sandbox_staff_id)) {
           return NextResponse.json({ error: "payment:unavailable" }, { status: 403 });
         }
@@ -166,7 +172,7 @@ export async function POST(req: Request) {
       p_order: orderData,
       p_lines: orderLines,
     });
-    let order = committed.data as { id: string; order_no: string } | null;
+    const order = committed.data as { id: string; order_no: string } | null;
     if (committed.error?.code === "PGRST202") return NextResponse.json({error:"Checkout is temporarily unavailable. Please contact us."},{status:503});
     if (committed.error) {
       throw new Error(committed.error.message);

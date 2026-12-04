@@ -52,13 +52,13 @@ async function priceLines(
       (prods as
         { id: string; slug: string; title: string; price: number; out_of_stock?:boolean; is_active?:boolean }[] | null) ??
       []
-    ).map((p) => [p.slug, p]),
+    ).filter(p=>p.is_active!==false).map((p) => [p.slug, p]),
   );
   const {data: variants, error:variantError}=await supabase.from("variants").select("*").in("product_id",[...bySlug.values()].map(p=>p.id));
   if(variantError)throw variantError;
   type StockVariant={id:string;product_id:string;title:string;price:number;stock:number|null;is_active?:boolean;name_override?:string|null};
   const allVariants=(variants??[]) as StockVariant[];
-  const byVariant=new Map(allVariants.map(v=>[v.id,v]));
+  const byVariant=new Map(allVariants.filter(v=>v.is_active!==false).map(v=>[v.id,v]));
   // Canonicalize legacy cart lines without an option so they cannot bypass stock checks.
   const normalized=lines.map(l=>({...l,variantId:l.variantId ?? allVariants.filter(v=>v.product_id===bySlug.get(l.slug)?.id && v.is_active!==false).sort((a,b)=>a.price-b.price||a.id.localeCompare(b.id))[0]?.id}));
   const priced: PricedLine[] = [];

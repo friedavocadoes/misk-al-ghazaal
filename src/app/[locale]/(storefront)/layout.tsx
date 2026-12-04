@@ -1,3 +1,4 @@
+import { publicProduct } from "@/lib/public-catalog";
 import {getStorefrontBootstrap} from "@/lib/storefront-bootstrap";
 import {RememberShopperPage} from "@/features/design/components/remember-shopper-page";
 import { PrivacyNotice } from "@/components/analytics/PrivacyNotice";
@@ -17,7 +18,7 @@ import { DesignChrome } from "@/features/design/components/chrome";
 export default async function StorefrontLayout(props: LayoutProps<"/[locale]">) {
  const {locale:raw}=await props.params;const locale=toLocale(raw);setRequestLocale(locale);
  const {campaigns,products,settings,lineups,collections}=await getStorefrontBootstrap();
- return <CartProvider><WishlistProvider><DesignRuntime locale={locale} products={products} settings={settings} campaigns={campaigns} lineups={lineups} collections={collections}>
+ return <CartProvider><WishlistProvider><DesignRuntime locale={locale} products={products.map(publicProduct)} settings={settings} campaigns={campaigns} lineups={lineups} collections={collections}>
  <RememberShopperPage/><StorefrontHaptics/><CartAbandonmentSurvey/><StorefrontToasts/><ReviewInvitation/><PrivacyNotice/>
  <DesignChrome editor={<Suspense fallback={null}><StaffEditBar/></Suspense>}>{props.children}</DesignChrome>
  </DesignRuntime></WishlistProvider></CartProvider>;

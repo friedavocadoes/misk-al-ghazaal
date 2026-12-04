@@ -1,3 +1,4 @@
+import { publicProduct } from "@/lib/public-catalog";
 import { getProductsBySlugs } from "@/lib/store";
 import { NextResponse } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -17,15 +18,16 @@ export async function GET(req: Request) {
     .slice(0, 50);
   if (!slugs.length) return NextResponse.json({ products: [] });
   if(searchParams.get("view")==="cards"){
-    try{return NextResponse.json({products:await getProductsBySlugs(slugs)});}
+    try{return NextResponse.json({products:(await getProductsBySlugs(slugs)).map(publicProduct)});}
     catch{return NextResponse.json({error:"Products are temporarily unavailable"},{status:503});}
   }
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("products")
-    .select("slug,title,title_ar,price,images,variants(*),lineup:lineups(slug)")
+    .select("slug,title,title_ar,price,images,variants(id,title,price,stock,concentration,capacity_ml,images,use_product_images,name_override),lineup:lineups(slug)")
     .is("deleted_at", null)
+    .eq("is_active", true)
     .in("slug", slugs);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: "Products are temporarily unavailable" }, { status: 503 });
   return NextResponse.json({ products: data ?? [] });
 }

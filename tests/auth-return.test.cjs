@@ -17,3 +17,16 @@ test('return targets reject open redirects, auth loops and private token pages',
  assert.equal(rememberableShopperPage('/ar/checkout'),true);
  assert.equal(rememberableShopperPage('/contact?topic=meeting'),true);
 });
+
+test('explicit authenticated private destinations survive login without entering public route memory',()=>{
+ const token='a'.repeat(64);
+ for(const path of ['/preferences/'+token,'/orders/'+token]){
+  assert.equal(exports0.safeExplicitAuthReturn(path),path);
+  assert.equal(shopperAuthDestination(path,'ar'),'/ar'+path);
+  assert.equal(safeShopperReturn(path),null);assert.equal(rememberableShopperPage(path),false);
+  assert.equal(exports0.safeExplicitAuthReturn(path+'?next=https://evil.test'),null);
+ }
+ const payment='/checkout/payment?attempt=10000000-0000-4000-8000-000000000001&tap_id=chg_TEST';
+ assert.equal(exports0.safeExplicitAuthReturn(payment),payment);assert.equal(safeShopperReturn(payment),null);
+ assert.equal(exports0.safeExplicitAuthReturn(payment+'&key=secret'),null);
+});

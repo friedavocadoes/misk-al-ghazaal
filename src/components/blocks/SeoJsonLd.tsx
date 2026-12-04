@@ -7,7 +7,7 @@ export function SeoJsonLd({ blocks }: { blocks: Record<string, unknown>[] }) {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(b) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(b).replace(/</g, "\\u003c") }}
         />
       ))}
     </>

@@ -1,4 +1,5 @@
 import { assertAdminWrite } from "@/lib/admin-write";
+import { cleanBlog } from "@/lib/blogs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -132,7 +133,7 @@ export default async function HelloMailPage() {
           </h3>
           <div
             className="mt-4 border-t border-[#e9e1d2] pt-5 text-[15px] leading-[1.7]"
-            dangerouslySetInnerHTML={{ __html: row.body_html ?? "" }}
+            dangerouslySetInnerHTML={{ __html: cleanBlog(row.body_html ?? "") }}
           />
           {products.length > 0 && (
             <>

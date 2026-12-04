@@ -1,3 +1,4 @@
+import { privateViewer, ownsPrivateOrder } from "@/lib/private-access";
 import { checkoutPaymentProof, checkoutPaymentReceipt, continueCheckoutPayment, findCheckoutAttempt, sandboxConfigChanged, isSandboxAttempt } from "@/lib/checkout-tap";
 import { tapConfig, validChargeId } from "@/lib/tap";
 import { getAdminSession } from "@/lib/admin-auth";
@@ -20,6 +21,9 @@ export async function POST(req: Request) {
   try {
     const attempt = await findCheckoutAttempt(proof);
     if (!attempt) return Response.json({ state: "missing" }, { status: 404, headers });
+    const viewer = await privateViewer();
+    if (!viewer) return Response.json({ state: "login" }, { status: 401, headers });
+    if (!ownsPrivateOrder(viewer, attempt.order_data) && attempt.sandbox_staff_id !== viewer.id) return Response.json({ state: "unavailable" }, { status: 404, headers });
     const localSandbox = isSandboxAttempt(attempt) && config?.local === true;
     if (localSandbox) canRestartSandbox = true;
     if (localSandbox && body.restart === true) return Response.json({ state: "sandbox_restart" }, { headers });

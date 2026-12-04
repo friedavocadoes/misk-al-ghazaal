@@ -1,5 +1,5 @@
 "use client";
-import {SHOPPER_RETURN_KEY,safeShopperReturn,shopperAuthDestination,shopperNavigationTarget} from "@/lib/auth-return";
+import {SHOPPER_RETURN_KEY,safeExplicitAuthReturn,safeShopperReturn,shopperAuthDestination,shopperNavigationTarget} from "@/lib/auth-return";
 import { GoogleIdentityButton } from "./GoogleIdentityButton";
 import { LegalLinks } from "./LegalLinks";
 import { haptic } from "@/lib/haptics";
@@ -219,9 +219,9 @@ export function AuthTabs({ defaultTab }: { defaultTab: "login" | "register" }) {
     let previous:string|null=null;
     try{previous=safeShopperReturn(sessionStorage.getItem(SHOPPER_RETURN_KEY));}catch{}
     if(!previous&&document.referrer)try{const url=new URL(document.referrer);if(url.origin===location.origin)previous=safeShopperReturn(url.pathname+url.search);}catch{}
-    setRemembered(previous);
+    queueMicrotask(() => setRemembered(previous));
   },[]);
-  const next=shopperAuthDestination(safeShopperReturn(explicit)||remembered,locale);
+  const next=shopperAuthDestination(safeExplicitAuthReturn(explicit)||remembered,locale);
   const ref = params.get("ref") ?? "";
   return (
     <Tabs dir={locale === "ar" ? "rtl" : "ltr"} defaultValue={defaultTab} className="w-full">

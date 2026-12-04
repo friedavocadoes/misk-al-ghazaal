@@ -9,7 +9,10 @@ async function main() {
  const browser = await chromium.launch({channel:process.env.REDESIGN_BROWSER_CHANNEL || 'msedge'});
  try {
   const context = await browser.newContext({viewport:{width:1440,height:900}});
-  await context.addCookies([{name:'misk-privacy-v1',value:'essential',url:base}]);
+  await context.addCookies([{name:'misk-privacy-v1',value:'allow',url:base}]);
+  // Exercise consented tracking without writing QA analytics to the real database.
+  await context.route('**/api/analytics/collect',route=>route.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'}));
+  await context.route('**/api/analytics/survey',route=>route.fulfill({status:200,contentType:'application/json',body:'{"eligible":false}'}));
   const page = await context.newPage();page.setDefaultNavigationTimeout(120000);
   const data = await (await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();
   const product = data.products.find(p=>!p.slug.startsWith('originales-'));

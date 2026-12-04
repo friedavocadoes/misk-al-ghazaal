@@ -129,7 +129,7 @@ export function Ritual({
                 <div className="rt-step-body">
                   <span className="rt-step-title">{steps[i]?.t}</span>
                   <span className="rt-step-text">{steps[i]?.d}</span>
-                  <Link href={href(productHref(p))} className="rt-step-product">
+                  <Link prefetch={false} href={href(productHref(p))} className="rt-step-product">
                     {p.name} <span aria-hidden="true">·</span>{" "}
                     {money(p.price, locale)}
                   </Link>
@@ -155,7 +155,7 @@ export function Ritual({
 
         <div className="rt-mosaic" data-active={active + 1}>
           {products.map((p, i) => (
-            <Link
+            <Link prefetch={false}
               key={p.slug}
               href={href(productHref(p))}
               className={`rt-tile rt-tile-${i + 1}${active === i ? " is-on" : ""}`}

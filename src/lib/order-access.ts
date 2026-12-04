@@ -40,14 +40,8 @@ export async function claimRememberedOrders(
   db: SupabaseClient,
   userId: string,
 ) {
-  const tokens = rememberedOrderTokens(
-    (await cookies()).get(ORDER_ACCESS_COOKIE)?.value,
-  );
-  if (!tokens.length) return 0;
-  const { data, error } = await db.rpc("claim_browser_orders", {
-    p_user: userId,
-    p_tokens: tokens,
-  });
-  if (error) throw new Error("Unable to save orders to this account.");
-  return Number(data ?? 0);
+  // Bearer tokens from legacy browser cookies no longer transfer ownership.
+  // Verified-email claiming remains in claimGuestOrders.
+  void db; void userId;
+  return 0;
 }

@@ -32,9 +32,9 @@ export async function GET() {
       { coupons },
       { headers: { "Cache-Control": "private, no-store" } },
     );
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "coupons failed" },
+      { error: "Offers are temporarily unavailable" },
       { status: 500 },
     );
   }

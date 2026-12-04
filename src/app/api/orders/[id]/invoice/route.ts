@@ -16,7 +16,7 @@ const UPLOAD_MIME: Record<string, string> = {
 
 /** Invoice file: uploaded override when the admin set one, else the
     system PDF generated live (totals/status/ETA always current).
-    Shoppers see ONLY their own orders; staff see all. */
+    Shoppers see ONLY their own orders; super admins may inspect other orders. */
 export async function GET(
   req: Request,
   props: { params: Promise<{ id: string }> },
@@ -29,7 +29,8 @@ export async function GET(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const staff = await getAdminSession().catch(() => null);
+  const session = await getAdminSession().catch(() => null);
+  const staff = session?.role === "super_admin" ? session : null;
   if (!user && !staff) return NextResponse.json({ error: "login" }, { status: 401 });
 
   const admin = await createAdminClient();

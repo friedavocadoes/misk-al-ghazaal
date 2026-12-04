@@ -648,3 +648,8 @@ body.storefront-design:not([data-originales]) .coupon-info-popover{border-radius
 body.storefront-design:not([data-originales]) .maison-button[class*=" bg-red-"]{background:var(--color-error);color:var(--color-bg);}
 
 .storefront-design .checkout-code-success{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;line-height:1.5;color:var(--color-primary);}
+
+/* Fixed-aspect image wells can skip offscreen descendants without moving card rows. */
+@supports (content-visibility: auto) {
+  body.storefront-design:not([data-originales]) .card-media { content-visibility: auto; }
+}

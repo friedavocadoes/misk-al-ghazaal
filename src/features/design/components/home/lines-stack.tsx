@@ -69,7 +69,7 @@ export function LinesStack({ items }: { items: LineItem[] }) {
     <div className="lines-stack" ref={root}>
       {items.map((it) => (
         <div key={it.k} className="line-slot">
-          <Link href={it.href} className="line-card" data-theme="light">
+          <Link prefetch={false} href={it.href} className="line-card" data-theme="light">
             <div>
               <h3 className="h1">{it.title}</h3>
               <p className="lead">{it.copy}</p>

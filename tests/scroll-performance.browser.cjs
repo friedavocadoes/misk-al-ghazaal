@@ -12,6 +12,14 @@ async function main(){
   const data=await(await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();const product=data.products.find(p=>!p.slug.startsWith('originales-'));
   for(const path of ['/','/shop','/product/'+product.slug]){
    await page.goto(base+path);await page.waitForFunction(()=>!document.documentElement.dataset.loading);await page.waitForTimeout(500);
+   assert.equal(await page.evaluate(()=>!!window.__lenis),false,'Desktop wheel scrolling stays native');
+   const cdp=await context.newCDPSession(page);
+   for(const expression of ['window','document']){
+    const {result}=await cdp.send('Runtime.evaluate',{expression});
+    const {listeners}=await cdp.send('DOMDebugger.getEventListeners',{objectId:result.objectId});
+    assert.deepEqual(listeners.filter(l=>['wheel','touchmove'].includes(l.type)&&!l.passive).map(l=>l.type),[],`No blocking scroll listener on ${expression}`);
+   }
+   await cdp.detach();
    await page.evaluate(()=>window.__themeHitTests=0);
    for(let i=0;i<24;i++){await page.mouse.wheel(0,850);await page.waitForTimeout(65)}
    await page.waitForTimeout(650);
@@ -31,7 +39,7 @@ async function main(){
    if(await card.count()){await card.locator('.card-media-wrap > a').hover();await card.locator('img.alt').waitFor();await card.locator('img.main.has-alt').waitFor({timeout:20000});}
   }
   await context.close();
-  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});const phone=await mobile.newPage();await phone.goto(base+'/');await phone.waitForFunction(()=>!document.documentElement.dataset.loading);assert.equal(await phone.locator('.hs video').count(),0,'Reduced motion loads posters without video');assert.equal(await phone.evaluate(()=>!!window.__lenis),false);await mobile.close();
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});await mobile.addCookies([{name:'misk-privacy-v1',value:'essential',url:base}]);const phone=await mobile.newPage();await phone.goto(base+'/');await phone.waitForFunction(()=>!document.documentElement.dataset.loading);assert.equal(await phone.locator('.hs video').count(),0,'Reduced motion loads posters without video');assert.equal(await phone.evaluate(()=>!!window.__lenis),false);await mobile.close();
   assert.deepEqual(errors,[]);console.log('Passed: bounded scroll work, footer reachability, offscreen video pause, lazy hover images, direct media and native reduced-motion mobile scroll. No submissions.');
  }finally{await browser.close();}
 }

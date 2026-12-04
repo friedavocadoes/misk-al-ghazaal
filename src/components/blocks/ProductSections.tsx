@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { cleanBlog } from "@/lib/blogs";
 import { Link } from "@/i18n/navigation";
 import { BadgeCheck, Star } from "lucide-react";
 import { ProductCarousel } from "@/components/blocks/ProductCarousel";
@@ -194,7 +195,7 @@ export async function RitualSection({
         )}
         <div
           className="prose max-w-none text-[15px] leading-relaxed text-espresso"
-          dangerouslySetInnerHTML={{ __html: body }}
+          dangerouslySetInnerHTML={{ __html: cleanBlog(body) }}
         />
       </div>
     </section>

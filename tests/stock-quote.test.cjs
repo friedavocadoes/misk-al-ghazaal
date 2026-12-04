@@ -74,9 +74,13 @@ test("in-stock order has no stock issues", async () => {
 
 test("manual out-of-stock and archived options cannot be ordered despite positive inventory",async()=>{
  await assert.rejects(pricing(null,{}, {is_active:false}).quoteBag({lines:[{slug:"oud",qty:1}]}),/Out of stock/);
- for(const engine of [pricing(10,{out_of_stock:true}),pricing(10,{}, {is_active:false})]){
+ for(const engine of [pricing(10,{out_of_stock:true})]){
   const preview=await engine.quoteBag({lines,previewStock:true});assert.equal(preview.stockIssues[0].available,0);
   await assert.rejects(engine.quoteBag({lines}),/Out of stock/);
+ }
+ for(const previewStock of [true,false]){
+  await assert.rejects(pricing(10,{}, {is_active:false}).quoteBag({lines,previewStock}),/Unknown variant/);
+  await assert.rejects(pricing(10,{is_active:false}).quoteBag({lines,previewStock}),/Unknown product/);
  }
 });
 test("legacy lines without variant IDs still validate stock and resolve a real option",async()=>{

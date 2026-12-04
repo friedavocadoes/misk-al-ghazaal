@@ -1,11 +1,16 @@
+import { privateViewer, preferenceAccess } from "@/lib/private-access";
 import { createAdminClient } from "@/lib/supabase/service";
 import { validPreferenceToken } from "@/lib/leads";
-/** RFC8058 one-click POST. GET/link scanning never unsubscribes. */
+/** Legacy endpoint: authenticated owner/super-admin only; never a bearer credential. */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ token: string }> },
 ) {
+  if (req.headers.get("origin") !== new URL(req.url).origin) return new Response(null, { status: 403 });
+  const viewer = await privateViewer();
+  if (!viewer) return Response.json({ error: "Sign in required" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   const { token } = await params;
+  if (!await preferenceAccess(token, viewer)) return Response.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   if (!validPreferenceToken(token)) return new Response(null, { status: 404 });
   const raw = await req.text();
   if (

@@ -9,8 +9,13 @@ export function safeShopperReturn(value:unknown):string|null{
 export function rememberableShopperPage(value:string):boolean{
  const safe=safeShopperReturn(value);return !!safe&&!/^\/(?:en\/|ar\/)?account(?:\/|$)/.test(safe);
 }
+export function safeExplicitAuthReturn(value:unknown):string|null{
+ if(typeof value === "string" && /^\/(?:ar\/|en\/)?(?:preferences|orders)\/[a-f0-9]{64}$/.test(value))return value;
+ if(typeof value === "string" && /^\/(?:ar\/|en\/)?checkout\/payment\?(?:attempt=[a-zA-Z0-9_-]{1,100}(?:&tap_id=[a-zA-Z0-9_-]{1,100})?|tap_id=[a-zA-Z0-9_-]{1,100})$/.test(value))return value;
+ return safeShopperReturn(value);
+}
 export function shopperAuthDestination(value:unknown,locale:string):string{
- const path=safeShopperReturn(value)||"/";
+ const path=safeExplicitAuthReturn(value)||"/";
  if(/^\/(?:ar|en)(?=\/|$)/.test(path))return path.replace(/^\/en(?=\/|$)/,"")||"/";
  return locale==="ar"?`/ar${path==="/"?"":path}`:path;
 }

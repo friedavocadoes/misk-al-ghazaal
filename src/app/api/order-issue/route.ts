@@ -15,6 +15,7 @@ function esc(s: string): string {
 }
 
 export async function POST(req: Request) {
+  if (req.headers.get("origin") !== new URL(req.url).origin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   try {
     const body = (await req.json()) as {
       orderId?: string;

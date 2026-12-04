@@ -75,6 +75,7 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({error:"Forbidden"},{status:403});
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "login" }, { status: 401 });
@@ -93,6 +94,7 @@ export async function DELETE(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({error:"Forbidden"},{status:403});
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "login" }, { status: 401 });

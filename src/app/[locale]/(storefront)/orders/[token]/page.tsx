@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { redirect } from "@/i18n/navigation";
+import { privateViewer, ownsPrivateOrder } from "@/lib/private-access";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -33,6 +35,8 @@ export default async function GuestOrderPage({
   setRequestLocale(locale);
   const ar = locale === "ar";
   if (!validOrderToken(token)) notFound();
+  const viewer = await privateViewer();
+  if (!viewer) return redirect({ href: `/account/login?next=${encodeURIComponent(`/orders/${token}`)}`, locale });
   const db = createAdminClient();
   const { data: link, error: linkError } = await db
     .from("order_access_links")
@@ -46,12 +50,13 @@ export default async function GuestOrderPage({
   const { data: order, error } = await db
     .from("orders")
     .select(
-      "id,order_no,customer_name,status,payment_status,payment_method,created_at,subtotal,discount,shipping,total,address,city,state_name,emirate,country_code,postcode,tracking_no,tracking_url,expected_delivery_date,deleted_at",
+      "user_id,email,id,order_no,customer_name,status,payment_status,payment_method,created_at,subtotal,discount,shipping,total,address,city,state_name,emirate,country_code,postcode,tracking_no,tracking_url,expected_delivery_date,deleted_at",
     )
     .eq("id", link.order_id)
     .single();
   if (error)
     throw new Error("Order updates are temporarily unavailable. Please retry.");
+  if (order && !ownsPrivateOrder(viewer, order)) notFound();
   if (!order || order.deleted_at)
     return (
       <main className="order-passport">

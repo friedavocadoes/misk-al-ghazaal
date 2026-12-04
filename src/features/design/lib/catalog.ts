@@ -1,4 +1,5 @@
 import type { Product as SourceProduct } from "@/lib/types";
+import { publicProduct } from "@/lib/public-catalog";
 import type { Product } from "./commerce/types";
 import { createSearchIndex, searchDocument } from "@/lib/search-index";
 import { tx } from "@/lib/i18n";
@@ -64,7 +65,7 @@ export function toDesignProduct(
     reviewCount: source.reviewCount,
     description: tx(source.shortDesc ?? "", source.shortDescAr, locale) || null,
     bestSellerRank: rank + 1,
-    source,
+    source: publicProduct(source),
     variantId: variant?.id,
     profile:
       longevity >= 1 && longevity <= 5 && projection >= 1 && projection <= 5

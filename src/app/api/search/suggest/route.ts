@@ -50,9 +50,9 @@ export async function GET(req: Request) {
         }),
       ),
     });
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "suggest failed" },
+      { error: "Search temporarily unavailable" },
       { status: 500 },
     );
   }

@@ -196,7 +196,9 @@ async function fetchProductsWithRelationsUncached(filter?: {
   includeInactive?: boolean;
 }): Promise<Product[]> {
   requireConfigured();
-  const supabase = await createClient();
+  const supabase = filter?.includeInactive
+    ? (await import("./supabase/service")).createAdminClient()
+    : createClient();
   let pq = supabase.from("products").select("*").is("deleted_at", null);
   if (filter?.slugs?.length) pq = pq.in("slug", filter.slugs);
   const { data: prods, error } = await pq;
@@ -590,10 +592,15 @@ function discountPct(p: Product): number {
 }
 
 // Cookie-free catalog snapshot shared across requests; mutations expire this tag.
-export const getSearchProducts = unstable_cache(
+const cachedSearchProducts = unstable_cache(
   async (includeInactive = false) => fetchProductsWithRelationsUncached({includeInactive}),
   ["catalog-search-v2"], {tags:["catalog-search"], revalidate:60},
 );
+export async function getSearchProducts(includeInactive = false) {
+  // Check every request before reading the shared admin snapshot, including cache hits.
+  if (includeInactive && (await (await import("./admin-auth")).getAdminSession())?.role !== "super_admin") throw new Error("Forbidden");
+  return cachedSearchProducts(includeInactive);
+}
 const searchIndexes=new Map<boolean,{version:string;engine:ReturnType<typeof createSearchIndex>}>();
 async function indexedMatches(query:string, includeInactive=false) {
   const products = await getSearchProducts(includeInactive);

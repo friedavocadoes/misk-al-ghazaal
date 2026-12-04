@@ -6,6 +6,8 @@ const ts = require("typescript");
 const { createHmac } = require("node:crypto");
 
 function load(file, mocks = {}, env = {}, globals = {}) {
+  // Payment reconciliation fixtures use an authenticated owner; permission tests use the actual helper.
+  mocks = {"@/lib/private-access": {privateViewer:async()=>({id:"fixture-owner",email:"fixture@test",superAdmin:false}),ownsPrivateOrder:()=>true}, ...mocks};
   const exports = {};
   const { outputText } = ts.transpileModule(fs.readFileSync(file, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },

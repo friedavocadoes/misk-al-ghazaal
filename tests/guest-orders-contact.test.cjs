@@ -42,17 +42,20 @@ test('guest claims protect owners, verified identity, staff previews, cancellati
  }finally{await db.close()}
 });
 
-test('order access endpoint rejects cross-site calls and keeps staff previews and owned orders out of browser claims',async()=>{
- for(const mode of ['guest','customer','staff','other-owner','race','binned','invalid','cross-site']){
-  let remembered=0,claims=0,lookups=0;const id='customer';let owner=mode==='other-owner'?'another':null;
-  const db={from:table=>{lookups++;const q={select(){return q},eq(){return q},single:async()=>read(),maybeSingle:async()=>read()};function read(){return{error:null,data:table==='order_access_links'?{order_id:'order'}:table==='profiles'?{role:mode==='staff'?'super_admin':'customer'}:{user_id:owner,deleted_at:mode==='binned'?'2026-01-01':null}}}return q}};
-  const endpoint=load('src/app/api/orders/access/route.ts',{'next/server':require('next/server'),'@/lib/supabase/service':{createAdminClient:()=>db},'@/lib/supabase/server':{createClient:async()=>({auth:{getUser:async()=>({data:{user:mode==='guest'?null:{id}}})}})},'@/lib/order-access':{rememberOrderAccess:async()=>{remembered++},claimRememberedOrders:async()=>{claims++;owner=mode==='race'?'another':id;return 1}},'@/lib/order-access-shared':shared,'@/lib/revalidate':{revalidatePagePaths:()=>{}}});
-  const response=await endpoint.POST(new Request('https://shop.test/api/orders/access',{method:'POST',headers:{origin:mode==='cross-site'?'https://other.test':'https://shop.test','Content-Type':'application/json'},body:JSON.stringify({token:mode==='invalid'?'bad':key})}));const body=await response.json();
-  if(mode==='cross-site'){assert.equal(response.status,403);assert.equal(lookups,0)}else if(mode==='invalid'){assert.equal(response.status,404);assert.equal(lookups,0)}else if(mode==='binned'){assert.equal(response.status,410);assert.equal(remembered,0)}else if(mode==='staff'){assert.equal(body.preview,true);assert.equal(remembered,0);assert.equal(claims,0)}else if(mode==='other-owner'){assert.equal(body.saved,false);assert.equal(body.owned,true);assert.equal(remembered,0);assert.equal(claims,0)}else if(mode==='guest'){assert.equal(body.saved,false);assert.equal(remembered,1);assert.equal(claims,0)}else if(mode==='race'){assert.equal(body.saved,false)}else{assert.equal(body.saved,true);assert.equal(claims,1)}
+test('order access requires verified ownership or super admin and never claims by cookie',async()=>{
+ for(const mode of ['guest','owner','staff','other','binned','cross-site']){
+  let lookups=0;const viewer=mode==='guest'?null:{id:'owner',email:'owner@test',superAdmin:mode==='staff'};
+  const db={from:table=>{lookups++;const q={select(){return q},eq(){return q},single:async()=>read(),maybeSingle:async()=>read()};function read(){return{error:null,data:table==='order_access_links'?{order_id:'order'}:{user_id:mode==='other'?'other':'owner',deleted_at:mode==='binned'?'today':null}}}return q}};
+  const actual=load('src/lib/private-access.ts',{'server-only':{},react:{cache:f=>f},'@/lib/supabase/server':{},'@/lib/supabase/service':{}});
+  const endpoint=load('src/app/api/orders/access/route.ts',{'next/server':require('next/server'),'@/lib/supabase/service':{createAdminClient:()=>db},'@/lib/private-access':{privateViewer:async()=>viewer,ownsPrivateOrder:actual.ownsPrivateOrder},'@/lib/order-access-shared':shared});
+  const response=await endpoint.POST(new Request('https://shop.test/api/orders/access',{method:'POST',headers:{origin:mode==='cross-site'?'https://other.test':'https://shop.test','Content-Type':'application/json'},body:JSON.stringify({token:key})}));
+  assert.equal(response.status,mode==='guest'?401:mode==='cross-site'?403:mode==='other'?404:mode==='binned'?410:200,mode);
+  if(mode==='guest'||mode==='cross-site')assert.equal(lookups,0);
  }
 });
+
 test('order emails carry the private customer link alongside cancellation updates',()=>{
  const mail=load('src/lib/mailer.ts',{nodemailer:{},'./order-tracking':load('src/lib/order-tracking.ts')},{process:{env:{}}});
  const result=mail.buildOrderEmail({orderNo:'MG-1',date:'27 October',status:'cancelled',statusLabel:'Cancelled',customerName:'Customer',origin:'https://shop.test',orderUrl:'https://shop.test/orders/'+key,lines:[],subtotal:100,discount:0,shipping:0,total:100,addressHtml:'Dubai'});
- assert.match(result.bodyHtml,new RegExp('/orders/'+key));assert.match(result.bodyHtml,/No sign-in needed/);assert.match(result.subject,/Cancelled/);
+ assert.match(result.bodyHtml,new RegExp('/orders/'+key));assert.match(result.bodyHtml,/verified email/);assert.match(result.subject,/Cancelled/);
 });

@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "./supabase/service";
+import { privateViewer, preferenceAccess } from "./private-access";
 import { getSiteUrl } from "./site-url";
 export const LEAD_SOURCES = [
   "account",
@@ -28,6 +29,8 @@ export async function getEmailCommunicationLink(email: string) {
 }
 export async function getCommunicationPreferences(token: string) {
   if (!validPreferenceToken(token)) return null;
+  const viewer = await privateViewer();
+  if (!viewer || !await preferenceAccess(token, viewer)) return null;
   const db = createAdminClient(),
     { data: l, error } = await db
       .from("admin_lead_channels")
@@ -51,14 +54,19 @@ export async function getCommunicationPreferences(token: string) {
       waPromo: wa.marketing_opt_in && !wa.stopped_at,
     };
   }
+  // A lead's self-entered phone is not proof of ownership of a WhatsApp contact.
+  const ownedPhone = viewer.superAdmin ? l.wa_phone : (
+    await db.from("whatsapp_accounts").select("phone").eq("user_id",viewer.id).maybeSingle()
+  ).data?.phone;
+  const canManageWhatsApp = !!ownedPhone && ownedPhone === l.wa_phone;
   return {
     email: l.email,
     emailAvailable: true,
     emailPromo: l.marketing_email === true,
-    phone: l.wa_phone
+    phone: canManageWhatsApp
       ? `+${l.wa_phone.slice(0, 3)} •••• ${l.wa_phone.slice(-4)}`
       : null,
-    waOrders: l.wa_orders,
-    waPromo: l.wa_promotions,
+    waOrders: canManageWhatsApp && l.wa_orders,
+    waPromo: canManageWhatsApp && l.wa_promotions,
   };
 }

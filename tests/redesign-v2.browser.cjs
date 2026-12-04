@@ -23,7 +23,7 @@ async function main() {
   const story=await page.locator('.musk-story .word').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));assert.ok(story>=36,'large source story typography survives');
   assert.ok(await page.locator('.hs').evaluate(e=>e.getBoundingClientRect().top<60),'hero sits under transparent navbar');
   await bottom();
-  // Late content after hydration must extend Lenis' reachable range.
+  // Native scrolling must reach content added after hydration.
   await page.evaluate(()=>{const extra=document.createElement('div');extra.style.height='1200px';extra.id='qa-late-content';document.querySelector('main').append(extra);});
   await page.waitForTimeout(550);await bottom();
   await visit('/account/login');
@@ -39,7 +39,7 @@ async function main() {
   assert.equal(await page.evaluate(()=>document.body.dataset.originales),'true');assert.equal(await page.evaluate(()=>!!window.__lenis),false);assert.equal(await page.locator('.design-main').count(),0);
   await visit('/originales');assert.equal(await page.evaluate(()=>document.body.dataset.originales),'true');
   await page.goto(base+'/collections/originales');await page.waitForURL(url=>url.pathname==='/originales');
-  await visit('/shop');assert.equal(await page.evaluate(()=>document.body.dataset.originales),undefined);assert.ok(await page.evaluate(()=>!!window.__lenis));await bottom();
+  await visit('/shop');assert.equal(await page.evaluate(()=>document.body.dataset.originales),undefined);assert.equal(await page.evaluate(()=>!!window.__lenis),false);await bottom();
   const catalog=await (await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();
   const product=catalog.products.find(p=>!/^originales-/.test(p.slug)&&p.notes.length);
   assert.ok(product);await visit('/product/'+product.slug);
@@ -47,7 +47,7 @@ async function main() {
   await page.evaluate(line=>localStorage.setItem('misk-cart-v1',JSON.stringify([line])),{productSlug:product.slug,variantId:product.variants[0]?.id,qty:1});
   await visit('/checkout');assert.ok(await page.locator('input[autocomplete=name]').count());assert.ok(await page.locator('.checkout-surface h2').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize)<=22));await bottom();
   await context.close();
-  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const phone=await mobile.newPage();phone.setDefaultNavigationTimeout(120000);phone.on('pageerror',e=>errors.push(e.message));
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await mobile.addCookies([{name:'misk-privacy-v1',value:'essential',url:base}]);const phone=await mobile.newPage();phone.setDefaultNavigationTimeout(120000);phone.on('pageerror',e=>errors.push(e.message));
   for(const path of ['/account/login','/pages/contact','/originales','/originales/originales-sultanic','/ar/shop']){console.log('Mobile',path);assert.equal((await phone.goto(base+path)).status(),200);await phone.waitForTimeout(1200);assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path);}
   assert.deepEqual(errors,[]);console.log('V2 desktop/mobile scroll, late content, typography, contact, notes, checkout and Originales isolation passed.');
  } finally {await browser.close();}

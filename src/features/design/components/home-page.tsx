@@ -39,7 +39,6 @@ export function DesignHome({
     getProduct,
     getProducts,
     settings,
-    collections,
     lineups,
     paymentMethods,
   } = useCatalog();
@@ -196,7 +195,7 @@ export function DesignHome({
                       : {}),
                   };
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={s.key}
                       href={href(s.href)}
                       className={`cat-tile${s.key === "originales" || s.key in SERIES_PHOTO ? " is-photo" : ""}`}
@@ -260,7 +259,7 @@ export function DesignHome({
                 <p className="lead muted" style={{ marginTop: 12 }}>
                   {t.home.bestLine}
                 </p>
-                <Link
+                <Link prefetch={false}
                   href={href("/shop?sort=best-selling")}
                   className="btn btn-champagne"
                   style={{ marginTop: 24 }}
@@ -294,7 +293,7 @@ export function DesignHome({
             {/* Expanding panels: the panel in focus widens and its bottle comes forward */}
             <Reveal className="wearer-panels">
               {wearers.map((w) => (
-                <Link
+                <Link prefetch={false}
                   key={w.key}
                   href={href(`/shop?gender=${w.key}`)}
                   className="wearer-panel"
@@ -348,7 +347,7 @@ export function DesignHome({
               }
               className="musk-story"
             />
-            <Link
+            <Link prefetch={false}
               href={href("/our-house")}
               className="btn btn-secondary"
               style={{ marginTop: 40 }}
@@ -416,7 +415,7 @@ export function DesignHome({
             </h2>
             <div className="price-pills">
               {(["under-100", "100-150", "over-150"] as const).map((k) => (
-                <Link
+                <Link prefetch={false}
                   key={k}
                   href={href(`/shop?price=${k}`)}
                   className="chip price-chip"
@@ -445,7 +444,7 @@ export function DesignHome({
                   {settings.features.giftWrap ? t.home.giftsLine : ""}
                 </p>
               </div>
-              <Link href={href("/gifts")} className="btn btn-primary">
+              <Link prefetch={false} href={href("/gifts")} className="btn btn-primary">
                 {t.home.shopGifts}
               </Link>
             </div>

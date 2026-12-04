@@ -1,4 +1,6 @@
 import { storefrontProductPath } from "@/lib/product-path";
+import { publicProduct } from "@/lib/public-catalog";
+import { cleanBlog } from "@/lib/blogs";
 import { getSitemapOrigin } from "@/lib/site-url";
 import { ProductExtras } from "./components/product-extras";
 import { Suspense } from "react";
@@ -38,8 +40,9 @@ export async function DesignProductPage({
   slug: string;
   locale: "en" | "ar";
 }) {
-  const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  const storedProduct = await getProductBySlug(slug);
+  if (!storedProduct) notFound();
+  const product = publicProduct(storedProduct);
   const [coupons, seo, related, settings] = await Promise.all([
     getPublicCoupons(),
     getPageSeo("product", slug),
@@ -117,11 +120,11 @@ export async function DesignProductPage({
                 <div
                   className="acc-body"
                   dangerouslySetInnerHTML={{
-                    __html: tx(
+                    __html: cleanBlog(tx(
                       product.descriptionHtml,
                       product.descriptionAr,
                       locale,
-                    ),
+                    )),
                   }}
                 />
               </details>

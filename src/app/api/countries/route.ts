@@ -14,7 +14,7 @@ export async function GET() {
     .select("code, name_en, name_ar, states")
     .eq("active", true)
     .order("sort");
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: "Delivery options temporarily unavailable" }, { status: 500 });
   return NextResponse.json({
     countries: ((data as { code: string; name_en: string; name_ar: string | null; states: unknown }[] | null) ?? []).map((c) => ({
       code: c.code,

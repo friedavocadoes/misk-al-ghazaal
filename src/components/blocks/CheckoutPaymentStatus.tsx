@@ -16,7 +16,7 @@ import { tapMerchantMismatchMessage } from "./CheckoutPaymentMethods";
 
 type Receipt = { state: "paid"; order: ReceivedOrder; loggedIn: boolean; cartOwnerMatches: boolean };
 type Status = Receipt | { state: "sandbox_paid"; total: number; chargeId?: string }
-  | { state: "pending" | "retry" | "unavailable" | "failed" | "sandbox_reconfigured" | "merchant_mismatch"; url?: string; canRestartSandbox?: boolean; awaitingConfirmation?: boolean; failureReason?: string };
+  | { state: "login" | "pending" | "retry" | "unavailable" | "failed" | "sandbox_reconfigured" | "merchant_mismatch"; url?: string; canRestartSandbox?: boolean; awaitingConfirmation?: boolean; failureReason?: string };
 
 export function CheckoutPaymentStatus({ locale, id, chargeId }: { locale: Locale; id: string; chargeId?: string }) {
   const ar = locale === "ar";
@@ -49,6 +49,9 @@ export function CheckoutPaymentStatus({ locale, id, chargeId }: { locale: Locale
         });
         const result = await response.json();
         if (controller.signal.aborted) return;
+        if (result.state === "login") {
+          setStatus({ state: "login" }); setChecking(false); return;
+        }
         if (result.state === "sandbox_paid") {
           try { sessionStorage.setItem(PAYMENT_ATTEMPT_KEY, JSON.stringify({ id: proof.id, key: proof.key, settled: true })); } catch {}
           setStatus(result);
@@ -135,6 +138,17 @@ export function CheckoutPaymentStatus({ locale, id, chargeId }: { locale: Locale
     } catch { /* Storage can be unavailable after a redirect. */ }
   }, [checkoutReady, clear, id, lines, status]);
 
+  if (status?.state === "login") {
+    const query = new URLSearchParams();
+    if (id) query.set("attempt", id);
+    if (chargeId) query.set("tap_id", chargeId);
+    const next = `/checkout/payment?${query}`;
+    return <section className="mx-auto max-w-xl px-5 py-16 text-center">
+      <h1 className="font-display text-3xl text-ink">{ar ? "سجّل الدخول لعرض حالة الدفع" : "Sign in to view payment status"}</h1>
+      <p className="mt-4 text-sm text-espresso">{ar ? "استخدم البريد الإلكتروني المؤكد لهذا الطلب. لا تبدأ دفعة جديدة." : "Use the verified email for this order. You do not need to start another payment."}</p>
+      <Button asChild className="mt-6"><Link href={`/account/login?next=${encodeURIComponent(next)}`}>{ar ? "تسجيل الدخول" : "Sign in"}</Link></Button>
+    </section>;
+  }
   if (status?.state === "paid") return <OrderReceived order={status.order} locale={locale} loggedIn={status.loggedIn} />;
   if (status?.state === "sandbox_paid") return <section className="mx-auto max-w-xl px-5 py-16 text-center">
     <h1 className="font-display text-3xl text-ink">{ar ? "نجح الدفع التجريبي" : "Test payment succeeded"}</h1>

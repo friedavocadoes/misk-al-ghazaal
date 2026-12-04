@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "@/i18n/navigation";
+import { privateViewer, preferenceAccess } from "@/lib/private-access";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { getCommunicationPreferences } from "@/lib/leads";
@@ -16,6 +18,9 @@ export default async function PreferencesPage({
 }) {
   const { locale, token } = await params;
   setRequestLocale(locale);
+  const viewer = await privateViewer();
+  if (!viewer) return redirect({href: `/account/login?next=${encodeURIComponent(`/preferences/${token}`)}`, locale});
+  if (!await preferenceAccess(token, viewer)) notFound();
   const prefs = await getCommunicationPreferences(token);
   if (!prefs) notFound();
   return (

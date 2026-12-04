@@ -8,6 +8,8 @@ let lastRoute = "";
 let recentEvent = "";
 let recentAt = 0;
 let viewedProduct: EventInput | null = null;
+let refreshedSession = "";
+let refreshedAt = 0;
 export function lastViewedProduct(){ return viewedProduct; }
 export const cookieValue = (name: string) => {
   try { return document.cookie.split("; ").find(s=>s.startsWith(name+"="))?.slice(name.length+1) ?? ""; } catch { return ""; }
@@ -17,14 +19,24 @@ function setCookie(name: string,value: string,age: number) {
 }
 export function ensureAnalyticsIdentity(): string {
   if (browserPrivacyChoice() === "essential") return "";
-  let sid = cookieValue("_as_id");
-  if (!uuid(cookieValue("_av_id"))) setCookie("_av_id",crypto.randomUUID(),31536000);
-  if (!uuid(sid)) { sid=crypto.randomUUID(); setCookie("_as_id",sid,1800); }
-  setCookie("_as_id",sid,1800);
+  // Cookie access is synchronous. Take one snapshot and refresh the session at
+  // most once a minute, rather than re-reading/writing it for every event.
+  const values = new Map(document.cookie.split("; ").map(entry => {
+    const at = entry.indexOf("="); return [entry.slice(0,at),entry.slice(at+1)];
+  }));
+  let sid = values.get("_as_id") ?? "";
+  if (!uuid(values.get("_av_id"))) setCookie("_av_id",crypto.randomUUID(),31536000);
+  if (!uuid(sid)) sid=crypto.randomUUID();
+  const now = Date.now();
+  if (sid !== refreshedSession || now-refreshedAt >= 60000) {
+    setCookie("_as_id",sid,1800); refreshedSession=sid; refreshedAt=now;
+  }
   // Fallback for cached pages / cookies expiring during a long SPA visit.
-  const touch = encodeURIComponent(attributionCookie(attributionFromUrl(new URL(location.href),document.referrer)));
-  if (!cookieValue("_utm_first")) setCookie("_utm_first",touch,31536000);
-  if (!cookieValue("_utm_last")) setCookie("_utm_last",touch,2592000);
+  if (!values.get("_utm_first") || !values.get("_utm_last")) {
+    const touch = encodeURIComponent(attributionCookie(attributionFromUrl(new URL(location.href),document.referrer)));
+    if (!values.get("_utm_first")) setCookie("_utm_first",touch,31536000);
+    if (!values.get("_utm_last")) setCookie("_utm_last",touch,2592000);
+  }
   return sid;
 }
 function clientBot() { return navigator.webdriver === true; }

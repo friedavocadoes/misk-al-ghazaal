@@ -32,11 +32,11 @@ function load(file, mocks = {}, globals = {}) {
 }
 const csv = load("src/lib/lead-csv.ts"),
   location = load("src/lib/analytics/location.ts");
-test("customer email has a real preference link and one-click headers; later opt-out blocks marketing but not essential email",async()=>{
+test("customer email has a real preference link and authenticated preference headers; later opt-out blocks marketing but not essential email",async()=>{
  let marketing=true;const sent=[];
  const mail=load('src/lib/mailer.ts',{'./order-tracking':{},'./notification-settings':{systemEmailAllowed:async()=>true},'./leads':{getEmailCommunicationLink:async()=>({url:'https://shop.test/preferences/private',unsubscribeUrl:'https://shop.test/api/preferences/private/unsubscribe',marketing})},nodemailer:{createTransport:()=>({sendMail:async m=>{sent.push(m)}})}},{process:{env:{SMTP_HOST:'test',SMTP_USER:'staff@test.example',SMTP_PASS:'test'}}});
  const opts={to:'customer@test.example',subject:'Test',title:'Test',preheader:'',bodyHtml:'<p>Test</p>'};
- assert.equal((await mail.sendMailboxMail('promo',opts)).sent,true);assert.match(sent[0].html,/https:\/\/shop.test\/preferences\/private/);assert.match(sent[0].text,/Manage email and WhatsApp preferences/);assert.equal(sent[0].headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
+ assert.equal((await mail.sendMailboxMail('promo',opts)).sent,true);assert.match(sent[0].html,/https:\/\/shop.test\/preferences\/private/);assert.match(sent[0].text,/Manage email and WhatsApp preferences/);assert.equal(sent[0].headers['List-Unsubscribe-Post'],undefined);assert.equal(sent[0].headers['List-Unsubscribe'],'<https://shop.test/preferences/private>');
  marketing=false;assert.equal((await mail.sendMailboxMail('promo',opts)).disabled,true);assert.equal((await mail.sendMailboxMail('noreply',opts)).sent,true);assert.equal(sent.length,2);
 });
 test("campaign worker rechecks opt-outs, pauses on the master switch and does not blindly retry SMTP uncertainty",async()=>{
@@ -47,12 +47,11 @@ test("campaign worker rechecks opt-outs, pauses on the master switch and does no
   if(mode==='master-off'){assert.equal(claims,0);assert.equal(sends,0)}else if(mode==='unsubscribed'){assert.equal(sends,0);assert.equal(updates[0].state,'skipped')}else assert.equal(updates[0].state,mode==='allow'?'sent':'unknown');
  }
 });
-test("one-click email unsubscribe accepts only its token and POST body, without requiring login",async()=>{
- let saves=[];const db={from:()=>{const q={select(){return q},eq(){return q},maybeSingle:async()=>({data:{email:'a@test.example'}})};return q},rpc:async(name,args)=>{saves.push(args);return{error:null}}};const token='a'.repeat(64);
- const route=load('src/app/api/preferences/[token]/unsubscribe/route.ts',{'@/lib/supabase/service':{createAdminClient:()=>db},'@/lib/leads':{validPreferenceToken:t=>/^[a-f0-9]{64}$/.test(t)}});
- assert.equal(route.GET,undefined);let res=await route.POST(new Request('https://shop.test/api/preferences/'+token+'/unsubscribe',{method:'POST',body:'List-Unsubscribe=One-Click&email=someone-else@test.example'}),{params:Promise.resolve({token})});assert.equal(res.status,200);assert.equal(saves[0].p_token,token);assert.equal(Object.keys(saves[0]).length,1);
- res=await route.POST(new Request('https://shop.test/api/preferences/'+token+'/unsubscribe',{method:'POST',body:'email=a@test.example'}),{params:Promise.resolve({token})});assert.equal(res.status,400);assert.equal(saves.length,1);
+test("legacy unsubscribe rejects anonymous token possession before writing",async()=>{
+ let writes=0; const route=load('src/app/api/preferences/[token]/unsubscribe/route.ts',{'@/lib/private-access':{privateViewer:async()=>null,preferenceAccess:()=>assert.fail('No anonymous lookup')},'@/lib/supabase/service':{createAdminClient:()=>{writes++;throw Error('No write')}},'@/lib/leads':{validPreferenceToken:()=>true}});
+ const res=await route.POST(new Request('https://shop.test/api/preferences/'+ 'a'.repeat(64)+'/unsubscribe',{method:'POST',headers:{origin:'https://shop.test'},body:'List-Unsubscribe=One-Click'}),{params:Promise.resolve({token:'a'.repeat(64)})});assert.equal(res.status,401);assert.equal(writes,0);
 });
+
 test("lead CSV handles BOM, quoted commas/newlines, optional permission and rejects malformed imports", () => {
   const rows = csv.parseLeadCSV(
     '\ufeffemail,name,location,phone,marketing_consent\r\nSAM@example.test,"Sam, Ali","Dubai\nUAE",+971501234567,yes\r\n',

@@ -9,6 +9,7 @@ import { logAdmin } from "@/lib/audit";
     (Failed sign-ins stay in Supabase Dashboard → Authentication → Logs —
     this endpoint takes no unauthenticated writes by design.) */
 export async function POST(req: Request) {
+  if (req.headers.get("origin") !== new URL(req.url).origin) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   try {
     const s = await getAdminSession();
     if (!s) return NextResponse.json({ error: "forbidden" }, { status: 403 });

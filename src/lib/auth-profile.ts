@@ -79,8 +79,8 @@ export async function ensureProfile(
   return { created: false };
 }
 
-/** Adopt only unowned, non-binned orders using verified Auth email or
-    private order capabilities remembered by this browser. SQL keeps owner
+/** Adopt only unowned, non-binned orders using verified Auth email.
+    Browser token possession never transfers ownership. SQL keeps owner
     checks atomic and excludes staff previews. Login itself remains fail-open. */
 export async function claimGuestOrders(
   admin: SupabaseClient,
