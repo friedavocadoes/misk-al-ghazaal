@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import type { TapBrowserConfig } from "./TapPaymentFields";
 import { Banknote, CreditCard, Wallet, LockKeyhole, Info } from "lucide-react";
@@ -10,7 +10,6 @@ import { formatAED } from "@/lib/utils";
 export function useCheckoutPaymentOptions(active: boolean) {
   const [methods, setMethods] = useState<PaymentOptions | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
-  const [appleConfigured, setAppleConfigured] = useState<boolean | null>(null);
   const [sandbox, setSandbox] = useState(false);
   const [sdk, setSdk] = useState<TapBrowserConfig | null>(null);
   useEffect(() => {
@@ -18,7 +17,7 @@ export function useCheckoutPaymentOptions(active: boolean) {
     const controller = new AbortController();
     fetch("/api/checkout/payment/options", { signal: controller.signal, cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
-      .then(async config => {
+      .then(config => {
         if (controller.signal.aborted) return;
         const matchesOrigin = config?.origin === window.location.origin;
         setMethods(matchesOrigin ? config.methods : {});
@@ -26,18 +25,11 @@ export function useCheckoutPaymentOptions(active: boolean) {
         setSdk(matchesOrigin ? config.sdk ?? null : null);
         const apple = (window as Window & { ApplePaySession?: { canMakePayments: () => boolean } }).ApplePaySession;
         try { setAppleAvailable(apple?.canMakePayments() === true); } catch { setAppleAvailable(false); }
-        if (matchesOrigin && config.sdk && config.methods?.apple_pay) {
-          try {
-            const response = await fetch("/.well-known/apple-developer-merchantid-domain-association", { signal: controller.signal, cache: "no-store" });
-            const content = await response.text();
-            if (!controller.signal.aborted) setAppleConfigured(response.ok && content.trim().length >= 64 && !/^\s*</.test(content));
-          } catch { if (!controller.signal.aborted) setAppleConfigured(false); }
-        } else if (!controller.signal.aborted) setAppleConfigured(true);
       })
       .catch(() => { if (!controller.signal.aborted) { setMethods({}); setSandbox(false); setSdk(null); } });
     return () => controller.abort();
   }, [active]);
-  return { methods, appleAvailable, appleConfigured, sandbox, sdk };
+  return { methods, appleAvailable, sandbox, sdk };
 }
 
 export function checkoutPaymentReason(reason: PaymentRestriction, limits: PaymentLimits | undefined, ar: boolean) {
@@ -63,7 +55,7 @@ const onlineMethods = {
   tamara: { en: "Pay later with Tamara", ar: "ادفع لاحقاً مع تمارا", images: ["tamara"] },
 } as const;
 
-export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describe, sandbox, loading = false }: {
+export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describe, sandbox, loading = false, selectedContent }: {
   ar: boolean;
   selected: CheckoutMethod;
   choose: (method: CheckoutMethod) => void;
@@ -71,6 +63,7 @@ export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describ
   describe: (method: typeof TAP_METHODS[number]) => string | undefined;
   sandbox: boolean;
   loading?: boolean;
+  selectedContent?: ReactNode;
 }) {
   return (
     <fieldset disabled={disabled} aria-busy={loading} className="checkout-panel checkout-payment-methods">
@@ -89,7 +82,8 @@ export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describ
           ? (ar ? "يحدد مزود التقسيط الأهلية النهائية عند الدفع." : "The installment provider confirms eligibility at payment.")
           : undefined);
         return (
-          <label key={method} className="checkout-method-option" data-selected={selected===method} data-disabled={!!reason}>
+          <div key={method} className="checkout-method-group" data-expanded={selected === method && Boolean(selectedContent)}>
+          <label className="checkout-method-option" data-selected={selected===method} data-disabled={!!reason}>
             <input type="radio" name="payment" value={method} checked={selected === method} disabled={Boolean(reason)}
               onChange={() => choose(method)} aria-labelledby={`payment-${method}-label`}
               aria-describedby={detail ? `payment-${method}-detail` : undefined} className="checkout-method-radio" />
@@ -104,6 +98,8 @@ export function CheckoutPaymentMethods({ ar, selected, choose, disabled, describ
               </span>)}
             </span>}
           </label>
+          {selected === method && selectedContent && <div className="checkout-method-expansion" id={`payment-${method}-fields`}>{selectedContent}</div>}
+          </div>
         );
       })}</div>
       {sandbox && selected === "card" && !describe("card") && (

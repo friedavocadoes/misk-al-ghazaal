@@ -56,7 +56,7 @@ export default function CheckoutPage() {
   const [giftMessage,setGiftMessage]=useState("");
   const [hideGiftPrices,setHideGiftPrices]=useState(true);
   const [method, setMethod] = useState<CheckoutMethod>("cod");
-  const { methods, appleAvailable, appleConfigured, sandbox, sdk } = useCheckoutPaymentOptions(step === "payment");
+  const { methods, appleAvailable, sandbox, sdk } = useCheckoutPaymentOptions(step === "payment");
   const [hostedMethod, setHostedMethod] = useState<CheckoutMethod | null>(null);
   const [paymentFieldsVersion, setPaymentFieldsVersion] = useState(0);
   const [unavailableMethods, setUnavailableMethods] = useState<TapMethod[]>([]);
@@ -360,9 +360,6 @@ export default function CheckoutPage() {
     if (methods === null || !quote || quoteLoading) return ar ? "جارٍ التحقق من التوفر…" : "Checking availability…";
     const limits = methods[choice];
     if (unavailableMethods.includes(choice)) return checkoutPaymentReason("unavailable", limits, ar);
-    if (choice === "apple_pay" && appleAvailable && sdk && appleConfigured !== true) return appleConfigured === null
-      ? (ar ? "جارٍ التحقق من التوفر…" : "Checking availability…")
-      : (ar ? "Apple Pay غير متاح لهذا المتجر حالياً. اختر طريقة دفع أخرى." : "Apple Pay is not available for this store yet. Please choose another method.");
     const reason = paymentRestriction(choice, limits, quote.total, selectedAddress?.countryCode ?? delivery?.countryCode ?? "", phone, appleAvailable);
     return reason ? checkoutPaymentReason(reason, limits, ar) : undefined;
   };
@@ -370,12 +367,12 @@ export default function CheckoutPage() {
   const hosted = hostedMethod === method;
   const fieldsReady = !sdk || (method !== "card" && method !== "apple_pay") || hosted || (fieldStatus?.method === method && fieldStatus.status === "ready");
   const cardUnavailable = Boolean(sdk && method === "card" && !hosted && fieldStatus?.method === method && fieldStatus.status === "unavailable");
-  const handlePlaceOrder = async (appleToken?: string, useHosted = hosted) => {
-    if (submitting.current || !valid || !paymentReady || (!fieldsReady && !useHosted) || step !== "payment") return;
+  const handlePlaceOrder = async (appleToken?: string, useHosted = hosted): Promise<boolean> => {
+    if (submitting.current || !valid || !paymentReady || (!fieldsReady && !useHosted) || step !== "payment") return false;
     const previous = readPaymentProof();
     if (previous && !previous.settled) {
       window.location.assign(checkoutPaymentStatusPath(locale, previous.id));
-      return;
+      return false;
     }
     submitting.current = true;
     haptic("selection");
@@ -393,7 +390,7 @@ export default function CheckoutPage() {
       : sdk && !useHosted && method === "apple_pay" ? appleToken : undefined;
     if (sdk && !useHosted && (method === "card" || method === "apple_pay") && !token) {
       setOrderError(ar ? "أكمل بيانات الدفع الآمن أولاً." : "Complete the secure payment details first.");
-      return;
+      return false;
     }
     // Structured delivery wins; legacy manual fields are the fallback
     // when the countries service is unreachable.
@@ -457,14 +454,14 @@ export default function CheckoutPage() {
       setOrderError(j.failureReason === "customer_details"
         ? (ar ? "تحقق من الاسم والبريد الإلكتروني ورقم الهاتف في بيانات التوصيل." : "Check your name, email and phone in delivery details.")
         : (ar ? "تعذر بدء طريقة الدفع هذه مع Tap. اختر طريقة أخرى أو حاول لاحقاً." : "Tap couldn’t start this payment method. Choose another method or try again later."));
-      return;
+      return false;
     }
     if(attempt&&j?.error==="checkout:updating"){
-      forgetPaymentProof(attempt.id);setOrderError(friendlyError(j.error));return;
+      forgetPaymentProof(attempt.id);setOrderError(friendlyError(j.error));return false;
     }
     if (attempt && (res.ok || res.status >= 500)) {
       window.location.assign(res.ok && j?.url ? j.url : checkoutPaymentStatusPath(locale, attempt.id));
-      return;
+      return res.ok && (j?.state === "paid" || j?.state === "pending");
     }
     if (attempt) forgetPaymentProof(attempt.id);
     if (res.status === 409 && j?.error === "checkout:price") setQuoteAttempt(n => n + 1);
@@ -490,19 +487,22 @@ export default function CheckoutPage() {
       }
       markPurchase(j.order_no);
       clear();
+      return true;
     } else {
       haptic("error");
       setOrderError(friendlyError(j?.error));
+      return false;
     }
     } catch {
       if (paymentStarted && attempt) {
         window.location.assign(checkoutPaymentStatusPath(locale, attempt.id));
-        return;
+        return false;
       }
       haptic("error");
       setOrderError(sdk && !useHosted && (method === "card" || method === "apple_pay")
         ? (ar ? "تحقق من بيانات الدفع الآمن وأعد المحاولة." : "Check the secure payment details and try again.")
         : (ar ? "تعذر إرسال الطلب. يرجى المحاولة مرة أخرى." : "Couldn’t send your order. Please try again."));
+      return false;
     }
     finally {
       submitting.current = false;
@@ -610,7 +610,24 @@ export default function CheckoutPage() {
           {/* Payment first, then available offers and referral codes. */}
           {step === "payment" && <>
           <header className="checkout-step-heading"><p>{ar?"الخطوة ٣ من ٣":"Step 3 of 3"}</p><h2 ref={stepTitle} tabIndex={-1} className="scroll-mt-32">{ar?"الدفع":"Payment"}</h2><span>{ar?"اختر طريقة الدفع، ثم أضف عرضاً إلى طلبك.":"Choose how to pay, then add an offer to your order."}</span></header>
-          <CheckoutPaymentMethods ar={ar} selected={method} choose={choice => { setMethod(choice); setOrderError(""); }} disabled={placing} describe={describePayment} sandbox={sandbox} loading={methods===null} />
+          <CheckoutPaymentMethods ar={ar} selected={method} choose={choice => { setMethod(choice); setOrderError(""); }} disabled={placing} describe={describePayment} sandbox={sandbox} loading={methods===null}
+            selectedContent={sdk && method === "card" ? <>
+              {!hosted && quote && !quoteLoading && paymentReady && <>
+                <p className="checkout-card-intro">{ar ? "أدخل بيانات بطاقتك بأمان أدناه." : "Enter your card details securely below."}</p>
+                <TapPaymentFields key={`${method}-${paymentFieldsVersion}`} ref={cardFields} config={sdk} method="card" total={quote.total}
+                  locale={locale} name={name} email={email} phone={phone} disabled={placing || !valid}
+                  onAppleToken={async () => {}} onStatus={status => setFieldStatus({ method: "card", status })} />
+              </>}
+              {fieldStatus?.method === "card" && fieldStatus.status === "unavailable" && !hosted && <div className="checkout-card-recovery">
+                <Button type="button" variant="outline" disabled={placing} onClick={() => { setFieldStatus({ method: "card", status: "loading" }); setPaymentFieldsVersion(value => value + 1); }}>
+                  {ar ? "إعادة تحميل الدفع الآمن" : "Retry secure payment"}
+                </Button>
+                <button type="button" disabled={placing} onClick={() => setHostedMethod("card")}>
+                  {ar ? "استخدام صفحة Tap الآمنة بدلاً من ذلك" : "Use Tap’s secure payment page instead"}
+                </button>
+              </div>}
+              {hosted && <p className="text-xs leading-6 text-fog">{ar ? "ستنتقل إلى Tap لإتمام الدفع الآمن." : "You’ll continue to Tap to enter your payment details securely."}</p>}
+            </> : undefined} />
           <section ref={offersRef} className="checkout-panel checkout-offers" aria-label={t("offersTitle")}>
             <CheckoutOffers locale={locale} offers={offers} loading={offersLoading} failed={offersFailed} retry={()=>setOffersAttempt(n=>n+1)} subtotal={quote?.subtotal??0} applied={couponState==="ok"?appliedCoupon:""} discount={Math.max(0,(quote?.discount??0)-(quote?.referralDiscount??0))} code={coupon} changeCode={onCouponInput} apply={applyCoupon} quickApply={quickApply} remove={removeCoupon} pending={couponState==="checking"||placing} error={couponState==="bad"||couponState==="min"?couponReason():""} loginRequired={couponError==="coupon:login"}/>
             <div className="checkout-referral">
@@ -682,23 +699,6 @@ export default function CheckoutPage() {
               </div>
             </div>
           </section>
-          {sdk && !hosted && quote && !quoteLoading && paymentReady && method === "card" && (
-            <TapPaymentFields key={`${method}-${paymentFieldsVersion}`} ref={cardFields} config={sdk} method={method} total={quote.total}
-              locale={locale} name={name} email={email} phone={phone} disabled={placing || !valid}
-              onAppleToken={token => handlePlaceOrder(token)}
-              onStatus={status => setFieldStatus({ method, status })} />
-          )}
-          {sdk && fieldStatus?.method === method && fieldStatus.status === "unavailable" && !hosted && (
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" variant="outline" disabled={placing} onClick={() => { setFieldStatus({ method, status: "loading" }); setPaymentFieldsVersion(value => value + 1); }}>
-                {ar ? "إعادة تحميل الدفع الآمن" : "Retry secure payment"}
-              </Button>
-              {method === "card" && <button type="button" className="text-xs underline underline-offset-4" disabled={placing} onClick={() => setHostedMethod(method)}>
-                {ar ? "استخدام صفحة Tap الآمنة بدلاً من ذلك" : "Use Tap’s secure payment page instead"}
-              </button>}
-            </div>
-          )}
-          {hosted && <p className="text-xs leading-6 text-fog">{ar ? "ستنتقل إلى Tap لإتمام الدفع الآمن." : "You’ll continue to Tap to enter your payment details securely."}</p>}
           </>}
         </div>
 
@@ -760,9 +760,11 @@ export default function CheckoutPage() {
             ) : (
             <StockCheckoutGuard issues={stockIssues}>
               {sdk && !hosted && method === "apple_pay" && quote && !quoteLoading ? (
-                <TapPaymentFields key={`apple-pay-${paymentFieldsVersion}`} ref={cardFields} config={sdk} method="apple_pay" total={quote.total}
+                <div><TapPaymentFields key={`apple-pay-${paymentFieldsVersion}`} ref={cardFields} config={sdk} method="apple_pay" total={quote.total}
                   locale={locale} name={name} email={email} phone={phone} disabled={placing || !valid || !paymentReady}
-                  onAppleToken={token => handlePlaceOrder(token)} onStatus={status => setFieldStatus({ method: "apple_pay", status })} />
+                  onAppleToken={async token => { if (!await handlePlaceOrder(token)) throw new Error("Apple Pay charge was not accepted"); }} onStatus={status => setFieldStatus({ method: "apple_pay", status })} />
+                  {fieldStatus?.method === "apple_pay" && fieldStatus.status === "unavailable" && <Button type="button" variant="outline" className="mt-2 w-full" disabled={placing} onClick={() => { setFieldStatus({ method: "apple_pay", status: "loading" }); setPaymentFieldsVersion(value => value + 1); }}>{ar ? "إعادة المحاولة" : "Retry Apple Pay"}</Button>}
+                </div>
               ) : <Button data-ios-haptic="on" className="w-full" size="lg" data-haptic="none" disabled={!valid || !paymentReady || !fieldsReady || placing} onClick={() => void handlePlaceOrder(undefined, hosted)}>
                 {hosted ? (ar ? "المتابعة إلى الدفع الآمن" : "Continue to secure payment") : method === "cod"
                   ? (placing ? t("placing") : t("placeOrder"))

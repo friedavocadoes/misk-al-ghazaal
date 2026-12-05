@@ -1,20 +1,14 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from "react";
+import type { ApplePayButtonProps } from "@tap-payments/apple-pay-button";
 import { tapPhone } from "@/lib/checkout-payment";
 
 export type TapBrowserConfig = { publicKey: string; merchantId: string };
 export type TapCardHandle = { tokenize: () => Promise<string> };
 export type TapFieldStatus = "loading" | "ready" | "invalid" | "unavailable";
-type SDK = {
-  renderTapCard: (id: string, options: Record<string, unknown>) => { unmount: () => void };
-  tokenize: () => void;
-};
-type AppleSDK = { render: (options: Record<string, unknown>, id: string) => { unmount?: () => void } | void; abortApplePaySession: () => void };
-declare global {
-  interface Window { CardSDK?: SDK; TapApplepaySDK?: AppleSDK }
-}
+type SDK = typeof import("@tap-payments/card-sdk");
+type AppleSDK = typeof import("@tap-payments/apple-pay-button");
 
 export function TapPaymentFields({ config, method, total, locale, name, email, phone, ref, onAppleToken, onStatus, disabled }: {
   config: TapBrowserConfig; method: "card" | "apple_pay"; total: number; locale: "en" | "ar";
@@ -23,7 +17,10 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
   onStatus: (status: TapFieldStatus) => void;
 }) {
   const id = `tap-${useId().replace(/:/g, "")}`;
-  const [loaded, setLoaded] = useState(false);
+  const [cardSdk, setCardSdk] = useState<SDK | null>(null);
+  const [appleSdk, setAppleSdk] = useState<AppleSDK | null>(null);
+  const [appleOptions, setAppleOptions] = useState<ApplePayButtonProps | null>(null);
+  const loaded = method === "card" ? Boolean(cardSdk) : Boolean(appleSdk);
   const [error, setError] = useState(false);
   const [ready, setReady] = useState(false);
   const [configurationError, setConfigurationError] = useState(false);
@@ -34,13 +31,22 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
   useEffect(() => { onToken.current = onAppleToken; }, [onAppleToken]);
   useEffect(() => { report.current = onStatus; }, [onStatus]);
   useEffect(() => {
+    let active = true;
+    // Both packages access window at module scope: load only in the browser.
+    const sdkImport = method === "card"
+      ? import("@tap-payments/card-sdk").then(sdk => { if (active) setCardSdk(sdk); })
+      : import("@tap-payments/apple-pay-button").then(sdk => { if (active) setAppleSdk(sdk); });
+    sdkImport.catch(() => { if (active) { setError(true); report.current("unavailable"); } });
+    return () => { active = false; };
+  }, [method]);
+  useEffect(() => {
     if (loaded) return;
     const timer = setTimeout(() => { setError(true); report.current("unavailable"); }, 15000);
     return () => clearTimeout(timer);
   }, [loaded]);
 
   useImperativeHandle(ref, () => ({ tokenize: () => new Promise<string>((resolve, reject) => {
-    if (!ready || !window.CardSDK || method !== "card" || pending.current) {
+    if (!ready || !cardSdk || method !== "card" || pending.current) {
       reject(new Error("Payment fields are unavailable"));
       return;
     }
@@ -49,10 +55,10 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
       reject(new Error("Please check your card details and try again"));
     }, 15000);
     pending.current = { resolve, reject, timer };
-    try { window.CardSDK.tokenize(); } catch {
+    try { cardSdk.tokenize(); } catch {
       clearTimeout(timer); pending.current = null; reject(new Error("Payment fields are unavailable"));
     }
-  }) }), [ready, method]);
+  }) }), [ready, method, cardSdk]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -64,7 +70,7 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
     }, 15000);
     const fail = (data?: unknown) => {
       if (!active) return;
-      const code = String((data as { errors?: { code?: unknown }[] })?.errors?.[0]?.code ?? "");
+      const code = String(Array.isArray(data) ? data[0]?.code ?? "" : (data as { errors?: { code?: unknown }[] })?.errors?.[0]?.code ?? "");
       const configuration = code === "1220";
       setConfigurationError(configuration);
       if (/^\d{3,6}$/.test(code)) console.warn("Tap payment SDK error", { method, code, origin: window.location.origin });
@@ -80,10 +86,14 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
     const success = async (data: unknown) => {
       if (!active) return;
       const token = (data as { id?: unknown })?.id;
-      if (typeof token !== "string" || !/^tok_[a-zA-Z0-9_-]{1,150}$/.test(token)) { fail(); return; }
+      if (typeof token !== "string" || !/^tok_[a-zA-Z0-9_-]{1,150}$/.test(token)) {
+        fail();
+        if (method === "apple_pay") throw new Error("Invalid payment token");
+        return;
+      }
       setError(false);
       if (method === "apple_pay") {
-        try { await onToken.current(token); } catch { fail(); }
+        try { await onToken.current(token); } catch (error) { fail(); throw error; }
       }
       else if (pending.current) {
         clearTimeout(pending.current.timer);
@@ -103,33 +113,34 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
       setError(false); setConfigurationError(false); setReady(false); report.current("loading");
       try {
         if (method === "card") {
-          const sdk = window.CardSDK;
+          const sdk = cardSdk;
           if (!sdk) { fail(); return; }
           unmount = sdk.renderTapCard(id, {
             publicKey: config.publicKey, merchant: { id: config.merchantId },
-            transaction: { amount: total, currency: "AED" }, customer,
-            acceptance: { supportedCards: "ALL", supportedBrands: ["VISA", "MASTERCARD", "AMERICAN_EXPRESS"] },
+            transaction: { amount: total, currency: sdk.Currencies.AED },
+            customer: { ...customer, name: [{ lang: ar ? sdk.Locale.AR : sdk.Locale.EN, first, last: rest.join(" ") }] },
+            acceptance: { supportedCards: ["CREDIT", "DEBIT"], supportedBrands: ["VISA", "MASTERCARD", "AMERICAN_EXPRESS"] },
             fields: { cardHolder: true }, addons: { loader: true, saveCard: false, displayPaymentBrands: true },
-            interface: { locale, theme: "light", edges: "straight", direction: ar ? "rtl" : "ltr" },
+            interface: { locale: ar ? sdk.Locale.AR : sdk.Locale.EN, theme: sdk.Theme.LIGHT, edges: sdk.Edges.CURVED, direction: ar ? sdk.Direction.RTL : sdk.Direction.LTR },
             onReady: () => { if (active) { initialized = true; clearTimeout(watchdog); setReady(true); report.current("invalid"); } },
-            onValidInput: () => { if (active) { setError(false); report.current("ready"); } },
-            onInvalidInput: () => { if (active) report.current("invalid"); },
+            // V2 invokes both callbacks: onValidInput(valid), onInvalidInput(!valid).
+            onValidInput: valid => { if (active) { setError(false); report.current(valid === false ? "invalid" : "ready"); } },
+            onInvalidInput: invalid => { if (active) report.current(invalid === false ? "ready" : "invalid"); },
             onError: fail, onSuccess: success,
           }).unmount;
         } else {
-          if (!window.TapApplepaySDK) { fail(); return; }
-          const rendered = window.TapApplepaySDK.render({
-            debug: false, scope: "TapToken", environment: "production", publicKey: config.publicKey,
+          if (!appleSdk) { fail(); return; }
+          setAppleOptions({
+            debug: false, scope: appleSdk.Scope.TapToken, environment: appleSdk.Environment.Production, publicKey: config.publicKey,
             merchant: { id: config.merchantId, domain: window.location.hostname },
-            acceptance: { supportedBrands: ["visa", "masterCard", "amex"] },
+            acceptance: { supportedBrands: [appleSdk.SupportedNetworks.visa, appleSdk.SupportedNetworks.mastercard, appleSdk.SupportedNetworks.amex] },
             features: { supportsCouponCode: false }, customer,
             transaction: { amount: total.toFixed(2), currency: "AED" },
-            interface: { locale, theme: "light", type: "pay", edges: "curved" },
+            interface: { locale: ar ? appleSdk.Locale.AR : appleSdk.Locale.EN, theme: appleSdk.ThemeMode.DARK, type: appleSdk.ButtonType.PAY, edges: appleSdk.Edges.CURVED },
             onReady: () => { if (active) { initialized = true; clearTimeout(watchdog); setReady(true); report.current("ready"); } },
             onCancel: () => { if (active && initialized) { setError(false); report.current("ready"); } },
             onError: fail, onSuccess: success,
-          }, id);
-          unmount = rendered?.unmount;
+          });
         }
       } catch { fail(); }
     }, 0);
@@ -142,16 +153,14 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
       }
       try {
         unmount?.();
-        if (method === "apple_pay") window.TapApplepaySDK?.abortApplePaySession();
+        if (method === "apple_pay") appleSdk?.abortApplePaySession();
       } catch { /* The SDK may already have closed its frame or wallet session. */ }
     };
-  }, [loaded, config.publicKey, config.merchantId, method, total, locale, ar, name, email, phone, id]);
+  }, [loaded, cardSdk, appleSdk, config.publicKey, config.merchantId, method, total, locale, ar, name, email, phone, id]);
 
+  const ApplePayButton = appleSdk?.ApplePayButton;
   return <div className={method === "apple_pay" ? "checkout-wallet-action" : "checkout-panel checkout-secure-fields"} aria-busy={!ready && !error}>
-    <Script src={method === "card" ? "https://tap-sdks.b-cdn.net/card/1.0.2/index.js" : "https://tap-sdks.b-cdn.net/apple-pay/build-1.2.0/main.js"}
-      onReady={() => setLoaded(true)} onError={() => { setError(true); report.current("unavailable"); }} />
-    {method === "apple_pay" && <link rel="stylesheet" href="https://tap-sdks.b-cdn.net/apple-pay/build-1.2.0/main.css" />}
-    <div inert={disabled} id={id} className="min-h-16" />
+    <div inert={disabled} id={id} className="min-h-16">{method === "apple_pay" && ApplePayButton && appleOptions && <ApplePayButton {...appleOptions} />}</div>
     {error && <p role="alert" className="mt-2 text-xs text-red-700">{configurationError
       ? (ar ? "الدفع الآمن غير متاح لهذا المتجر حالياً. اختر طريقة دفع أخرى." : "Secure payment is currently unavailable for this store. Please choose another payment method.")
       : ready
