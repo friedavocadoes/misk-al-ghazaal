@@ -29,6 +29,22 @@ const tapEnv = {
 };
 const loadTap = (env, globals) => load("src/lib/tap.ts", { "server-only": {}, "./checkout-payment": eligibility }, env, globals);
 
+test("Apple Pay association endpoint serves only the supplied public file and stays unavailable before setup", async () => {
+  const file = "src/app/.well-known/apple-developer-merchantid-domain-association/route.ts";
+  for (const contents of [undefined, "sample", "<html>" + "a".repeat(100)]) {
+    const route = load(file, {}, { TAP_APPLE_PAY_DOMAIN_ASSOCIATION: contents }, { Response });
+    const response = await route.GET();
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
+  const association = "a".repeat(128) + "\n";
+  const route = load(file, {}, { TAP_APPLE_PAY_DOMAIN_ASSOCIATION: association, TAP_LIVE_SECRET_KEY: "must-not-be-served" }, { Response });
+  const response = await route.GET();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.equal(await response.text(), association);
+});
+
 test("merchant configuration and the final AED total determine selectable methods", () => {
   const { paymentRestriction: reason } = eligibility;
   const { methods } = loadTap(tapEnv).tapConfig();

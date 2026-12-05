@@ -10,6 +10,7 @@ import { formatAED } from "@/lib/utils";
 export function useCheckoutPaymentOptions(active: boolean) {
   const [methods, setMethods] = useState<PaymentOptions | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
+  const [appleConfigured, setAppleConfigured] = useState<boolean | null>(null);
   const [sandbox, setSandbox] = useState(false);
   const [sdk, setSdk] = useState<TapBrowserConfig | null>(null);
   useEffect(() => {
@@ -17,7 +18,7 @@ export function useCheckoutPaymentOptions(active: boolean) {
     const controller = new AbortController();
     fetch("/api/checkout/payment/options", { signal: controller.signal, cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
-      .then(config => {
+      .then(async config => {
         if (controller.signal.aborted) return;
         const matchesOrigin = config?.origin === window.location.origin;
         setMethods(matchesOrigin ? config.methods : {});
@@ -25,11 +26,18 @@ export function useCheckoutPaymentOptions(active: boolean) {
         setSdk(matchesOrigin ? config.sdk ?? null : null);
         const apple = (window as Window & { ApplePaySession?: { canMakePayments: () => boolean } }).ApplePaySession;
         try { setAppleAvailable(apple?.canMakePayments() === true); } catch { setAppleAvailable(false); }
+        if (matchesOrigin && config.sdk && config.methods?.apple_pay) {
+          try {
+            const response = await fetch("/.well-known/apple-developer-merchantid-domain-association", { signal: controller.signal, cache: "no-store" });
+            const content = await response.text();
+            if (!controller.signal.aborted) setAppleConfigured(response.ok && content.trim().length >= 64 && !/^\s*</.test(content));
+          } catch { if (!controller.signal.aborted) setAppleConfigured(false); }
+        } else if (!controller.signal.aborted) setAppleConfigured(true);
       })
       .catch(() => { if (!controller.signal.aborted) { setMethods({}); setSandbox(false); setSdk(null); } });
     return () => controller.abort();
   }, [active]);
-  return { methods, appleAvailable, sandbox, sdk };
+  return { methods, appleAvailable, appleConfigured, sandbox, sdk };
 }
 
 export function checkoutPaymentReason(reason: PaymentRestriction, limits: PaymentLimits | undefined, ar: boolean) {

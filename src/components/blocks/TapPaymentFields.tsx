@@ -11,7 +11,7 @@ type SDK = {
   renderTapCard: (id: string, options: Record<string, unknown>) => { unmount: () => void };
   tokenize: () => void;
 };
-type AppleSDK = { render: (options: Record<string, unknown>, id: string) => void; abortApplePaySession: () => void };
+type AppleSDK = { render: (options: Record<string, unknown>, id: string) => { unmount?: () => void } | void; abortApplePaySession: () => void };
 declare global {
   interface Window { CardSDK?: SDK; TapApplepaySDK?: AppleSDK }
 }
@@ -26,6 +26,7 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [ready, setReady] = useState(false);
+  const [configurationError, setConfigurationError] = useState(false);
   const pending = useRef<{ resolve: (token: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> } | null>(null);
   const onToken = useRef(onAppleToken);
   const report = useRef(onStatus);
@@ -61,11 +62,15 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
     const watchdog = setTimeout(() => {
       if (active) { setError(true); report.current("unavailable"); }
     }, 15000);
-    const fail = () => {
+    const fail = (data?: unknown) => {
       if (!active) return;
+      const code = String((data as { errors?: { code?: unknown }[] })?.errors?.[0]?.code ?? "");
+      const configuration = code === "1220";
+      setConfigurationError(configuration);
+      if (/^\d{3,6}$/.test(code)) console.warn("Tap payment SDK error", { method, code, origin: window.location.origin });
       clearTimeout(watchdog);
       setError(true);
-      report.current(initialized ? (method === "apple_pay" ? "ready" : "invalid") : "unavailable");
+      report.current(initialized && !configuration ? (method === "apple_pay" ? "ready" : "invalid") : "unavailable");
       if (pending.current) {
         clearTimeout(pending.current.timer);
         pending.current.reject(new Error("Please check your payment details and try again"));
@@ -95,7 +100,7 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
     };
     const init = setTimeout(() => {
       if (!active) return;
-      setError(false); setReady(false); report.current("loading");
+      setError(false); setConfigurationError(false); setReady(false); report.current("loading");
       try {
         if (method === "card") {
           const sdk = window.CardSDK;
@@ -113,7 +118,7 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
           }).unmount;
         } else {
           if (!window.TapApplepaySDK) { fail(); return; }
-          window.TapApplepaySDK.render({
+          const rendered = window.TapApplepaySDK.render({
             debug: false, scope: "TapToken", environment: "production", publicKey: config.publicKey,
             merchant: { id: config.merchantId, domain: window.location.hostname },
             acceptance: { supportedBrands: ["visa", "masterCard", "amex"] },
@@ -124,6 +129,7 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
             onCancel: () => { if (active && initialized) { setError(false); report.current("ready"); } },
             onError: fail, onSuccess: success,
           }, id);
+          unmount = rendered?.unmount;
         }
       } catch { fail(); }
     }, 0);
@@ -141,14 +147,18 @@ export function TapPaymentFields({ config, method, total, locale, name, email, p
     };
   }, [loaded, config.publicKey, config.merchantId, method, total, locale, ar, name, email, phone, id]);
 
-  return <div className="checkout-panel checkout-secure-fields" aria-busy={!ready && !error}>
+  return <div className={method === "apple_pay" ? "checkout-wallet-action" : "checkout-panel checkout-secure-fields"} aria-busy={!ready && !error}>
     <Script src={method === "card" ? "https://tap-sdks.b-cdn.net/card/1.0.2/index.js" : "https://tap-sdks.b-cdn.net/apple-pay/build-1.2.0/main.js"}
       onReady={() => setLoaded(true)} onError={() => { setError(true); report.current("unavailable"); }} />
     {method === "apple_pay" && <link rel="stylesheet" href="https://tap-sdks.b-cdn.net/apple-pay/build-1.2.0/main.css" />}
     <div inert={disabled} id={id} className="min-h-16" />
-    {error && <p role="alert" className="mt-2 text-xs text-red-700">{ready
+    {error && <p role="alert" className="mt-2 text-xs text-red-700">{configurationError
+      ? (ar ? "الدفع الآمن غير متاح لهذا المتجر حالياً. اختر طريقة دفع أخرى." : "Secure payment is currently unavailable for this store. Please choose another payment method.")
+      : ready
       ? (ar ? "تحقق من بيانات الدفع وأعد المحاولة." : "Check your payment details and try again.")
-      : (ar ? "تعذر تحميل حقول الدفع الآمن. يمكنك المتابعة على صفحة Tap الآمنة." : "The secure payment fields couldn’t load. You can continue on Tap’s secure payment page.")}</p>}
+      : method === "apple_pay"
+        ? (ar ? "تعذر بدء Apple Pay. أعد المحاولة أو اختر طريقة دفع أخرى." : "Apple Pay couldn’t start. Retry or choose another payment method.")
+        : (ar ? "تعذر تحميل نموذج البطاقة الآمن. أعد المحاولة أو اختر طريقة دفع أخرى." : "The secure card form couldn’t load. Retry or choose another payment method.")}</p>}
     {!ready && !error && <p role="status" className="text-xs text-fog">{ar ? "جارٍ تحميل الدفع الآمن…" : "Loading secure payment…"}</p>}
   </div>;
 }
