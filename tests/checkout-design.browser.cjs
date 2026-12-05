@@ -20,7 +20,7 @@ async function main(){const browser=await chromium.launch({channel:process.env.R
   await page.route('https://server.arcgisonline.com/**',route=>route.fulfill({status:204}));
   await page.goto(base+'/shop',{waitUntil:'domcontentloaded'});const data=await (await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();const product=data.products[0];assert.ok(product);subtotal=product.variants[0]?.price??product.price;
   await page.addInitScript(line=>{if(location.origin===new URL(location.href).origin)localStorage.setItem('misk-cart-v1',JSON.stringify([line]));},{productSlug:product.slug,variantId:product.variants[0]?.id,qty:1});
-  await page.goto(base+'/checkout',{waitUntil:'domcontentloaded'});const saved=page.locator('.checkout-address-card');try{await saved.waitFor();}catch(error){console.log(await page.evaluate(()=>({url:location.href,cart:localStorage.getItem('misk-cart-v1'),radios:document.querySelectorAll('[name=delivery-address]').length,text:document.querySelector('main')?.textContent.slice(0,700)})));throw error;}
+  await page.goto(base+'/checkout',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Continue to delivery',exact:true}).click();const saved=page.locator('.checkout-address-card');try{await saved.waitFor();}catch(error){console.log(await page.evaluate(()=>({url:location.href,cart:localStorage.getItem('misk-cart-v1'),radios:document.querySelectorAll('[name=delivery-address]').length,text:document.querySelector('main')?.textContent.slice(0,700)})));throw error;}
   const style=await saved.evaluate(e=>({radius:parseFloat(getComputedStyle(e).borderRadius),bg:getComputedStyle(e).backgroundColor}));assert.ok(style.radius>=16);assert.equal(style.bg,'rgb(237, 245, 242)');
   await page.getByRole('button',{name:'+ Add another address',exact:true}).click();await page.getByRole('combobox',{name:'Country',exact:true}).waitFor();
   const country=page.getByRole('combobox',{name:'Country',exact:true});const field=await country.evaluate(e=>({border:parseFloat(getComputedStyle(e).borderTopWidth),bg:getComputedStyle(e).backgroundColor,radius:parseFloat(getComputedStyle(e).borderRadius),height:e.getBoundingClientRect().height}));assert.ok(field.border>=1&&field.radius>=12&&field.height>=48);assert.notEqual(field.bg,'rgba(0, 0, 0, 0)');
@@ -39,7 +39,7 @@ async function main(){const browser=await chromium.launch({channel:process.env.R
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.checkout-step-content').evaluate(e=>getComputedStyle(e).animationName),'none');
   await page.evaluate(()=>localStorage.removeItem('misk-coupon'));
   await page.goto(base+'/ar/checkout',{waitUntil:'domcontentloaded'});
-  await page.getByRole('button',{name:'المتابعة إلى الدفع',exact:true}).click();
+  await page.getByRole('button',{name:'المتابعة إلى التوصيل',exact:true}).click();await page.getByRole('button',{name:'المتابعة إلى الدفع',exact:true}).click();
   await page.locator('.checkout-step-heading h2').waitFor();assert.equal(await page.locator('.checkout-step-heading h2').textContent(),'الدفع');assert.equal(await page.locator('.checkout-offer-card').count(),2);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Arabic overflow');
   assert.equal(orders,0);assert.deepEqual(errors,[]);console.log('Passed: saved/map addresses, country/emirate dropdowns, step animation/focus, payment-first layout, coupon apply/remove/errors/minimums, payment eligibility and responsive/reduced-motion UI. No orders submitted.');

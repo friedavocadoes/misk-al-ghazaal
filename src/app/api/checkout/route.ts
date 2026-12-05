@@ -1,4 +1,7 @@
 import { privateViewer, ownsPrivateOrder } from "@/lib/private-access";
+import {contactIssues,checkoutFieldMessage} from "@/lib/checkout-validation";
+import {readCheckoutPreferences} from "@/lib/checkout-delivery-options";
+import {getStorefrontSettings} from "@/lib/storefront-settings";
 import { CHECKOUT_TERMS_VERSION } from "@/lib/checkout-terms";
 import { processTelegramQueue } from "@/lib/telegram";
 import { whatsappPhone } from "@/lib/whatsapp-shared";
@@ -37,6 +40,10 @@ export async function POST(req: Request) {
       locale?: string;
       payment_token?: unknown;
       payment_ui?: unknown;
+      delivery_time_window?: string;
+      is_gift?: boolean;
+      gift_message?: string;
+      gift_hide_prices?: boolean;
     };
     if (body.checkout_terms_version !== CHECKOUT_TERMS_VERSION) {
       return NextResponse.json({ error: "terms:stale" }, { status: 409 });
@@ -68,13 +75,16 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "payment:token" }, { status: 400 });
       }
     }
-    const name = (body.customer_name ?? "").trim();
-    const phone = (body.phone ?? "").trim();
-    const email = (body.email ?? "").trim();
-    const address = (body.address ?? "").trim();
+    const name = typeof body.customer_name==="string"?body.customer_name.trim():"";
+    const phone = typeof body.phone==="string"?body.phone.trim():"";
+    const email = typeof body.email==="string"?body.email.trim():"";
+    const address = typeof body.address==="string"?body.address.trim():"";
     const items = Array.isArray(body.items) ? body.items : [];
     if (!name || !phone || !address)
       return NextResponse.json({ error: "Name, phone and address are required." }, { status: 400 });
+    const issues=contactIssues({name,email,phone});
+    if(Object.values(issues).some(Boolean))return NextResponse.json({error:"Please check your contact details.",fields:Object.fromEntries(Object.entries(issues).filter(([,value])=>value).map(([key,value])=>[key,checkoutFieldMessage(value,key)]))},{status:400});
+    for(const key of ["address_line","address_building","address_flat"] as const){const value=body[key];if(value!==undefined&&(typeof value!=="string"||value.length>(key==="address_flat"?120:250)))return NextResponse.json({error:"Invalid delivery address."},{status:400});}
     if (!items.length || items.length > 50)
       return NextResponse.json({ error: "Cart is empty." }, { status: 400 });
     for (const it of items) {
@@ -125,7 +135,17 @@ export async function POST(req: Request) {
 
     if (quote.subtotal < (quote.minimumOrderValue ?? 0)) return NextResponse.json({ error: `Minimum order value is AED ${quote.minimumOrderValue}.` }, {status:400});
 
+    const storefront=await getStorefrontSettings();
+    const preferences=readCheckoutPreferences(body,storefront.deliveryTimeWindows,storefront.features.checkoutGifts);
+    // Older JSON-based commit functions silently discard unknown columns. Require the
+    // complete migration before accepting a new order with delivery/gift preferences.
+    const {data:flowReady,error:flowError}=await admin.rpc("checkout_flow_ready");
+    if(flowError||flowReady!==true)return NextResponse.json({error:"checkout:updating"},{status:503});
     const orderData = {
+      ...preferences,
+      address_line: body.address_line?.trim()||null,
+      address_building: body.address_building?.trim()||null,
+      address_flat: body.address_flat?.trim()||null,
       ...(body.sample_ids?.length ? {sample_ids:body.sample_ids} : {}),
       checkout_terms_version: CHECKOUT_TERMS_VERSION,
       customer_name: name,
@@ -144,7 +164,7 @@ export async function POST(req: Request) {
       user_id: ownerId,
       country_code: countryCode,
       state_name: (body.state ?? "").trim(),
-      postcode: (body.postcode ?? "").trim(),
+      postcode: countryCode==="AE"?"":(body.postcode ?? "").trim(),
       address_label: (body.address_label ?? "").trim(),
       delivery_lat: typeof body.lat === "number" ? body.lat : null,
       delivery_lng: typeof body.lng === "number" ? body.lng : null,
@@ -164,7 +184,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: `payment:${restriction ?? "mobile"}` }, { status: 400 });
       }
       return NextResponse.json(await startCheckoutPayment(req, payment, proof, method, orderData, orderLines, {
-        address_line: body.address_line, address_building: body.address_building, save_phone: body.save_phone,
+        address_line: body.address_line, address_building: body.address_building, address_flat: body.address_flat, postcode: body.postcode, save_phone: body.save_phone,
       }, body.locale === "ar" ? "ar" : "en", payment.live && body.payment_ui !== "hosted" && (method === "card" || method === "apple_pay") && typeof body.payment_token === "string" ? body.payment_token : undefined, body.payment_ui === "hosted"));
     }
 

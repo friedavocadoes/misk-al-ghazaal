@@ -16,6 +16,7 @@ export function normalizeAddress(value: unknown): DeliveryAnswer | null {
   return {
     line, city, state,
     building: field("building"),
+    ...(field("flat",120)?{flat:field("flat",120)}:{}),
     countryCode: (field("countryCode") || field("country_code") || "AE").toUpperCase(),
     label: field("label").toLowerCase() === "work" ? "work" : "home",
     postcode: field("postcode", 30),
@@ -26,13 +27,13 @@ export function normalizeAddress(value: unknown): DeliveryAnswer | null {
 
 export function addressKey(address: DeliveryAnswer) {
   return JSON.stringify(
-    [address.countryCode, address.state, address.city, address.line, address.building, address.postcode]
+    [address.countryCode, address.state, address.city, address.line, address.building, address.postcode,...(address.flat?[address.flat]:[])]
       .map((value) => value.trim().replace(/\s+/g, " ").toLowerCase()),
   );
 }
 
 export function addressSummary(address: DeliveryAnswer) {
-  return [...new Set([address.line, address.building, address.city, address.state, address.postcode].filter(Boolean))].join(", ");
+  return [...new Set([address.line, address.building, address.flat, address.city, address.state, address.countryCode==="AE"?"":address.postcode].filter(Boolean))].join(", ");
 }
 
 export function addressIsSupported(address: DeliveryAnswer, countries: DeliveryCountry[]) {

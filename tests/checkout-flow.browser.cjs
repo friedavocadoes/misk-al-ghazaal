@@ -1,0 +1,52 @@
+/* Complete three-step UI with fixture quotes/profile/countries. Order POST is intercepted. */
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.REDESIGN_PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.REDESIGN_QA_URL||'http://localhost:3000';
+const countries=[{code:'AE',name:'United Arab Emirates',nameAr:'الإمارات العربية المتحدة',states:[{en:'Dubai',ar:'دبي'}]},{code:'OM',name:'Oman',nameAr:'عمان',states:[{en:'Muscat',ar:'مسقط'}]}];
+async function main(){const browser=await chromium.launch({channel:'msedge',headless:true});try{
+ const context=await browser.newContext({viewport:{width:1440,height:1100},permissions:['geolocation'],geolocation:{latitude:25.2,longitude:55.2}});await context.addCookies([{name:'misk-privacy-v1',value:'essential',url:base}]);
+ const page=await context.newPage();page.setDefaultNavigationTimeout(120000);const errors=[];page.on('pageerror',e=>errors.push(e.message));let submitted;let notReady=false;
+ await page.route('**/api/analytics/**',r=>r.fulfill({status:204}));
+ await page.route('**/api/account/profile',r=>r.fulfill({json:{userId:null,name:'',email:'',phone:'',savedAddresses:[]}}));
+ await page.route('**/api/countries',r=>r.fulfill({json:{countries}}));await page.route('**/api/coupons',r=>r.fulfill({json:{coupons:[]}}));await page.route('**/api/samples',r=>r.fulfill({json:{samples:[],tiers:[],categories:[]}}));
+ await page.route('**/api/checkout/payment/options',r=>r.fulfill({json:{origin:base,sandbox:false,sdk:null,methods:{card:{min:0}}}}));
+ await page.route('**/api/quote',r=>r.fulfill({json:{quote:{subtotal:200,shipping:0,discount:0,referralDiscount:0,total:200,minimumOrderValue:0},stockIssues:[]}}));
+ await page.route('**/api/checkout',r=>{submitted=r.request().postDataJSON();return r.fulfill({status:notReady?503:400,json:{error:notReady?'checkout:updating':'Fixture order blocked'}});});
+ await page.route('https://nominatim.openstreetmap.org/**',r=>r.fulfill({json:{address:{country_code:'ae',state:'Dubai',city:'Dubai',suburb:'Dubai Marina',road:'Marina Walk',house_number:'1'}}}));
+ await page.route('https://server.arcgisonline.com/**',r=>r.fulfill({status:204}));
+ const catalog=await(await page.request.get(base+'/api/catalog?collection=all&limit=24')).json();const product=catalog.products[0];assert.ok(product);
+ await page.addInitScript(line=>{if(!sessionStorage.getItem('checkout-flow-fixture')){localStorage.setItem('misk-cart-v1',JSON.stringify([line]));localStorage.removeItem('misk-samples');sessionStorage.setItem('checkout-flow-fixture','1');}},{productSlug:product.slug,variantId:product.variants[0]?.id,qty:1});
+ await page.goto(base+'/checkout',{waitUntil:'domcontentloaded'});await page.locator('#checkout-name').waitFor();await page.locator('#initial-loading-screen').waitFor({state:'hidden'});
+ assert.equal(await page.locator('.checkout-progress button').count(),3);assert.equal(await page.locator('.checkout-progress button').nth(2).isDisabled(),true);
+ await page.getByRole('button',{name:'Continue to delivery',exact:true}).click();assert.equal(await page.locator('.checkout-contact-panel [aria-invalid=true]').count(),3);
+ assert.match(await page.locator('#checkout-name-error').textContent(),/Please fill/);
+ await page.waitForTimeout(250);assert.equal(await page.locator('#checkout-name').evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(179, 38, 30)');
+ await page.locator('#checkout-name').fill('Buyer 7');await page.locator('#checkout-name').blur();assert.match(await page.locator('#checkout-name-error').textContent(),/without numbers/);
+ await page.locator('#checkout-name').fill('Buyer Example');await page.locator('#checkout-email').fill('buyer42@example.test');await page.locator('#checkout-phone').fill('501234567');
+ await page.locator('#checkout-email').focus();await page.waitForTimeout(250);assert.equal(await page.locator('#checkout-email').evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(22, 160, 163)');
+ await page.locator('#checkout-email').fill('');await page.locator('#checkout-email-error').waitFor();await page.locator('#checkout-email').fill('buyer42@example.test');
+ await page.getByRole('button',{name:'Continue to delivery',exact:true}).click();await page.locator('.delivery-address-editor').waitFor();
+ assert.match(await page.getByRole('region',{name:'Contact summary'}).textContent(),/buyer42/);
+ const grid=page.locator('.delivery-fields-grid');assert.equal(await grid.getByLabel('Pincode',{exact:true}).count(),0);
+ await page.getByRole('button',{name:'Continue to payment',exact:true}).click();assert.ok(await grid.locator('[aria-invalid=true]').count()>=3);
+ const locationName=require('../src/messages/en.json').Checkout.addrLocate;await page.getByRole('button',{name:locationName,exact:true}).click();
+ const street=grid.locator('input[autocomplete=address-line1]');await page.waitForFunction(()=>document.querySelector('input[autocomplete="address-line1"]')?.value==='1 Marina Walk');
+ await grid.getByLabel('Building name',{exact:true}).fill('Palm Residence');await grid.getByLabel('Flat / villa number',{exact:true}).fill('204');
+ const city=grid.locator('input[autocomplete=address-level2]');const aeWidth=(await city.boundingBox()).width;
+ await grid.getByRole('combobox',{name:'Country',exact:true}).click();await page.getByRole('option',{name:'Oman',exact:true}).click();const postal=grid.locator('input[autocomplete=postal-code]');await postal.waitFor();await postal.fill('112');await page.waitForTimeout(300);
+ assert.ok((await city.boundingBox()).width<aeWidth*.8,'City makes room for postcode');
+ await grid.getByRole('combobox',{name:'Country',exact:true}).click();await page.getByRole('option',{name:'United Arab Emirates',exact:true}).click();await postal.waitFor({state:'detached'});await page.waitForTimeout(300);assert.ok((await city.boundingBox()).width>aeWidth*.95,'City fills postcode gap');
+ await grid.getByRole('combobox',{name:'Emirate',exact:true}).click();await page.getByRole('option',{name:'Dubai',exact:true}).click();await city.fill('Dubai Marina');
+ await page.locator('input[name=delivery-time][value=evening]').check();await page.getByRole('checkbox',{name:'This order is a gift',exact:true}).check();await page.locator('#checkout-gift-message').fill('Happy birthday from the maison');assert.equal(await page.locator('input[type=date]').count(),0);
+ await page.screenshot({path:process.env.TEMP+'/gazaal-checkout-delivery-v3.png',fullPage:true});
+ await page.getByRole('button',{name:'Continue to payment',exact:true}).click();await page.locator('.checkout-step-heading h2').waitFor();assert.equal(await page.locator('.checkout-recap').count(),2);assert.match(await page.getByRole('region',{name:'Delivery summary'}).textContent(),/204/);
+ await page.locator('.checkout-progress button').nth(0).click();assert.equal(await page.locator('#checkout-email').inputValue(),'buyer42@example.test');await page.locator('#checkout-name').fill('');await page.locator('.checkout-progress button').nth(2).click();assert.equal(await page.locator('.checkout-step-content').getAttribute('data-step'),'contact');await page.locator('#checkout-name-error').waitFor();await page.locator('#checkout-name').fill('Updated Buyer');await page.getByRole('button',{name:'Continue to delivery',exact:true}).click();
+ assert.equal(await grid.getByLabel('Flat / villa number',{exact:true}).inputValue(),'204');assert.equal(await grid.getByLabel('Building name',{exact:true}).inputValue(),'Palm Residence');assert.equal(await street.inputValue(),'1 Marina Walk');assert.equal(await page.locator('#checkout-gift-message').inputValue(),'Happy birthday from the maison');
+ await page.locator('.checkout-progress button').nth(2).click();await page.locator('.checkout-step-heading h2').waitFor();assert.match(await page.getByRole('region',{name:'Contact summary'}).textContent(),/Updated Buyer/);
+ await page.getByRole('button',{name:'Place order',exact:true}).click();await page.waitForTimeout(250);assert.ok(submitted);assert.equal(submitted.address_flat,'204');assert.equal(submitted.address_building,'Palm Residence');assert.equal(submitted.postcode,'');assert.equal(submitted.delivery_time_window,'evening');assert.equal(submitted.is_gift,true);assert.equal(submitted.gift_hide_prices,true);assert.equal(submitted.gift_message,'Happy birthday from the maison');
+ for(const width of [390,320]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Payment overflow ${width}`);}
+ await page.getByRole('region',{name:'Delivery summary'}).getByRole('button',{name:'Edit',exact:true}).click();assert.equal(await grid.getByLabel('Flat / villa number',{exact:true}).inputValue(),'204');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Delivery overflow');await page.screenshot({path:process.env.TEMP+'/gazaal-checkout-delivery-mobile-v3.png',fullPage:true});
+ await page.goto(base+'/ar/checkout',{waitUntil:'domcontentloaded'});await page.locator('#checkout-name').waitFor();await page.locator('#checkout-name').fill('مشتري مثال');await page.locator('#checkout-email').fill('buyer42@example.test');await page.locator('#checkout-phone').fill('501234567');await page.getByRole('button',{name:'المتابعة إلى التوصيل',exact:true}).click();await page.locator('.delivery-address-editor').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Arabic delivery overflow');
+ assert.deepEqual(errors,[]);console.log('Passed: 3 steps, field errors/focus, backward edits, map street autofill, separate flat/building, animated UAE postcode removal, preferences payload and EN/AR mobile layouts. Order intercepted; no live order created.');
+}finally{await browser.close();}}
+main().catch(e=>{console.error(e);process.exitCode=1;});

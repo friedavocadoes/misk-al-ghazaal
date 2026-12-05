@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {AnimatePresence,motion,useReducedMotion} from "motion/react";
+import {CheckoutField} from "./CheckoutField";
+import {checkoutFieldMessage} from "@/lib/checkout-validation";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Home, Loader2, LocateFixed, MapPin, Briefcase } from "lucide-react";
@@ -48,6 +51,7 @@ async function reverse(lat: number, lng: number): Promise<NominatimAddress | nul
 export interface DeliveryInitial {
   line?: string;
   building?: string;
+  flat?: string;
   countryCode?: string;
   state?: string;
   city?: string;
@@ -62,12 +66,14 @@ export function DeliveryAddress({
   countries,
   onChange,
   initial,
+  submitted = false,
 }: {
   locale: Locale;
   countries: DeliveryCountry[];
   onChange: (answer: DeliveryAnswer, valid: boolean) => void;
   /** Last-used address: pre-fills every field once (still fully editable). */
   initial?: DeliveryInitial | null;
+  submitted?: boolean;
 }) {
   const t = useTranslations("Checkout");
   const [label, setLabel] = useState<"home" | "work">(
@@ -75,6 +81,12 @@ export function DeliveryAddress({
   );
   const [line, setLine] = useState(initial?.line ?? "");
   const [building, setBuilding] = useState(initial?.building ?? "");
+  const [flat,setFlat]=useState(initial?.flat??"");
+  const [touched,setTouched]=useState<Record<string,boolean>>({});
+  const fieldBase=useId();
+  const reduced=useReducedMotion();
+  const pinRequest=useRef(0);
+  useEffect(()=>()=>{pinRequest.current++;},[]);
   const [countryCode, setCountryCode] = useState(
     initial?.countryCode ??
       countries.find((c) => c.code === "AE")?.code ?? countries[0]?.code ?? "",
@@ -113,9 +125,11 @@ export function DeliveryAddress({
   );
 
   const applyPin = async (p: PinnedPoint) => {
+    const request=++pinRequest.current;
     setPoint(p);
     setMapError("");
     const addr = await reverse(p.lat, p.lng);
+    if(request!==pinRequest.current)return;
     if (!addr?.country_code) return;
     const code = addr.country_code.toUpperCase();
     const match = countries.find((c) => c.code === code);
@@ -135,7 +149,7 @@ export function DeliveryAddress({
     const hit = match.states.find(
       (s) => want.includes(s.en.toLowerCase()) || (s.ar && want.includes(s.ar)),
     );
-    if (hit) setState(hit.en);
+    setState(hit?.en??(match.states.length?"":addr.state??""));
     // City = the finest grain available (Marina, Deira…) — the old
     // city-first order just echoed the emirate name back.
     setCity(
@@ -174,10 +188,11 @@ export function DeliveryAddress({
     label,
     line: line.trim(),
     building: building.trim(),
+    flat: flat.trim(),
     countryCode,
     state,
     city: city.trim(),
-    postcode: postcode.trim(),
+    postcode: countryCode==="AE"?"":postcode.trim(),
     lat: point?.lat ?? null,
     lng: point?.lng ?? null,
   };
@@ -186,7 +201,16 @@ export function DeliveryAddress({
   useEffect(() => {
     onChange(answer, valid);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [label, line, building, countryCode, state, city, postcode, point, mapError]);
+  }, [label, line, building, flat, countryCode, state, city, postcode, point, mapError]);
+
+  const ar=locale==="ar";
+  const touch=(key:string)=>setTouched(v=>({...v,[key]:true}));
+  const issue=(key:string,value:string,label:string)=>submitted||touched[key]?checkoutFieldMessage(value.trim()?undefined:"required",label,ar):"";
+  const errorProps=(key:string,error:string)=>({id:`${fieldBase}-${key}`,"aria-invalid":!!error,"aria-describedby":error?`${fieldBase}-${key}-error`:undefined});
+  const change=(key:string,old:string,next:string,set:(value:string)=>void)=>{set(next);if(old&&!next.trim())touch(key);};
+  const cityError=issue("city",city,t("city")),lineError=issue("line",line,t("address"));
+  const countryError=issue("country",countryCode,t("addrCountry")),stateError=issue("state",state,stateWord);
+  const transition={duration:reduced?0:.22};
 
   const inputCls =
     "w-full rounded-[2px] border border-ink/20 bg-white px-4 py-3 text-sm text-ink placeholder:text-fog focus:border-gold focus:outline-none";
@@ -244,55 +268,16 @@ export function DeliveryAddress({
         )}
       </div>
 
-      {/* Structured fields */}
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <span className="sm:col-span-2">
-          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">{t("address")} *</span>
-          <input value={line} onChange={(e) => setLine(e.target.value)} placeholder="Landmark, street number, street name..." className={inputCls} />
-        </span>
-        <span className="sm:col-span-2">
-          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">{t("addrBuilding")}</span>
-          <input value={building} onChange={(e) => setBuilding(e.target.value)} placeholder="Building name, Flat Number.." className={inputCls} />
-        </span>
-        <span>
-          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">{t("addrCountry")} *</span>
-          <Combobox
-            value={countryCode}
-            onChange={(v) => {
-              setCountryCode(v);
-              setState("");
-              setMapError("");
-            }}
-            options={countryOptions}
-            placeholder={t("addrCountry")}
-            searchPlaceholder={t("addrSearch")}
-            emptyText={t("addrEmpty")}
-            ariaLabel={t("addrCountry")}
-            className={country ? "border-gold/70" : undefined}
-          />
-        </span>
-        <span>
-          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">{stateWord} *</span>
-          <Combobox
-            value={state}
-            onChange={setState}
-            options={stateOptions}
-            placeholder={stateWord}
-            searchPlaceholder={t("addrSearch")}
-            emptyText={t("addrEmpty")}
-            ariaLabel={stateWord}
-            className={state ? "border-gold/70" : undefined}
-          />
-        </span>
-        <span>
-          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">{t("city")} *</span>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
-        </span>
-        <span>
-          <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-fog">{t("addrPostcode")}</span>
-          <input value={postcode} onChange={(e) => setPostcode(e.target.value)} dir="ltr" className={inputCls} />
-        </span>
-      </div>
+      {/* The grid closes up and reflows when a country has no postal-code field. */}
+      <motion.div layout transition={transition} className="delivery-fields-grid mt-4 grid gap-4 sm:grid-cols-2">
+        <motion.div layout transition={transition}><CheckoutField id={`${fieldBase}-country`} label={t("addrCountry")} required error={countryError}><Combobox value={countryCode} onChange={v=>{touch("country");if(v===countryCode)return;pinRequest.current++;setPoint(null);setCountryCode(v);setState("");setMapError("");}} options={countryOptions} placeholder={t("addrCountry")} searchPlaceholder={t("addrSearch")} emptyText={t("addrEmpty")} ariaLabel={t("addrCountry")} {...errorProps("country",countryError)} /></CheckoutField></motion.div>
+        <motion.div layout transition={transition}><CheckoutField id={`${fieldBase}-state`} label={stateWord} required error={stateError}>{stateOptions.length?<Combobox value={state} onChange={v=>{setState(v);touch("state");}} options={stateOptions} placeholder={stateWord} searchPlaceholder={t("addrSearch")} emptyText={t("addrEmpty")} ariaLabel={stateWord} {...errorProps("state",stateError)}/>:<input value={state} maxLength={100} onChange={e=>change("state",state,e.target.value,setState)} onBlur={()=>touch("state")} className={inputCls} autoComplete="address-level1" {...errorProps("state",stateError)}/>}</CheckoutField></motion.div>
+        <motion.div layout transition={transition} className={countryCode==="AE"?"sm:col-span-2":""}><CheckoutField id={`${fieldBase}-city`} label={t("city")} required error={cityError}><input value={city} maxLength={200} onChange={e=>change("city",city,e.target.value,setCity)} onBlur={()=>touch("city")} className={inputCls} autoComplete="address-level2" {...errorProps("city",cityError)}/></CheckoutField></motion.div>
+        <AnimatePresence initial={false} mode="popLayout">{countryCode!=="AE"&&<motion.div key="postcode" layout initial={{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-6}} transition={transition}><CheckoutField id={`${fieldBase}-postcode`} label={t("addrPostcode")}><input id={`${fieldBase}-postcode`} value={postcode} maxLength={30} onChange={e=>setPostcode(e.target.value)} dir="ltr" className={inputCls} autoComplete="postal-code"/></CheckoutField></motion.div>}</AnimatePresence>
+        <motion.div layout transition={transition} className="sm:col-span-2"><CheckoutField id={`${fieldBase}-line`} label={t("address")} required error={lineError}><input value={line} maxLength={250} onChange={e=>change("line",line,e.target.value,setLine)} onBlur={()=>touch("line")} placeholder={ar?"اسم الشارع أو معلم قريب":"Street name, number or nearby landmark"} className={inputCls} autoComplete="address-line1" {...errorProps("line",lineError)}/></CheckoutField></motion.div>
+        <motion.div layout transition={transition}><CheckoutField id={`${fieldBase}-building`} label={ar?"اسم المبنى":"Building name"}><input id={`${fieldBase}-building`} value={building} maxLength={200} onChange={e=>setBuilding(e.target.value)} placeholder={ar?"اختياري":"Optional"} className={inputCls} autoComplete="address-line2"/></CheckoutField></motion.div>
+        <motion.div layout transition={transition}><CheckoutField id={`${fieldBase}-flat`} label={ar?"رقم الشقة أو الفيلا":"Flat / villa number"}><input id={`${fieldBase}-flat`} value={flat} maxLength={120} onChange={e=>setFlat(e.target.value)} placeholder={ar?"اختياري":"Optional"} className={inputCls}/></CheckoutField></motion.div>
+      </motion.div>
     </div>
   );
 }

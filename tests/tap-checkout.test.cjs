@@ -206,6 +206,7 @@ test("checkout resumes an existing payment without asking for a replacement toke
   let attempt = { state: "pending", charge_id: "chg_EXISTING" };
   let resumed = 0;
   const route = load("src/app/api/checkout/route.ts", {
+    "@/lib/checkout-validation": {}, "@/lib/checkout-delivery-options": {}, "@/lib/storefront-settings": {},
     "@/lib/checkout-terms": { CHECKOUT_TERMS_VERSION: "fixture" },
     "@/lib/telegram": {}, "@/lib/whatsapp-shared": {}, "@/lib/order-access": {},
     "@/lib/checkout-effects": {}, "@/lib/analytics/server": {}, "@/lib/supabase/server": {},

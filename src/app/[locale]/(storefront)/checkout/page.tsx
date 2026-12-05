@@ -1,4 +1,8 @@
 "use client";
+import {DEFAULT_DELIVERY_TIME_WINDOWS} from "@/lib/checkout-delivery-options";
+import {CheckoutField} from "@/components/blocks/CheckoutField";
+import {contactIssues,checkoutFieldMessage} from "@/lib/checkout-validation";
+import {useCatalog} from "@/features/design/components/runtime";
 import { TapPaymentFields, type TapCardHandle, type TapFieldStatus } from "@/components/blocks/TapPaymentFields";
 import { haptic } from "@/lib/haptics";
 import { rememberFeedback } from "@/lib/analytics/survey-memory";
@@ -29,7 +33,6 @@ import { OrderReceived, type ReceivedOrder } from "@/components/blocks/OrderRece
 import { cn } from "@/lib/utils";
 import { addressIsSupported, addressSummary, type SavedAddress } from "@/lib/saved-address";
 import { CheckoutItems } from "@/components/blocks/CheckoutItems";
-import { whatsappPhone } from "@/lib/whatsapp-shared";
 import { CheckoutPaymentMethods, checkoutPaymentReason, tapMerchantMismatchMessage, useCheckoutPaymentOptions } from "@/components/blocks/CheckoutPaymentMethods";
 import { checkoutPaymentStatusPath, checkoutPhoneInput, forgetPaymentProof, paymentBag, paymentRestriction, readPaymentProof, PAYMENT_ATTEMPT_KEY, TAP_MERCHANT_MISMATCH, type BrowserPayment, type CheckoutMethod, type TapMethod } from "@/lib/checkout-payment";
 
@@ -40,7 +43,18 @@ export default function CheckoutPage() {
   const t = useTranslations("Checkout");
   const locale = (useLocale() === "ar" ? "ar" : "en") as Locale;
   const ar = locale === "ar";
-  const [step, setStep] = useState<"delivery" | "payment">("delivery");
+  const [step, setStep] = useState<"contact" | "delivery" | "payment">("contact");
+  const {settings}=useCatalog();
+  const deliveryWindows=settings.deliveryTimeWindows??DEFAULT_DELIVERY_TIME_WINDOWS;
+  const checkoutGifts=settings.features.checkoutGifts??true;
+  const [furthest,setFurthest]=useState(0);
+  const [contactSubmitted,setContactSubmitted]=useState(false);
+  const [deliverySubmitted,setDeliverySubmitted]=useState(false);
+  const [contactTouched,setContactTouched]=useState<Record<string,boolean>>({});
+  const [deliveryTime,setDeliveryTime]=useState(deliveryWindows[0]?.id??"");
+  const [isGift,setIsGift]=useState(false);
+  const [giftMessage,setGiftMessage]=useState("");
+  const [hideGiftPrices,setHideGiftPrices]=useState(true);
   const [method, setMethod] = useState<CheckoutMethod>("cod");
   const { methods, appleAvailable, sandbox, sdk } = useCheckoutPaymentOptions(step === "payment");
   const [hostedMethod, setHostedMethod] = useState<CheckoutMethod | null>(null);
@@ -96,10 +110,12 @@ export default function CheckoutPage() {
   const [referralOpen, setReferralOpen] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [referralError, setReferralError] = useState("");
-  const [offers, setOffers] = useState<Coupon[]>([]);
-  const [offersLoading,setOffersLoading]=useState(true);
-  const [offersFailed,setOffersFailed]=useState(false);
+  const [offersResult,setOffersResult]=useState<{request:string;offers:Coupon[];failed:boolean}>({request:"",offers:[],failed:false});
   const [offersAttempt,setOffersAttempt]=useState(0);
+  const offersRequest=`${userId??"guest"}:${offersAttempt}`;
+  const offers=offersResult.offers;
+  const offersLoading=offersResult.request!==offersRequest;
+  const offersFailed=!offersLoading&&offersResult.failed;
   const offersRef = useRef<HTMLElement>(null);
   const prevCouponState = useRef(couponState);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -158,15 +174,13 @@ export default function CheckoutPage() {
     };
   }, [locale]);
 
-  useEffect(() => {
-    let cancelled = false;
-    setOffersLoading(true);setOffersFailed(false);
-    fetch("/api/coupons", {cache:"no-store"}).then(async response=>{if(!response.ok)throw Error("offers");return response.json();})
-      .then(data=>{if(!cancelled)setOffers(Array.isArray(data?.coupons)?data.coupons:[]);})
-      .catch(()=>{if(!cancelled){setOffers([]);setOffersFailed(true);}})
-      .finally(()=>{if(!cancelled)setOffersLoading(false);});
+  useEffect(()=>{
+    let cancelled=false;
+    fetch("/api/coupons",{cache:"no-store"}).then(async response=>{if(!response.ok)throw Error("offers");return response.json();})
+      .then(data=>{if(!cancelled)setOffersResult({request:offersRequest,offers:Array.isArray(data?.coupons)?data.coupons:[],failed:false});})
+      .catch(()=>{if(!cancelled)setOffersResult({request:offersRequest,offers:[],failed:true});});
     return()=>{cancelled=true;};
-  },[userId,offersAttempt]);
+  },[offersRequest]);
 
   const payload = useMemo(
     () => ({
@@ -295,11 +309,14 @@ export default function CheckoutPage() {
     if (msg === TAP_MERCHANT_MISMATCH) return sandbox ? tapMerchantMismatchMessage(ar) : t("serverError");
     if (msg.startsWith("coupon:")) return msg === "coupon:min" ? t("couponMin") : t("couponBad");
     if (msg.startsWith("referral:")) return t("referralBad");
+    if(msg==="delivery:time_unavailable")return ar?"تغيّرت أوقات التوصيل المتاحة. يرجى تحديث الصفحة واختيار وقت آخر.":"Delivery time options changed. Please refresh checkout and choose an available time.";
+    if(msg==="delivery:gift_unavailable")return ar?"خيار الهدايا غير متاح حالياً.":"Gift options are currently unavailable.";
     if (msg.startsWith("delivery:")) return t("deliveryNo");
     // Backend/config failures (RLS, keys) read as gibberish — translate.
     if (/row-level security|permission denied|secret|service_role|JWT|Failed fetch|fetch failed/i.test(msg)) {
       return t("serverError");
     }
+    if(msg==="checkout:updating")return ar?"نعمل على تحديث صفحة الدفع. يرجى المحاولة بعد قليل.":"Checkout is being updated. Please try again shortly.";
     if (msg === "checkout:price") return ar ? "تغيّر الإجمالي. راجع المبلغ قبل الدفع." : "Your total changed. Review it before paying.";
     if (msg.startsWith("payment:")) return method === "cod"
       ? checkoutPaymentReason("unavailable", undefined, ar)
@@ -314,10 +331,27 @@ export default function CheckoutPage() {
     : savedAddresses;
   const selectedId = addressChoice ?? supportedAddresses[0]?.id;
   const selectedAddress = supportedAddresses.find(({ id }) => id === selectedId)?.address;
-  const phoneOk = national.replace(/^0+/, "").length >= 7 && Boolean(whatsappPhone(phone));
-  const deliveryComplete = Boolean(addrReady && countriesReady && name.trim() && phoneOk &&
-    (!email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) &&
-    (selectedAddress || (hasMap ? deliveryValid : address.trim() && city.trim() && emirate.trim())));
+  const contactErrors=contactIssues({name,email,phone});
+  if(!national.trim())contactErrors.phone="required";
+  else if(national.replace(/^0+/,"").length<7)contactErrors.phone="phone";
+  const contactComplete=!Object.values(contactErrors).some(Boolean);
+  const addressComplete=Boolean(addrReady && countriesReady && (selectedAddress || (hasMap ? deliveryValid : address.trim() && city.trim() && emirate.trim())));
+  const deliveryComplete=contactComplete&&addressComplete;
+  const fieldError=(key:"name"|"email"|"phone",label:string)=>contactSubmitted||contactTouched[key]?checkoutFieldMessage(contactErrors[key],label,ar):"";
+  const touchContact=(key:string)=>setContactTouched(v=>({...v,[key]:true}));
+  const contactProps=(key:"name"|"email"|"phone",label:string)=>({id:`checkout-${key}`,"aria-invalid":!!fieldError(key,label),"aria-describedby":fieldError(key,label)?`checkout-${key}-error`:undefined});
+  const steps=["contact","delivery","payment"] as const;
+  const stepIndex=steps.indexOf(step);
+  const navigateStep=(next:typeof step)=>{
+    if(placing)return;
+    const index=steps.indexOf(next);
+    if(index>0){setContactSubmitted(true);if(!contactComplete){goToStep("contact");requestAnimationFrame(()=>document.querySelector<HTMLElement>('.checkout-contact-panel [aria-invalid="true"]')?.focus());return;}}
+    if(index>1){setDeliverySubmitted(true);if(!addressComplete){goToStep("delivery");requestAnimationFrame(()=>document.querySelector<HTMLElement>('.checkout-delivery-panel [aria-invalid="true"]')?.focus());return;}}
+    setFurthest(v=>Math.max(v,index));goToStep(next);
+  };
+  const preferredTime=deliveryWindows.find(w=>w.id===deliveryTime);
+  const fallbackError=(value:string,label:string)=>deliverySubmitted?checkoutFieldMessage(value.trim()?undefined:"required",label,ar):"";
+
   const valid = deliveryComplete && quote && !quoteLoading && stockIssues.length === 0 && quote.subtotal >= (quote.minimumOrderValue ?? 0);
 
   const describePayment = (choice: TapMethod) => {
@@ -330,7 +364,7 @@ export default function CheckoutPage() {
   const hosted = hostedMethod === method;
   const fieldsReady = !sdk || (method !== "card" && method !== "apple_pay") || hosted || (fieldStatus?.method === method && fieldStatus.status === "ready");
   const hostedFallback = Boolean(sdk && method === "card" && !hosted && fieldStatus?.method === method && fieldStatus.status === "unavailable");
-  const placeOrder = async (appleToken?: string, useHosted = hosted) => {
+  const handlePlaceOrder = async (appleToken?: string, useHosted = hosted) => {
     if (submitting.current || !valid || !paymentReady || (!fieldsReady && !useHosted) || step !== "payment") return;
     const previous = readPaymentProof();
     if (previous && !previous.settled) {
@@ -340,6 +374,7 @@ export default function CheckoutPage() {
     submitting.current = true;
     haptic("selection");
     if (!sandbox || method === "cod") {
+      // eslint-disable-next-line react-hooks/purity -- Pay/Apple Pay event callback; never invoked during render.
       rememberFeedback({checkoutAttemptAt:Date.now()});
       window.dispatchEvent(new Event("analytics-checkout-attempt"));
     }
@@ -358,7 +393,7 @@ export default function CheckoutPage() {
     // when the countries service is unreachable.
     const addr = selectedAddress ?? (delivery && deliveryValid ? delivery : null);
     const finalAddress = addr
-      ? `${addr.line}${addr.building ? `, ${addr.building}` : ""}`
+      ? [addr.line,addr.building,addr.flat].filter(Boolean).join(", ")
       : address;
     const finalCity = addr ? addr.city : city;
     const finalState = addr ? addr.state : emirate;
@@ -386,6 +421,11 @@ export default function CheckoutPage() {
         address: finalAddress,
         address_line: addr?.line,
         address_building: addr?.building,
+        address_flat: addr?.flat,
+        delivery_time_window: deliveryTime||undefined,
+        is_gift: checkoutGifts&&isGift,
+        gift_message: checkoutGifts&&isGift?giftMessage:undefined,
+        gift_hide_prices: checkoutGifts&&isGift&&hideGiftPrices,
         city: finalCity,
         emirate: finalState,
         notes,
@@ -411,6 +451,9 @@ export default function CheckoutPage() {
         ? (ar ? "تحقق من الاسم والبريد الإلكتروني ورقم الهاتف في بيانات التوصيل." : "Check your name, email and phone in delivery details.")
         : (ar ? "تعذر بدء طريقة الدفع هذه مع Tap. اختر طريقة أخرى أو حاول لاحقاً." : "Tap couldn’t start this payment method. Choose another method or try again later."));
       return;
+    }
+    if(attempt&&j?.error==="checkout:updating"){
+      forgetPaymentProof(attempt.id);setOrderError(friendlyError(j.error));return;
     }
     if (attempt && (res.ok || res.status >= 500)) {
       window.location.assign(res.ok && j?.url ? j.url : checkoutPaymentStatusPath(locale, attempt.id));
@@ -494,84 +537,26 @@ export default function CheckoutPage() {
       <p className="eyebrow text-gold">{t("eyebrow")}</p>
       <h1 className="mt-2.5 font-display text-4xl text-ink md:text-5xl">{t("title")}</h1>
       <ol aria-label={ar ? "خطوات الدفع" : "Checkout steps"} className="checkout-progress">
-        {(["delivery", "payment"] as const).map((item, index) => (
-          <li key={item} aria-current={step === item ? "step" : undefined}
-            className={cn("border-b-2 pb-2.5 text-sm", step === item ? "border-gold font-semibold text-ink" : "border-ink/10 text-fog")}>
-            <span className="me-2 text-xs tabular-nums text-gold">0{index + 1}</span>
-            {item === "delivery" ? (ar ? "التوصيل" : "Delivery") : (ar ? "الدفع" : "Payment")}
-          </li>
-        ))}
+        {steps.map((item,index)=><li key={item} aria-current={step===item?"step":undefined}><button type="button" disabled={placing||index>furthest} onClick={()=>navigateStep(item)}><span aria-hidden="true">{index+1}</span>{item==="contact"?(ar?"التواصل":"Contact"):item==="delivery"?(ar?"التوصيل":"Delivery"):(ar?"الدفع":"Payment")}</button></li>)}
       </ol>
-
-      <p className="sr-only" role="status" aria-live="polite">{step === "delivery" ? (ar ? "الخطوة ١ من ٢: التوصيل" : "Step 1 of 2: Delivery") : (ar ? "الخطوة ٢ من ٢: الدفع" : "Step 2 of 2: Payment")}</p>
+      <p className="sr-only" role="status" aria-live="polite">{ar?`الخطوة ${stepIndex+1} من ٣`:`Step ${stepIndex+1} of 3`}</p>
       <CartStockNotice issues={stockIssues} loading={quoteLoading} />
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]">
         <div key={step} className="checkout-step-content min-w-0 space-y-5" data-step={step}>
-          {/* Details */}
-          <section hidden={step !== "delivery"} className="checkout-panel checkout-delivery-panel" aria-label={t("contactTitle")}>
-            <h2 ref={step === "delivery" ? stepTitle : undefined} tabIndex={-1} className="scroll-mt-32 font-display text-2xl text-ink">{ar ? "بيانات التوصيل" : "Delivery details"}</h2>
-            {addrReady && !userId && (
-              <Link href="/account/login?next=/checkout" className="mt-2 inline-block text-xs text-gold underline underline-offset-4">{t("loginTitle")}</Link>
-            )}
+          {step!=="contact"&&<section className="checkout-recap" aria-label={ar?"ملخص التواصل":"Contact summary"}><div><span>{ar?"التواصل":"Contact"}</span><strong>{name}</strong><p dir="ltr">{email} · {phone}</p></div><button type="button" disabled={placing} onClick={()=>navigateStep("contact")}>{ar?"تعديل":"Edit"}</button></section>}
+          {step==="payment"&&<section className="checkout-recap" aria-label={ar?"ملخص التوصيل":"Delivery summary"}><div><span>{ar?"التوصيل":"Delivery"}</span><strong>{selectedAddress?addressSummary(selectedAddress):delivery?addressSummary(delivery):[address,city,emirate].join(", ")}</strong>{preferredTime&&<p>{ar?preferredTime.labelAr||preferredTime.label:preferredTime.label}</p>}{isGift&&<p>{ar?"طلب هدية":"Gift order"}</p>}</div><button type="button" disabled={placing} onClick={()=>navigateStep("delivery")}>{ar?"تعديل":"Edit"}</button></section>}
+          <section hidden={step!=="contact"} className="checkout-panel checkout-contact-panel" aria-label={ar?"بيانات التواصل":"Contact details"}>
+            <h2 ref={step==="contact"?stepTitle:undefined} tabIndex={-1}>{ar?"بيانات التواصل":"Contact details"}</h2>
+            {addrReady&&!userId&&<Link href="/account/login?next=/checkout" className="mt-2 inline-block text-xs text-gold underline underline-offset-4">{t("loginTitle")}</Link>}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-medium text-espresso">
-                {t("name")} *
-                <input required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} autoComplete="name" />
-              </label>
-              <label className="grid gap-1.5 text-xs font-medium text-espresso">
-                {t("email")}
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" dir="ltr" className={inputCls} autoComplete="email" />
-              </label>
-              <div className="sm:col-span-2">
-                <label htmlFor="checkout-phone" className="mb-1.5 block text-xs font-medium text-espresso">{t("phone")} *</label>
-                <div className="flex gap-2" dir="ltr">
-                <label className="shrink-0">
-                  <span className="sr-only">{t("phone")}</span>
-                  <select
-                    value={dial}
-                    onChange={(e) => {
-                      phoneTouched.current = true;
-                      setDial(e.target.value);
-                    }}
-                    aria-label={ar ? "رمز الاتصال الدولي" : "Country calling code"}
-                    className="h-full cursor-pointer rounded-[2px] border border-ink/20 bg-white px-2 py-3 text-sm text-ink focus:border-gold focus:outline-none"
-                  >
-                    {DIAL_CODES.map((d) => (
-                      <option key={`${d.code}-${d.country}`} value={d.code}>
-                        +{d.code}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <input
-                  id="checkout-phone"
-                  required
-                  value={national}
-                  onChange={(e) => {
-                    phoneTouched.current = true;
-                    const next = checkoutPhoneInput(e.target.value, dial);
-                    if (next.dial !== dial) setDial(next.dial);
-                    setNational(next.national);
-                  }}
-                  inputMode="numeric"
-                  type="tel"
-                  autoComplete="tel-national"
-                  className={`${inputCls} min-w-0 flex-1`}
-                />
-                </div>
-              </div>
+              <CheckoutField id="checkout-name" label={t("name")} required error={fieldError("name",t("name"))}><input required value={name} maxLength={120} onChange={e=>{if(name&&!e.target.value.trim())touchContact("name");setName(e.target.value);}} onBlur={()=>touchContact("name")} className={inputCls} autoComplete="name" {...contactProps("name",t("name"))}/></CheckoutField>
+              <CheckoutField id="checkout-email" label={t("email")} required error={fieldError("email",t("email"))}><input required value={email} maxLength={254} onChange={e=>{if(email&&!e.target.value.trim())touchContact("email");setEmail(e.target.value);}} onBlur={()=>touchContact("email")} type="email" inputMode="email" dir="ltr" className={inputCls} autoComplete="email" {...contactProps("email",t("email"))}/></CheckoutField>
+              <CheckoutField id="checkout-phone" label={t("phone")} required error={fieldError("phone",t("phone"))} className="sm:col-span-2"><div className="flex gap-2" dir="ltr"><select value={dial} onChange={e=>{phoneTouched.current=true;setDial(e.target.value);}} aria-label={ar?"رمز الاتصال الدولي":"Country calling code"} className="checkout-dial">{DIAL_CODES.map(d=><option key={`${d.code}-${d.country}`} value={d.code}>+{d.code}</option>)}</select><input required value={national} onChange={e=>{phoneTouched.current=true;const next=checkoutPhoneInput(e.target.value,dial);if(next.dial!==dial)setDial(next.dial);if(national&&!next.national)touchContact("phone");setNational(next.national);}} onBlur={()=>touchContact("phone")} inputMode="tel" type="tel" autoComplete="tel-national" className={`${inputCls} min-w-0 flex-1`} {...contactProps("phone",t("phone"))}/></div></CheckoutField>
             </div>
-            {userId && (
-              <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-fog">
-                <input
-                  type="checkbox"
-                  checked={savePhone}
-                  onChange={(e) => setSavePhone(e.target.checked)}
-                  className="mt-0.5 size-3.5 shrink-0 cursor-pointer accent-[#095e66]"
-                />
-                <span>{t("savePhone")}</span>
-              </label>
-            )}
+            {userId&&<label className="mt-4 flex items-start gap-2 text-xs text-fog"><input type="checkbox" checked={savePhone} onChange={e=>setSavePhone(e.target.checked)}/><span>{t("savePhone")}</span></label>}
+          </section>
+          <section hidden={step!=="delivery"} className="checkout-panel checkout-delivery-panel" aria-label={ar?"بيانات التوصيل":"Delivery details"}>
+            <h2 ref={step==="delivery"?stepTitle:undefined} tabIndex={-1}>{ar?"بيانات التوصيل":"Delivery details"}</h2>
             <div className="mt-6">
               <h3 className="mb-3 text-sm font-semibold text-ink">{ar ? "عنوان التوصيل" : "Delivery address"}</h3>
               {supportedAddresses.length > 0 && (
@@ -600,25 +585,24 @@ export default function CheckoutPage() {
                   locale={locale}
                   countries={countries}
                   initial={delivery}
+                  submitted={deliverySubmitted}
                   onChange={(answer, isValid) => {
                     setDelivery(answer);
                     setDeliveryValid(isValid);
                   }}
                 />
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={`${t("address")} *`} aria-label={t("address")} className={`${inputCls} sm:col-span-2`} />
-                  <input value={city} onChange={(e) => setCity(e.target.value)} placeholder={t("city")} aria-label={t("city")} className={inputCls} />
-                  <input value={emirate} onChange={(e) => setEmirate(e.target.value)} placeholder={t("emirate")} aria-label={t("emirate")} className={inputCls} />
-                </div>
+                <div className="grid gap-4 sm:grid-cols-2">{([["fallback-region",t("emirate"),emirate,setEmirate],["fallback-city",t("city"),city,setCity],["fallback-street",t("address"),address,setAddress]] as const).map(([id,label,value,set])=><CheckoutField key={id} id={id} label={label} required error={fallbackError(value,label)} className={id==="fallback-street"?"sm:col-span-2":""}><input id={id} value={value} maxLength={250} onChange={e=>set(e.target.value)} aria-invalid={!!fallbackError(value,label)} aria-describedby={fallbackError(value,label)?`${id}-error`:undefined} className={inputCls}/></CheckoutField>)}</div>
               )}
             </div>
+            {!!deliveryWindows.length&&<fieldset className="checkout-time-preferences"><legend>{ar?"وقت التوصيل المفضل":"Preferred delivery time"}</legend><p>{ar?"هذا وقت مفضل؛ سنؤكد يوم التوصيل ومدى توفر الوقت.":"A preference for your delivery day. Our team will confirm the day and availability."}</p><div>{deliveryWindows.map(w=><label key={w.id} data-selected={deliveryTime===w.id}><input type="radio" name="delivery-time" value={w.id} checked={deliveryTime===w.id} onChange={()=>setDeliveryTime(w.id)}/>{ar?w.labelAr||w.label:w.label}</label>)}</div></fieldset>}
+            {checkoutGifts&&<div className="checkout-gift-options"><label className="checkout-gift-toggle"><input type="checkbox" checked={isGift} onChange={e=>setIsGift(e.target.checked)}/>{ar?"هذا الطلب هدية":"This order is a gift"}</label><div className="checkout-gift-expansion" data-open={isGift} aria-hidden={!isGift}><div inert={!isGift}><><CheckoutField id="checkout-gift-message" label={ar?"رسالة الهدية (اختياري)":"Gift message (optional)"}><textarea id="checkout-gift-message" value={giftMessage} maxLength={240} onChange={e=>setGiftMessage(e.target.value)} rows={3} className={inputCls}/></CheckoutField><span className="checkout-gift-count">{giftMessage.length}/240</span><label className="checkout-gift-toggle"><input type="checkbox" checked={hideGiftPrices} onChange={e=>setHideGiftPrices(e.target.checked)}/>{ar?"عدم إرفاق الأسعار داخل الطرد":"Hide prices in the parcel"}</label><p>{ar?"سيظل إيصال المشتري يتضمن الإجمالي. لا تتم إضافة رسوم تغليف.":"Your buyer receipt will still show totals. No gift-wrapping fee is added."}</p></></div></div></div>}
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("notes")} aria-label={t("notes")} rows={2} className={`${inputCls} mt-4`} />
           </section>
 
           {/* Payment first, then available offers and referral codes. */}
           {step === "payment" && <>
-          <header className="checkout-step-heading"><p>{ar?"الخطوة ٢ من ٢":"Step 2 of 2"}</p><h2 ref={stepTitle} tabIndex={-1} className="scroll-mt-32">{ar?"الدفع":"Payment"}</h2><span>{ar?"اختر طريقة الدفع، ثم أضف عرضاً إلى طلبك.":"Choose how to pay, then add an offer to your order."}</span></header>
+          <header className="checkout-step-heading"><p>{ar?"الخطوة ٣ من ٣":"Step 3 of 3"}</p><h2 ref={stepTitle} tabIndex={-1} className="scroll-mt-32">{ar?"الدفع":"Payment"}</h2><span>{ar?"اختر طريقة الدفع، ثم أضف عرضاً إلى طلبك.":"Choose how to pay, then add an offer to your order."}</span></header>
           <CheckoutPaymentMethods ar={ar} selected={method} choose={setMethod} disabled={placing} describe={describePayment} sandbox={sandbox} loading={methods===null} />
           <section ref={offersRef} className="checkout-panel checkout-offers" aria-label={t("offersTitle")}>
             <CheckoutOffers locale={locale} offers={offers} loading={offersLoading} failed={offersFailed} retry={()=>setOffersAttempt(n=>n+1)} subtotal={quote?.subtotal??0} applied={couponState==="ok"?appliedCoupon:""} discount={Math.max(0,(quote?.discount??0)-(quote?.referralDiscount??0))} code={coupon} changeCode={onCouponInput} apply={applyCoupon} quickApply={quickApply} remove={removeCoupon} pending={couponState==="checking"||placing} error={couponState==="bad"||couponState==="min"?couponReason():""} loginRequired={couponError==="coupon:login"}/>
@@ -694,7 +678,7 @@ export default function CheckoutPage() {
           {sdk && !hosted && quote && !quoteLoading && paymentReady && (method === "card" || method === "apple_pay") && (
             <TapPaymentFields key={method} ref={cardFields} config={sdk} method={method} total={quote.total}
               locale={locale} name={name} email={email} phone={phone} disabled={placing || !valid}
-              onAppleToken={token => placeOrder(token)}
+              onAppleToken={token => handlePlaceOrder(token)}
               onStatus={status => setFieldStatus({ method, status })} />
           )}
           {sdk && fieldStatus?.method === method && fieldStatus.status === "unavailable" && !hosted && (
@@ -757,13 +741,13 @@ export default function CheckoutPage() {
                   ? (ar ? "أكمل بيانات البطاقة في نموذج الدفع لتفعيل زر الدفع." : "Complete your card details in the payment form to enable Pay.")
                   : (ar ? "جارٍ تحميل نموذج البطاقة الآمن…" : "Loading the secure card form…")}
             </p>}
-            {step === "delivery" ? (
-              <Button className="w-full" size="lg" disabled={!deliveryComplete || stockIssues.length > 0} onClick={() => goToStep("payment")}>
-                {ar ? "المتابعة إلى الدفع" : "Continue to payment"}
+            {step !== "payment" ? (
+              <Button className="w-full" size="lg" disabled={placing||stockIssues.length>0} onClick={()=>navigateStep(step==="contact"?"delivery":"payment")}>
+                {step==="contact"?(ar?"المتابعة إلى التوصيل":"Continue to delivery"):(ar?"المتابعة إلى الدفع":"Continue to payment")}
               </Button>
             ) : (
             <StockCheckoutGuard issues={stockIssues}>
-              <Button data-ios-haptic="on" className="w-full" size="lg" data-haptic="none" disabled={!valid || !paymentReady || (!fieldsReady && !hostedFallback) || placing || Boolean(sdk && !hosted && method === "apple_pay")} onClick={() => void placeOrder(undefined, hosted || hostedFallback)}>
+              <Button data-ios-haptic="on" className="w-full" size="lg" data-haptic="none" disabled={!valid || !paymentReady || (!fieldsReady && !hostedFallback) || placing || Boolean(sdk && !hosted && method === "apple_pay")} onClick={() => void handlePlaceOrder(undefined, hosted || hostedFallback)}>
                 {hostedFallback ? (placing ? (ar ? "جارٍ فتح صفحة الدفع…" : "Opening secure payment…") : (ar ? "المتابعة على Tap" : "Continue on Tap")) : hosted ? (ar ? "المتابعة إلى الدفع الآمن" : "Continue to secure payment") : sdk && method === "apple_pay" ? (ar ? "استخدم زر Apple Pay" : "Use the Apple Pay button") : method === "cod"
                   ? (placing ? t("placing") : t("placeOrder"))
                   : (placing ? (ar ? "جارٍ فتح صفحة الدفع…" : "Opening secure payment…")
@@ -771,7 +755,7 @@ export default function CheckoutPage() {
               </Button>
             </StockCheckoutGuard>
             )}
-            {step === "delivery" ? (
+            {step !== "payment" ? (
               <Link className="mt-2 block text-center text-xs text-espresso underline underline-offset-4" href="/cart">{ar ? "تعديل الحقيبة" : "Edit bag"}</Link>
             ) : (
               <button type="button" disabled={placing} onClick={() => goToStep("delivery")} className="mt-2 block w-full cursor-pointer text-center text-xs text-espresso underline underline-offset-4 disabled:opacity-50">{ar ? "تعديل عنوان التوصيل" : "Edit delivery details"}</button>

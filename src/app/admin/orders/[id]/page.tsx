@@ -669,6 +669,8 @@ export default async function OrderDetail(props: {
                   {delivery.coordinates}
                 </p>
               )}
+              {order.delivery_time_label&&<div className="mt-4 rounded-lg border border-ink/10 p-4 text-sm"><p className="font-medium">Preferred delivery time</p><p className="mt-1">{order.delivery_time_label}</p><p className="mt-1 text-xs text-fog">Customer preference only. Confirm the delivery day and availability with your courier.</p></div>}
+              {order.is_gift&&<div className="mt-4 rounded-lg border border-ink/10 p-4 text-sm"><p className="font-medium">Gift order</p>{order.gift_message&&<p className="mt-2 whitespace-pre-wrap">{order.gift_message}</p>}<p className="mt-2 text-xs">{order.gift_hide_prices?"Do not include prices in the parcel. Keep the buyer’s receipt separate.":"Prices may be included in the parcel."}</p></div>}
               {order.notes && (
                 <div className="mt-5 rounded-lg bg-[#faf6eb] p-4 text-xs leading-6">
                   <p className="font-medium">Customer delivery note</p>

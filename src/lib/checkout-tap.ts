@@ -16,6 +16,7 @@ const failedStatuses = new Set(["ABANDONED", "CANCELLED", "FAILED", "DECLINED", 
 const keyHash = (key: string) => createHash("sha256").update(key).digest("hex");
 
 type OrderData = {
+  address_flat?: string|null;
   customer_name: string; email: string | null; phone: string; address: string;
   user_id: string | null; country_code: string; referral_code: string;
   city: string; emirate: string; state_name: string; postcode: string; address_label: string;
@@ -112,8 +113,8 @@ async function updateAttempt(attempt: Attempt, id: string | null, state: Attempt
     after(async () => {
       await Promise.allSettled([
         saveCheckoutCustomer(db, orderId, order, {
-          ...attempt.context.profile, city: order.city, state: order.state_name, emirate: order.emirate,
-          postcode: order.postcode, address_label: order.address_label, lat: order.delivery_lat, lng: order.delivery_lng,
+          ...attempt.context.profile, address_flat:order.address_flat??attempt.context.profile?.address_flat, city: order.city, state: order.state_name, emirate: order.emirate,
+          postcode: attempt.context.profile?.postcode ?? order.postcode, address_label: order.address_label, lat: order.delivery_lat, lng: order.delivery_lng,
         }),
         processTelegramQueue(),
         recordCheckoutPurchase(attempt.context.session, orderId, order.total, attempt.lines.filter(l => l.slug !== "gift")

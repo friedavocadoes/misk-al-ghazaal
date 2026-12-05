@@ -1,3 +1,4 @@
+import {parseDeliveryWindowLines} from "@/lib/checkout-delivery-options";
 import {DEFAULT_RITUAL_SLUGS} from "@/features/design/lib/config";
 import { DesignCopyEditor } from "@/components/admin/design-copy-editor";
 import { redirect } from "next/navigation";
@@ -69,6 +70,7 @@ async function save(form: FormData) {
   const config = normalizeStorefrontSettings({
     ...Object.fromEntries(form),
     ...Object.fromEntries(numeric.map((k) => [k, Number(form.get(k))])),
+    deliveryTimeWindows: parseDeliveryWindowLines(String(form.get("deliveryTimeWindows")??"")),
     freeShippingEnabled: form.has("freeShippingEnabled"),
     showDeliveryPromise: form.has("showDeliveryPromise"),
     dispatchCutoffHour:
@@ -156,6 +158,7 @@ export default async function Settings() {
           </section>
           <section className="admin-panel">
             <h2 className="text-xl">Product delivery & returns promises</h2>
+            <label className="mt-5 block">Preferred delivery times (one per line: id | English label | Arabic label)<textarea name="deliveryTimeWindows" rows={5} className={input} defaultValue={s.deliveryTimeWindows.map(w=>`${w.id} | ${w.label} | ${w.labelAr}`).join("\n")}/></label><p className="mt-2 text-xs text-ink/60">These are time preferences, not promised delivery days. Leave empty to hide the picker. Checkout gifting can be enabled or disabled under features.</p>
             <label className="mt-4 flex gap-3">
               <input
                 name="showDeliveryPromise"

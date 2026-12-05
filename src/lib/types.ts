@@ -174,6 +174,7 @@ export interface DeliveryAnswer {
   label: "home" | "work";
   line: string;
   building: string;
+  flat?: string;
   countryCode: string;
   state: string;
   city: string;

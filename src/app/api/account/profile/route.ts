@@ -21,7 +21,7 @@ export async function GET() {
       .single(),
     supabase
       .from("orders")
-      .select("customer_name, phone, email, address, city, emirate, country_code, state_name, postcode, address_label, delivery_lat, delivery_lng")
+      .select("customer_name, phone, email, address, address_line, address_building, address_flat, city, emirate, country_code, state_name, postcode, address_label, delivery_lat, delivery_lng")
       .is("deleted_at", null)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
@@ -43,7 +43,7 @@ export async function GET() {
   if (!savedAddresses.length && !addressBookCleared) {
     const legacy = normalizeAddress(profile?.default_address) ??
       normalizeAddress(lastOrder && {
-        line: lastOrder.address, city: lastOrder.city,
+        line: lastOrder.address_line||lastOrder.address, building:lastOrder.address_building, flat:lastOrder.address_flat, city: lastOrder.city,
         state: lastOrder.state_name || lastOrder.emirate,
         country_code: lastOrder.country_code, postcode: lastOrder.postcode,
         label: lastOrder.address_label, lat: lastOrder.delivery_lat, lng: lastOrder.delivery_lng,

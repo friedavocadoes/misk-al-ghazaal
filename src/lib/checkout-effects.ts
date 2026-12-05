@@ -17,6 +17,7 @@ function randomCode(prefix: string, len = 6): string {
 export type CheckoutProfileInput = {
   address_line?: string;
   address_building?: string;
+  address_flat?: string;
   city?: string;
   state?: string;
   emirate?: string;
@@ -106,6 +107,7 @@ export async function saveCheckoutCustomer(
       const saved = normalizeAddress({
         line: body.address_line || address,
         building: body.address_building,
+        flat: body.address_flat,
         city: (body.city ?? "Dubai").trim() || "Dubai",
         state: (body.state ?? body.emirate ?? "Dubai").trim() || "Dubai",
         postcode: body.postcode,

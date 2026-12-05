@@ -1,6 +1,8 @@
+import {normalizeDeliveryWindows,type DeliveryTimeWindow} from "./checkout-delivery-options";
 /** Public, serializable storefront configuration. Never put credentials here. */
 export const STOREFRONT_FEATURES = [
   "gifts",
+  "checkoutGifts",
   "giftWrap",
   "giftCards",
   "compare",
@@ -16,6 +18,7 @@ export const STOREFRONT_FEATURES = [
 ] as const;
 export type StorefrontFeature = (typeof STOREFRONT_FEATURES)[number];
 export interface StorefrontSettings {
+  deliveryTimeWindows: DeliveryTimeWindow[];
   shippingFee: number;
   freeShippingEnabled: boolean;
   freeShippingMinimum: number;
@@ -36,6 +39,7 @@ export interface StorefrontSettings {
   content: Record<string, string>;
 }
 export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
+  deliveryTimeWindows: normalizeDeliveryWindows(undefined),
   shippingFee: 26,
   freeShippingEnabled: true,
   freeShippingMinimum: 200,
@@ -55,6 +59,7 @@ export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
     "نعمل على تجهيز تجربة تغليف الهدايا. تواصل معنا لنتحدث عن هديتك.",
   features: {
     gifts: true,
+    checkoutGifts: true,
     giftWrap: false,
     giftCards: false,
     compare: true,
@@ -94,6 +99,7 @@ export function normalizeStorefrontSettings(raw: unknown): StorefrontSettings {
       if (typeof v === "string" && k.length <= 120)
         content[k] = v.slice(0, 20000);
   return {
+    deliveryTimeWindows: normalizeDeliveryWindows(r.deliveryTimeWindows),
     shippingFee: number("shippingFee"),
     freeShippingEnabled:
       typeof r.freeShippingEnabled === "boolean"

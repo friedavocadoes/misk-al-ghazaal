@@ -61,7 +61,8 @@
     "migration_storefront_redesign.sql",
     "migration_access_hardening_20261204.sql",
     "migration_product_metadata_20261204.sql",
-    "migration_product_engagement_20261204.sql"
+    "migration_product_engagement_20261204.sql",
+    "migration_checkout_steps_20261205.sql"
   ],
   "catalogData": [
     "migration_catalog_perfume_notes_20261109.sql"

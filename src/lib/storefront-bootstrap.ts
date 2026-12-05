@@ -6,4 +6,4 @@ import {getStorefrontSettings} from "./storefront-settings";
 export const getStorefrontBootstrap=unstable_cache(async()=>{
  const [campaigns,products,settings,lineups,collections]=await Promise.all([getNavigationBanners(),getProducts(),getStorefrontSettings(),getLineups(),getCollections()]);
  return {campaigns,products,settings,lineups,collections};
-},["storefront-bootstrap-v1"],{revalidate:60,tags:["catalog-search","storefront-chrome"]});
+},["storefront-bootstrap-v2-checkout"],{revalidate:60,tags:["catalog-search","storefront-chrome"]});

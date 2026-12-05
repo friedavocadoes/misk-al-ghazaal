@@ -22,6 +22,9 @@ export function Combobox({
   emptyText,
   ariaLabel,
   className,
+  id,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -31,6 +34,9 @@ export function Combobox({
   emptyText: string;
   ariaLabel: string;
   className?: string;
+  id?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -40,6 +46,9 @@ export function Combobox({
       <Popover.Trigger asChild>
         <button
           type="button"
+          id={id}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
