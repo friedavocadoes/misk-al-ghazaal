@@ -1,5 +1,5 @@
-import {NotesLink} from "@/components/product/NotesLink";
-import {ProductMetadata} from "@/components/product/ProductMetadata";
+import { NotesLink } from "@/components/product/NotesLink";
+import { ProductMetadata } from "@/components/product/ProductMetadata";
 import { storefrontProductPath } from "@/lib/product-path";
 import { publicProduct } from "@/lib/public-catalog";
 import { cleanBlog } from "@/lib/blogs";
@@ -97,15 +97,32 @@ export async function DesignProductPage({
                   locale,
                 )}
               </h1>
-              <ProductMetadata product={product} locale={locale}/>
+              <ProductMetadata product={product} locale={locale} />
             </div>
-            {!!product.notes.length && <div className="pdp-note-preview">
-              <ul>{(["top", "heart", "base"] as const).map(kind => {
-                const note = product.notes.find(n => n.kind === kind);
-                return note ? <li key={kind}><span><NoteGlyph glyph={note.glyph} className="size-6" /><span>{tx(note.name,note.nameAr,locale)}</span></span></li> : null;
-              })}</ul>
-              <NotesLink label={locale === "ar" ? "استكشف النوتات بالتفصيل" : "Explore the detailed notes"}/>
-            </div>}
+            {!!product.notes.length && (
+              <div className="pdp-note-preview">
+                <ul>
+                  {(["top", "heart", "base"] as const).map((kind) => {
+                    const note = product.notes.find((n) => n.kind === kind);
+                    return note ? (
+                      <li key={kind}>
+                        <span>
+                          <NoteGlyph glyph={note.glyph} className="size-6" />
+                          <span>{tx(note.name, note.nameAr, locale)}</span>
+                        </span>
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+                <NotesLink
+                  label={
+                    locale === "ar"
+                      ? "استكشف النوتات بالتفصيل"
+                      : "Explore the detailed notes"
+                  }
+                />
+              </div>
+            )}
             <BuyBox product={p} coupons={coupons} />
             {p.description && (
               <p className="lead" style={{ fontSize: 22 }}>
@@ -113,18 +130,41 @@ export async function DesignProductPage({
               </p>
             )}
             <div className="accordion">
-              {(!!product.notes.length || product.notesImageDesktop || product.notesImageMobile) && <details id="detailed-notes"><summary>{locale==="ar"?"النوتات العطرية":"Fragrance notes"}</summary><div className="acc-body pdp-notes-accordion"><NotesBrief product={product} locale={locale} compact/>{(product.notesImageDesktop || product.notesImageMobile) && <DetailedNotes product={product} locale={locale} id="notes-artwork"/>}</div></details>}
-              <Suspense fallback={null}><FindInStore productId={product.id} locale={locale} accordion/></Suspense>
+              {(!!product.notes.length ||
+                product.notesImageDesktop ||
+                product.notesImageMobile) && (
+                <details id="detailed-notes">
+                  <summary>
+                    {locale === "ar" ? "النوتات العطرية" : "Fragrance notes"}
+                  </summary>
+                  <div className="acc-body pdp-notes-accordion">
+                    <NotesBrief product={product} locale={locale} compact />
+                    {(product.notesImageDesktop ||
+                      product.notesImageMobile) && (
+                      <DetailedNotes
+                        product={product}
+                        locale={locale}
+                        id="notes-artwork"
+                      />
+                    )}
+                  </div>
+                </details>
+              )}
+              <Suspense fallback={null}>
+                <FindInStore productId={product.id} locale={locale} accordion />
+              </Suspense>
               <details>
                 <summary>{t.product.details}</summary>
                 <div
                   className="acc-body"
                   dangerouslySetInnerHTML={{
-                    __html: cleanBlog(tx(
-                      product.descriptionHtml,
-                      product.descriptionAr,
-                      locale,
-                    )),
+                    __html: cleanBlog(
+                      tx(
+                        product.descriptionHtml,
+                        product.descriptionAr,
+                        locale,
+                      ),
+                    ),
                   }}
                 />
               </details>
